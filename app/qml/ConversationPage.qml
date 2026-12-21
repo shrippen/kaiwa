@@ -50,6 +50,19 @@ Kirigami.ScrollablePage {
     }
 
     readonly property var turns: conv.turns.length > 0 ? JSON.parse(conv.turns) : []
+    // One string per turn: a line is rebuilt only when its own turn changed (see turnRepeater).
+    readonly property var turnSigs: turns.map(function (t) { return JSON.stringify(t) })
+    readonly property int turnCount: placementOver ? 0 : turnSigs.length
+    onTurnCountChanged: fitRows()
+    Component.onCompleted: fitRows()
+    function fitRows() {
+        while (turnRows.count < turnCount) {
+            turnRows.append({})
+        }
+        if (turnRows.count > turnCount) {
+            turnRows.remove(turnCount, turnRows.count - turnCount)
+        }
+    }
     /** Leaving by mistake would cost more than a click: the learner said something, or a
      *  placement runs (its log starts again with each stage, and it is not saved). */
     readonly property bool started: conv.placing || turns.some(function (t) { return t.who === "learner" })
@@ -171,11 +184,26 @@ Kirigami.ScrollablePage {
 
         Repeater {
             id: turnRepeater
-            model: page.placementOver ? [] : page.turns
+            // Rows without data, only as many as turns: a new model value would build every
+            // line again, and the talk would get slower and bigger with each turn.
+            model: ListModel { id: turnRows }
             delegate: KanteMessage {
                 id: msg
-                required property var modelData
                 required property int index
+                property var modelData: page.turns[index]
+                property string sig
+                Component.onCompleted: sig = page.turnSigs[index]
+                function sync() {
+                    if (index >= page.turnSigs.length || page.turnSigs[index] === sig) {
+                        return
+                    }
+                    sig = page.turnSigs[index]
+                    modelData = page.turns[index]
+                }
+                Connections {
+                    target: page
+                    function onTurnSigsChanged() { msg.sync() }
+                }
                 readonly property Item rubyLine: line
                 Layout.fillWidth: true
                 from: modelData.who === "learner" ? KanteMessage.From.Own : KanteMessage.From.Other

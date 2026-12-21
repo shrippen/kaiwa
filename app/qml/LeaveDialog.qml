@@ -44,15 +44,22 @@ KanteDialog {
             onClicked: { dialog.leaving = true; dialog.close(); page.done() }
         }
     ]
-    QQC2.Label {
-        width: Math.min(page.width - KanteStyle.unit(64), KanteStyle.unit(380))
-        text: conv.busy && !conv.placing
-            ? page.t("Die Antwort kommt gleich; danach kannst du gehen, ohne dass etwas fehlt.", "The answer is on its way; then you can leave without losing anything.")
-            : conv.placing
-            ? page.t("Die Einstufung beginnt beim nächsten Mal von vorn.", "The placement starts again from the beginning next time.")
-            : page.t("Das Gespräch bleibt offen: Auf der Startseite geht es dort weiter, wo du aufgehört hast.", "The talk stays open: continue it from the start page where you left off.")
-        wrapMode: Text.Wrap
-        font: KanteStyle.defaultFont
-        color: KanteStyle.textColor
+    // The label's own width would make the dialog's implicit width depend on the wrapped
+    // text, which depends on the dialog's width (a binding loop): the frame fixes the width.
+    contentItem: Item {
+        implicitWidth: Math.min(page.width - KanteStyle.unit(64), KanteStyle.unit(380))
+        implicitHeight: message.implicitHeight
+        QQC2.Label {
+            id: message
+            width: parent.width
+            text: conv.busy && !conv.placing
+                ? page.t("Die Antwort kommt gleich; danach kannst du gehen, ohne dass etwas fehlt.", "The answer is on its way; then you can leave without losing anything.")
+                : conv.placing
+                ? page.t("Die Einstufung beginnt beim nächsten Mal von vorn.", "The placement starts again from the beginning next time.")
+                : page.t("Das Gespräch bleibt offen: Auf der Startseite geht es dort weiter, wo du aufgehört hast.", "The talk stays open: continue it from the start page where you left off.")
+            wrapMode: Text.Wrap
+            font: KanteStyle.defaultFont
+            color: KanteStyle.textColor
+        }
     }
 }
