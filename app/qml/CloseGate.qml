@@ -14,6 +14,7 @@ QQC2.Label {
     // The profile's UI language, "de" or "en".
     property string lang: "de"
     property bool waiting: false
+    function t(de, en) { return Lang.pick(lang, de, en) }
     // Sent just before the window closes; the tests watch it.
     signal closeNow()
 
@@ -51,7 +52,7 @@ QQC2.Label {
     }
 
     visible: waiting
-    text: Lang.pick(lang, "Die Antwort wird noch gespeichert …", "The answer is still being saved …")
+    text: t("Die Antwort wird noch gespeichert …", "The answer is still being saved …")
     wrapMode: Text.Wrap
     font: KanteStyle.defaultFont
     color: KanteStyle.textColor
