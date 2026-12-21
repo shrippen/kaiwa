@@ -37,6 +37,20 @@ ConversationTest {
             verify(t.button("In der Wiederholung") !== null)
         }
 
+        function test_other_verbs_a_form_may_be_are_listed() {
+            t.conv.lookupAnswer = JSON.stringify({
+                found: true, word: "かう", reading: "かう", pos: ["verb"], senses: [["to buy"]],
+                accent: null, inReview: false, name: false, fallback: false,
+                others: [{ word: "かつ", meaning: "to win" }]
+            })
+            const line = t.find(i => i.interactive === true && i.wordActivated !== undefined)
+            line.forceActiveFocus()
+            keyClick(Qt.Key_Return)
+
+            verify(t.find(i => i.visible && i.text === "Oder: かつ (to win)") !== null,
+                   "the other verbs are not shown")
+        }
+
         function test_z_a_dictionary_error_is_shown_instead_of_not_found() {
             t.conv.lookupAnswer = JSON.stringify({ text: "私", found: false, error: "no such table: form" })
             const line = t.find(i => i.interactive === true && i.wordActivated !== undefined)

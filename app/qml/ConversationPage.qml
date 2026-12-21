@@ -857,6 +857,16 @@ Kirigami.ScrollablePage {
                     }
                 }
                 Text {
+                    // A sound-changed kana verb (かって) may be another verb than the one shown.
+                    visible: wordPopup.found && wordPopup.info.others !== undefined
+                    Layout.fillWidth: true
+                    text: wordPopup.found && wordPopup.info.others !== undefined
+                        ? page.t("Oder: ", "Or: ") + wordPopup.info.others.map(o => o.word + " (" + o.meaning + ")").join(" · ") : ""
+                    color: KanteStyle.mutedTextColor
+                    font: KanteStyle.smallFont
+                    wrapMode: Text.Wrap
+                }
+                Text {
                     visible: wordPopup.found && wordPopup.info.fallback === true
                     Layout.fillWidth: true
                     text: page.t("Auf Englisch: JMdict hat für dieses Wort keine deutsche Bedeutung.", "")

@@ -2,7 +2,7 @@
 # Columns: sentence, surface of the word, shown headword, its reading, text a meaning contains (English).
 # A line is a clear case only; add a case with every lookup bug fixed. Sentences go into lookup-sentences.json
 # (the excerpt example reads it); regenerate the excerpt after adding one.
-# Not verified (IPADIC reads かって as かつ and よんだ as よぶ, so the word shown is not the verb): ほんをかって、よんだ.
+# Not verified: よんだ (IPADIC reads it as the number よん and だ).
 勉強した	した	する	する	to do
 宿題をした	した	する	する	to do
 友だちがきた	きた	くる	くる	to come
@@ -60,3 +60,8 @@
 {明日|あした}でしたら、いいです	でしたら	でしたら	でしたら	if
 これじゃない	じゃ	じゃ	じゃ	be
 {食後|しょくご}じゃなくてもいいですよ。	じゃ	じゃ	じゃ	be
+ほんをかって	かって	かう	かう	to buy
+ほんをよんで	よんで	よぶ	よぶ	to call
+{勉強|べんきょう}することがすき	こと	こと	こと	thing
+あめがふりそうです	そう	そう	そう	appearing
+ねこのようです	よう	よう	よう	appearing

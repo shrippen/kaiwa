@@ -258,3 +258,23 @@ fn the_words_of_the_expected_list_show_the_right_entry() {
         wrong.join("\n")
     );
 }
+
+/// A kana verb in a sound-changed form (かって, よんで) may be several verbs: the common one
+/// is shown, the others are offered after it (IPADIC alone would say かつ, よぶ).
+#[test]
+fn an_inflected_kana_verb_offers_every_verb_it_fits() {
+    let e = shown("ほんをかって", "かって");
+    let others: Vec<&str> = e.others.iter().map(|o| o.word.as_str()).collect();
+    assert_eq!(e.word, "かう");
+    assert_eq!(others, ["かる", "かつ"]);
+    assert!(e.others[1].meaning.contains("to win"), "{:?}", e.others);
+
+    let e = shown("ほんをよんで", "よんで");
+    let others: Vec<&str> = e.others.iter().map(|o| o.word.as_str()).collect();
+    assert_eq!(e.word, "よぶ");
+    assert_eq!(others, ["よむ"]);
+    assert!(e.others[0].meaning.contains("to read"), "{:?}", e.others);
+
+    // A verb without a sound change has nothing to choose from.
+    assert!(shown("ほんをかいました", "かいました").others.is_empty());
+}
