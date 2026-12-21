@@ -38,7 +38,29 @@ ConversationTest {
             verify(line() !== null, "the page says it waits")
             compare(closed.count, 0)
             t.conv.busy = false
-            compare(closed.count, 1)
+            tryCompare(closed, "count", 1)
+        }
+
+        // A spoken turn: the recognizer ends its busy, then the send sets it again.
+        function test_a_busy_gap_between_recognizing_and_sending_does_not_close() {
+            t.conv.busy = true
+            compare(t.gate().holdClose(), true)
+            t.conv.busy = false
+            t.conv.busy = true
+            wait(100)
+            compare(closed.count, 0)
+            t.conv.busy = false
+            tryCompare(closed, "count", 1)
+        }
+
+        function test_the_window_stays_open_while_a_turn_runs() {
+            const win = t.gate().Window.window
+            win.show()
+            t.conv.busy = true
+            win.close()
+            verify(t.gate().waiting, "the close went through the gate")
+            verify(win.visible, "the close was refused")
+            verify(line() !== null)
         }
 
         function test_a_second_close_quits_at_once() {

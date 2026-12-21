@@ -14,6 +14,7 @@ QQC2.Label {
     // The profile's UI language, "de" or "en".
     property string lang: "de"
     property bool waiting: false
+    // Sent just before the window closes; the tests watch it.
     signal closeNow()
 
     // True while a close request must be refused.
@@ -22,6 +23,13 @@ QQC2.Label {
             return false
         waiting = true
         return true
+    }
+
+    function finish() {
+        if (conv.busy)
+            return
+        closeNow()
+        Window.window.close()
     }
 
     Connections {
@@ -36,8 +44,9 @@ QQC2.Label {
         function onBusyChanged() {
             if (!gate.waiting || gate.conv.busy)
                 return
-            gate.closeNow()
-            gate.Window.window.close()
+            // A spoken turn ends its busy when the text is recognized and sets it again at
+            // once to send it: close only if it is still idle after that.
+            Qt.callLater(gate.finish)
         }
     }
 
