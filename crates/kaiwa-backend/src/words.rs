@@ -31,6 +31,12 @@ pub fn profile_failed(e: &ProfileError, lang: Lang) -> String {
         (ProfileError::Missing(f), false) => format!("There is no profile {f}."),
         (ProfileError::Failed(e), true) => format!("Das Profil ließ sich nicht öffnen: {e:#}"),
         (ProfileError::Failed(e), false) => format!("The profile could not be opened: {e:#}"),
+        (ProfileError::CreateFailed(e), true) => {
+            format!("Das Profil ließ sich nicht anlegen: {e:#}")
+        }
+        (ProfileError::CreateFailed(e), false) => {
+            format!("The profile could not be created: {e:#}")
+        }
     }
 }
 

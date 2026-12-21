@@ -36,12 +36,6 @@ pub(crate) fn append_notice(old: &str, msg: &str) -> String {
     }
 }
 
-/// The notice once a model download is over: its outcome below what is said already, as
-/// something else may have happened while it ran.
-pub(crate) fn after_download(old: &str, outcome: &str) -> String {
-    append_notice(old, outcome)
-}
-
 /// The notice with what went wrong in the background below it (`Backend::take_troubles`).
 pub(crate) fn add_troubles(old: &str, troubles: &[Trouble], lang: Lang) -> String {
     troubles.iter().fold(old.to_string(), |notice, t| {
@@ -64,7 +58,7 @@ pub(crate) fn keep_mark(recorded: &str) -> Option<String> {
 mod tests {
     use kaiwa_backend::{Lang, Trouble};
 
-    use super::{add_troubles, after_download, append_notice, keep_mark};
+    use super::{add_troubles, append_notice, keep_mark};
 
     #[test]
     fn two_notices_both_show_and_one_shows_once() {
@@ -75,12 +69,6 @@ mod tests {
             "The export failed: disk full\nSaved, but not fully applied: locked"
         );
         assert_eq!(append_notice(&both, "The export failed: disk full"), both);
-    }
-
-    #[test]
-    fn a_finished_download_keeps_the_notice_that_came_meanwhile() {
-        let notice = after_download("The export failed: disk full", "Model ready.");
-        assert_eq!(notice, "The export failed: disk full\nModel ready.");
     }
 
     #[test]

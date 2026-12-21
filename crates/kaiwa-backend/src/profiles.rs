@@ -34,8 +34,10 @@ pub enum ProfileError {
     NotAProfile(String),
     /// There is no profile of that name.
     Missing(String),
-    /// Writing the choice, creating or opening the file failed.
+    /// Writing the choice or opening the file failed.
     Failed(anyhow::Error),
+    /// Creating the new profile failed.
+    CreateFailed(anyhow::Error),
 }
 
 impl std::fmt::Display for ProfileError {
@@ -43,7 +45,7 @@ impl std::fmt::Display for ProfileError {
         match self {
             Self::NotAProfile(file) => write!(f, "not a profile file: {file}"),
             Self::Missing(file) => write!(f, "no profile {file}"),
-            Self::Failed(e) => write!(f, "{e:#}"),
+            Self::Failed(e) | Self::CreateFailed(e) => write!(f, "{e:#}"),
         }
     }
 }
@@ -162,7 +164,7 @@ impl Backend {
             return Ok(None);
         }
         let lang = self.store.profile().map(|p| p.ui_lang).unwrap_or_default();
-        let path = create(&self.dir(), name, lang)?;
+        let path = create(&self.dir(), name, lang).map_err(ProfileError::CreateFailed)?;
         Ok(Some(Backend::open_at(path, false)?))
     }
 
@@ -519,6 +521,26 @@ mod tests {
         assert_eq!(
             words::profile_failed(&outside, Lang::En),
             "../x.kaiwa is not a profile file."
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_creation_says_it_could_not_be_created() {
+        let b = crate::TempBackend::new("create-fails", false).unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        // A directory nothing can be written in: the new file cannot be made.
+        let dir = b.dir();
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o500)).unwrap();
+        let result = b.add_profile("Lena");
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let e = result.err().unwrap();
+        assert!(matches!(e, ProfileError::CreateFailed(_)));
+        assert!(
+            words::profile_failed(&e, Lang::De).starts_with("Das Profil ließ sich nicht anlegen: ")
+        );
+        assert!(
+            words::profile_failed(&e, Lang::En).starts_with("The profile could not be created: ")
         );
     }
 
