@@ -47,7 +47,10 @@ windows() { DISPLAY="$1" xdotool search --onlyvisible --name . 2> /dev/null | wc
 touch "$work/marker"
 
 # Two sessions at once: each on its own display.
-"$root/tools/qa-session.sh" start "$s1" > "$work/s1.log" 2>&1 &
+# The caller's app variables must not reach the app: a real profile, a real tutor on the network.
+KAIWA_PROFILE=/nonexistent/real.kaiwa KAIWA_PROVIDER=ollama KAIWA_MODEL=real \
+    KAIWA_OPENAI_BASE=http://example.invalid KAIWA_NOW=1:0 \
+    "$root/tools/qa-session.sh" start "$s1" > "$work/s1.log" 2>&1 &
 first=$!
 "$root/tools/qa-session.sh" start "$s2" > "$work/s2.log" 2>&1 &
 second=$!
@@ -67,6 +70,10 @@ done
 cwd=$(readlink "/proc/$app_pid/cwd")
 case "$cwd" in "$s1"/*) ;; *) fail "the app's working directory $cwd is outside the session" ;; esac
 echo "$env_of_app" | grep -qx "DISPLAY=$d1" || fail "the app is not on the session's display"
+# Of all KAIWA_* only what the script sets itself.
+extra=$(echo "$env_of_app" | grep '^KAIWA_' | cut -d= -f1 \
+    | grep -vxE 'KAIWA_(DEMO|LANG|DATA|MODELS|DICT)' || true)
+[ -z "$extra" ] || fail "the caller's variables reached the app: $extra"
 echo "$env_of_app" | grep -qx "KAIWA_DEMO=1" || fail "the app is not in demo mode"
 echo "$env_of_app" | grep -qx "SDL_AUDIODRIVER=dummy" || fail "SDL audio is not the dummy"
 if echo "$env_of_app" | grep -qE '^(WAYLAND_DISPLAY|PULSE_SERVER|PIPEWIRE_REMOTE)='; then
@@ -107,7 +114,11 @@ done
 "$s1/qa" press --role "page tab" Heute > /dev/null 2>&1
 "$s1/qa" press "Gespräch starten" > /dev/null 2>&1
 "$s1/qa" wait --role text "Deine Antwort" > /dev/null 2>&1 || fail "no answer field"
-"$s1/qa" click 200 730
+# Click the middle of the field, wherever the page puts it.
+box=$("$s1/qa" find --role text "Deine Antwort" 2> /dev/null | head -1 \
+    | sed -E 's/.*\[([0-9]+),([0-9]+) ([0-9]+)×([0-9]+)\].*/\1 \2 \3 \4/')
+read -r bx by bw bh <<< "$box"
+"$s1/qa" click $((bx + bw / 2)) $((by + bh / 2))
 "$s1/qa" type "こんにちは、日本語"
 [ "$("$s1/qa" text --role text "Deine Antwort" 2> /dev/null)" = "こんにちは、日本語" ] \
     || fail "Japanese text was typed wrong"

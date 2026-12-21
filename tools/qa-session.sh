@@ -210,12 +210,16 @@ pcm.!default { type null }
 ctl.!default { type hw card 99 }
 ALSA
 
-# The environment is cleaned before anything starts, the buses too: a bus started with the
-# desktop's environment could attach a portal to the real session. Started in the session's
-# Documents folder: a file dialog opens in the working directory (the repository otherwise).
-clean=(env --chdir="$home/Documents" -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE -u DBUS_SESSION_BUS_ADDRESS
-    -u PULSE_SERVER -u PIPEWIRE_REMOTE -u SSH_AUTH_SOCK -u GNOME_KEYRING_CONTROL
-    -u KAIWA_API_KEY -u OPENAI_API_KEY -u ANTHROPIC_API_KEY -u OPENROUTER_API_KEY
+# The environment is built from nothing (env -i) before anything starts, the buses too: what
+# the caller has set must not reach the app (KAIWA_PROFILE would open a real profile,
+# KAIWA_PROVIDER a real tutor, a desktop bus a portal). Only PATH and the locale pass. Started
+# in the session's Documents folder: a file dialog opens in the working directory (the
+# repository otherwise).
+allowed=(PATH="$PATH")
+for var in LANG LANGUAGE LC_ALL $(compgen -v LC_ || true); do
+    [ -z "${!var:-}" ] || allowed+=("$var=${!var}")
+done
+clean=(env -i --chdir="$home/Documents" "${allowed[@]}"
     QT_QPA_PLATFORM=xcb DISPLAY=":$display" XDG_RUNTIME_DIR="$work/runtime"
     HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share"
     XDG_CACHE_HOME="$home/.cache" XDG_STATE_HOME="$home/.local/state" TMPDIR="$work/tmp"
