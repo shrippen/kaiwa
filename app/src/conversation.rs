@@ -929,7 +929,7 @@ impl qobject::Conversation {
         let asking = talk
             .lock()
             .ok()
-            .and_then(|t| t.ask_translation(&state(), markup, line));
+            .and_then(|t| t.ask_translation(&state(), now(), markup, line));
         let Some(asking) = asking else {
             return;
         };
@@ -1323,7 +1323,7 @@ impl qobject::Conversation {
         std::thread::spawn(move || {
             // The talk is held only to ask and to take the answer, not while the tutor
             // thinks: the window locks it for help and the listening aids.
-            let asking = talk.lock().map(|mut t| t.ask(&state(), &text));
+            let asking = talk.lock().map(|mut t| t.ask(&state(), now(), &text));
             let answered: Result<_, AiError> = asking
                 .map_err(|e| AiError::Format(e.to_string()))
                 .and_then(|a| a.run());

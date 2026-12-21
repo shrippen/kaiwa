@@ -42,7 +42,7 @@ pub fn translate(
 ) -> Result<Result<String, String>> {
     let line_no = talk.session().line();
     let asked = talk
-        .ask_translation(b, line, line_no)
+        .ask_translation(b, now, line, line_no)
         .context("translation asked while a turn is open")?;
     let translated = talk.take_translation(b, now, asked.run());
     refuse(translated.failed)?;
