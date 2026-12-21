@@ -229,7 +229,8 @@ pub fn table(root: &Path) -> Result<String> {
          die Anforderung ganz erfüllt ist: Prüfregeln für Audio, GUI und den echten Tutor laufen \
          noch nicht automatisch. Die Prüfregeln an der gebauten App (`hinnerk_narrow`, \
          `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`, `lena_app_start`) laufen im Qt-Job der CI \
-         (`kaiwa-sim run --app`) und zählen darum als grün.\n\
+         (`kaiwa-sim run --app`) und zählen darum als grün. Zeitgrenzen (`lena_stats_fast`) prüft \
+         `kaiwa-sim run` in der CI, nicht diese Tabelle.\n\
          - Was bewusst ruht (Plasmoid auf dem Zweig `later/plasmoid`), steht in \
          [`STAND.md`](STAND.md).\n\
          \n\
