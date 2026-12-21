@@ -255,8 +255,11 @@ impl Talk {
     }
 
     /// What the tutor is asked about `text`; run it outside any lock. No aid counts until the
-    /// answer is taken ([`Talk::take`]) or the call failed ([`Talk::failed_call`]).
-    pub fn ask(&mut self, text: &str) -> Asking {
+    /// answer is taken ([`Talk::take`]) or the call failed ([`Talk::failed_call`]). The brake
+    /// is re-armed from the profile first: another process may have booked since (/LF714/).
+    pub fn ask(&mut self, b: &Backend, now: Moment, text: &str) -> Asking {
+        // A brake that cannot arm keeps the last budget; the booking after the call reports it.
+        let _ = b.arm_brake(now);
         self.asking = true;
         self.session.ask(text)
     }
@@ -276,7 +279,7 @@ impl Talk {
         if !self.may_say(&text) {
             return Ok(None);
         }
-        let answer = match self.ask(&text).run() {
+        let answer = match self.ask(b, now, &text).run() {
             Ok(answer) => answer,
             Err(e) => {
                 let e = anyhow::Error::from(e);
