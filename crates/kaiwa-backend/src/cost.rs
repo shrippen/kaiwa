@@ -138,6 +138,7 @@ impl Backend {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::flow::Length;
 
     fn backend(name: &str) -> crate::TempBackend {
         crate::TempBackend::new(name, false).unwrap()
@@ -282,5 +283,54 @@ mod tests {
             "60 imported + 40 booked reach 100"
         );
         assert!(b.meter().exhausted());
+    }
+
+    /// Two windows on one profile: B armed its brake when its talk opened with a limit of
+    /// 100, then A spent all of it.
+    fn spent_by_the_other() -> (
+        crate::TempBackend,
+        crate::Backend,
+        crate::flow::Talk,
+        Moment,
+    ) {
+        let a = backend("cost-other");
+        let now = Moment::new(1_791_100_000, 120);
+        a.set_cost_limit(Some(100), now).unwrap();
+        let b = crate::Backend::open_at(a.dir.join("profile.kaiwa"), false).unwrap();
+        let talk = crate::flow::Talk::begin(&b, "n5-02-jikoshoukai", now, Length::Short)
+            .unwrap()
+            .talk;
+        assert!(!b.meter().exhausted());
+        let spent = Spent {
+            cents: 100.0,
+            calls: 1,
+            unknown_calls: 0,
+        };
+        a.book(spent, now, false).unwrap();
+        (a, b, talk, now)
+    }
+
+    #[test]
+    fn a_booking_of_another_window_brakes_the_next_turn() {
+        let (_a, b, mut talk, now) = spent_by_the_other();
+        let _ = talk.ask(&b, now, "はい");
+        assert!(b.meter().exhausted(), "a turn must see what A booked");
+    }
+
+    #[test]
+    fn a_booking_of_another_window_brakes_the_next_translation() {
+        let (a, b, talk, now) = spent_by_the_other();
+        let line = talk.session().scenario.opening.clone();
+
+        let _ = talk.ask_translation(&b, now, &line, 0);
+        assert!(
+            b.meter().exhausted(),
+            "a translation must see what A booked"
+        );
+
+        // A raised limit frees the next call, with no booking of B in between.
+        a.set_cost_limit(Some(200), now).unwrap();
+        let _ = talk.ask_translation(&b, now, &line, 0);
+        assert!(!b.meter().exhausted(), "a translation sees the new limit");
     }
 }

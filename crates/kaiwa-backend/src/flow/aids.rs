@@ -112,11 +112,18 @@ impl Talk {
     }
 
     /// The translation of the character's line `line`, given as markup; `None` while the
-    /// tutor works on a turn.
-    pub fn ask_translation(&self, markup: &str, line: usize) -> Option<Translation> {
+    /// tutor works on a turn. The brake is re-armed from the profile first ([`Talk::ask`]).
+    pub fn ask_translation(
+        &self,
+        b: &Backend,
+        now: Moment,
+        markup: &str,
+        line: usize,
+    ) -> Option<Translation> {
         if self.asking {
             return None;
         }
+        let _ = b.arm_brake(now);
         Some(Translation {
             asking: self.session.translating(&kaiwa_core::plain(markup)),
             line,
@@ -167,7 +174,7 @@ mod tests {
 
     fn translate(b: &Backend, t: &mut Talk, line: usize) -> Translated {
         let opening = t.session().scenario.opening.clone();
-        let got = t.ask_translation(&opening, line).unwrap().run();
+        let got = t.ask_translation(b, now(), &opening, line).unwrap().run();
         t.take_translation(b, now(), got)
     }
 
@@ -211,12 +218,12 @@ mod tests {
     fn no_aid_counts_while_the_tutor_works_on_a_turn() {
         let b = TempBackend::new("aids-busy", true).unwrap();
         let mut t = open(&b);
-        let _asking = t.ask("はい");
+        let _asking = t.ask(&b, now(), "はい");
 
         assert!(t.hear(&b, Hear::Repeat, 0, VoiceState::Ready).is_none());
         assert!(t.help(&b).step.is_none());
         let opening = t.session().scenario.opening.clone();
-        assert!(t.ask_translation(&opening, 0).is_none());
+        assert!(t.ask_translation(&b, now(), &opening, 0).is_none());
         assert_eq!(aids(&t), 0);
         assert_eq!(t.session().summary().helps_used, 0);
     }
@@ -242,7 +249,7 @@ mod tests {
         assert_eq!(aids(&t), 1);
 
         // Asked on line 0, it arrives after the learner answered: line 1 is open.
-        let late = t.ask_translation(&t.session().scenario.opening.clone(), 0);
+        let late = t.ask_translation(&b, now(), &t.session().scenario.opening.clone(), 0);
         let late = late.unwrap().run();
         t.say(&b, "はい", Input::Typed, now()).unwrap().unwrap();
         let before = aids(&t);
@@ -256,10 +263,10 @@ mod tests {
     fn a_translation_arriving_during_a_turn_does_not_count() {
         let b = TempBackend::new("aids-translate-busy", true).unwrap();
         let mut t = open(&b);
-        let asked = t.ask_translation(&t.session().scenario.opening.clone(), 0);
+        let asked = t.ask_translation(&b, now(), &t.session().scenario.opening.clone(), 0);
         let got = asked.unwrap().run();
 
-        let _asking = t.ask("はい");
+        let _asking = t.ask(&b, now(), "はい");
         assert!(t.take_translation(&b, now(), got).result.is_ok());
 
         assert_eq!(aids(&t), 0);
@@ -271,10 +278,10 @@ mod tests {
     fn a_translation_held_during_a_failed_turn_counts() {
         let b = TempBackend::new("aids-translate-failed", true).unwrap();
         let mut t = open(&b);
-        let asked = t.ask_translation(&t.session().scenario.opening.clone(), 0);
+        let asked = t.ask_translation(&b, now(), &t.session().scenario.opening.clone(), 0);
         let got = asked.unwrap().run();
 
-        let _asking = t.ask("はい");
+        let _asking = t.ask(&b, now(), "はい");
         t.take_translation(&b, now(), got);
         t.failed_call(&b, now());
 

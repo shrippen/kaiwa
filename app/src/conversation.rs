@@ -214,7 +214,7 @@ use kaiwa_core::Input;
 use serde_json::Value;
 
 use crate::state::{now, state};
-use crate::util::{append_notice, book_latency, keep_mark, or_default};
+use crate::util::{add_troubles, append_notice, book_latency, keep_mark, or_default};
 
 mod recognizer;
 use recognizer::load_recognizer;
@@ -441,6 +441,7 @@ impl qobject::Conversation {
         let read = state().profile();
         let sound = or_default(read.map(|p| (p.louder, p.clear, p.hands_free)), &mut failed);
         self.as_mut().say_all_unsaved(&failed);
+        self.as_mut().say_troubles();
         self.as_mut().set_louder(sound.0);
         self.as_mut().set_clear(sound.1);
         self.as_mut().set_hands_free(sound.2);
@@ -546,6 +547,14 @@ impl qobject::Conversation {
         for e in failed {
             self.as_mut().say_unsaved(e);
         }
+    }
+
+    /// What went wrong in the background (a tutor that cannot be set up): to the notice, as the
+    /// main pages say it (`Backend::take_troubles`).
+    fn say_troubles(mut self: Pin<&mut Self>) {
+        let troubles = state().take_troubles();
+        let notice = add_troubles(&self.notice().to_string(), &troubles, self.lang);
+        self.as_mut().set_notice(QString::from(&notice));
     }
 
     /// What failed beside what worked: each one to the notice.
@@ -929,7 +938,7 @@ impl qobject::Conversation {
         let asking = talk
             .lock()
             .ok()
-            .and_then(|t| t.ask_translation(markup, line));
+            .and_then(|t| t.ask_translation(&state(), now(), markup, line));
         let Some(asking) = asking else {
             return;
         };
@@ -1323,7 +1332,7 @@ impl qobject::Conversation {
         std::thread::spawn(move || {
             // The talk is held only to ask and to take the answer, not while the tutor
             // thinks: the window locks it for help and the listening aids.
-            let asking = talk.lock().map(|mut t| t.ask(&text));
+            let asking = talk.lock().map(|mut t| t.ask(&state(), now(), &text));
             let answered: Result<_, AiError> = asking
                 .map_err(|e| AiError::Format(e.to_string()))
                 .and_then(|a| a.run());
@@ -1378,6 +1387,7 @@ impl qobject::Conversation {
                         q.as_mut().set_error(QString::from(&msg));
                     }
                 }
+                q.as_mut().say_troubles();
                 q.as_mut().set_busy(false);
                 q.as_mut().publish_turns();
                 q.as_mut().publish_goals();

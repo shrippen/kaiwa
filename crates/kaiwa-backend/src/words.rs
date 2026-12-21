@@ -10,7 +10,7 @@ use kaiwa_core::Lang;
 use kaiwa_core::clock::Day;
 
 use crate::Trouble;
-use crate::profiles::key_error;
+use crate::profiles::{ProfileError, key_error};
 use crate::transfer::ImportError;
 
 /// The profile was left as it is: it could not be read or written.
@@ -18,6 +18,25 @@ pub fn unreadable(e: &anyhow::Error, lang: Lang) -> String {
     match lang == Lang::De {
         true => format!("Das Profil ließ sich nicht ändern, nichts geändert: {e}"),
         false => format!("The profile could not be changed, nothing changed: {e}"),
+    }
+}
+
+/// Why a profile could not be chosen, created or opened.
+pub fn profile_failed(e: &ProfileError, lang: Lang) -> String {
+    let de = lang == Lang::De;
+    match (e, de) {
+        (ProfileError::NotAProfile(f), true) => format!("{f} ist keine Profildatei."),
+        (ProfileError::NotAProfile(f), false) => format!("{f} is not a profile file."),
+        (ProfileError::Missing(f), true) => format!("Es gibt kein Profil {f}."),
+        (ProfileError::Missing(f), false) => format!("There is no profile {f}."),
+        (ProfileError::Failed(e), true) => format!("Das Profil ließ sich nicht öffnen: {e:#}"),
+        (ProfileError::Failed(e), false) => format!("The profile could not be opened: {e:#}"),
+        (ProfileError::CreateFailed(e), true) => {
+            format!("Das Profil ließ sich nicht anlegen: {e:#}")
+        }
+        (ProfileError::CreateFailed(e), false) => {
+            format!("The profile could not be created: {e:#}")
+        }
     }
 }
 
