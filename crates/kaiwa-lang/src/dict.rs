@@ -42,6 +42,18 @@ pub struct Entry {
     pub common: bool,
     /// The target accent (Kanjium), if known.
     pub accent: Option<Accent>,
+    /// Other verbs the inflected form may be (かって: かつ, かる after かう), common first.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub others: Vec<Other>,
+}
+
+/// A verb offered next to the one shown.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Other {
+    /// The dictionary form (かつ).
+    pub word: String,
+    /// The first meaning in the UI language, or in English.
+    pub meaning: String,
 }
 
 /// A name (JMnedict) for a word JMdict does not have: 田中, 新宿 (Q-13).
@@ -106,11 +118,29 @@ enum Fit {
     Phrase,
     /// Only a common entry, of any part of speech.
     Common,
+    /// Only an entry of the part of speech that is usually written in kana (JMdict's `uk`):
+    /// the formal noun こと is 事, not 琴.
+    Formal,
 }
 
 /// JMdict codes tried for a particle IPADIC knows and JMdict has no particle of: じゃ
 /// finds the copula (2851029, "be; is", right for じゃない), ちゃ the expression ては.
 const PARTICLE_ALTERNATIVES: [&str; 2] = ["cop", "exp"];
+
+/// What a kana verb may end in when its sound-changed form (かって, よんで) leaves the choice
+/// open, with the JMdict code of the verb class: かう, かつ, かる. The tokenizer's own pick
+/// outside of them (いって: 行く) stays.
+const SOUND_CHANGES: [(&str, &[(&str, &str)]); 2] = [
+    ("っ", &[("う", "v5u"), ("つ", "v5t"), ("る", "v5r")]),
+    ("ん", &[("ぬ", "v5n"), ("ぶ", "v5b"), ("む", "v5m")]),
+];
+
+/// The IPADIC kinds of noun that lean on the word before: こと, もの (dependent), よう
+/// (auxiliary stem).
+const FORMAL_KINDS: [&str; 2] = ["非自立", "助動詞語幹"];
+
+/// IPADIC takes そう after a stem (降りそう) for a noun suffix.
+const STEM_SUFFIX: &str = "そう";
 
 /// Kinds a conversation meets first, preferred when a spelling has several entries.
 const COMMON_KINDS: [&str; 7] = [
@@ -274,16 +304,11 @@ impl Dictionary {
         if verbal && let Some(e) = self.lookup_form(w, pos, lang)? {
             return Ok(Some(e));
         }
-        if w.pos == "助詞"
-            && self
-                .lookup_with(&w.key, reading, pos, Fit::Require, lang)?
-                .is_none()
-        {
-            for tag in PARTICLE_ALTERNATIVES {
-                if let Some(e) = self.lookup_with(&w.key, reading, Some(tag), Fit::Require, lang)? {
-                    return Ok(Some(e));
-                }
-            }
+        if let Some(e) = self.lookup_particle(w, pos, lang)? {
+            return Ok(Some(e));
+        }
+        if let Some(e) = self.lookup_formal(w, pos, lang)? {
+            return Ok(Some(e));
         }
         if inflected && let Some(e) = self.lookup_with(&w.text, None, pos, Fit::Prefer, lang)? {
             return Ok(Some(e));
@@ -300,6 +325,50 @@ impl Dictionary {
         let wide = full_width(&w.key);
         if wide != w.key {
             return self.lookup_with(&wide, None, pos, Fit::Prefer, lang);
+        }
+        Ok(None)
+    }
+
+    /// A particle IPADIC knows and JMdict has no particle of (じゃ, ちゃ).
+    fn lookup_particle(
+        &self,
+        w: &crate::LineWord,
+        pos: Option<&str>,
+        lang: &str,
+    ) -> Result<Option<Entry>, LangError> {
+        let reading = w.reading.as_deref();
+        if w.pos != "助詞"
+            || self
+                .lookup_with(&w.key, reading, pos, Fit::Require, lang)?
+                .is_some()
+        {
+            return Ok(None);
+        }
+        for tag in PARTICLE_ALTERNATIVES {
+            if let Some(e) = self.lookup_with(&w.key, reading, Some(tag), Fit::Require, lang)? {
+                return Ok(Some(e));
+            }
+        }
+        Ok(None)
+    }
+
+    /// A noun that leans on the word before it: こと is 事, not 琴; よう is 様; そう after a
+    /// verb or adjective stem (降りそう) is the auxiliary, not a noun.
+    fn lookup_formal(
+        &self,
+        w: &crate::LineWord,
+        pos: Option<&str>,
+        lang: &str,
+    ) -> Result<Option<Entry>, LangError> {
+        if w.pos != "名詞" {
+            return Ok(None);
+        }
+        let reading = w.reading.as_deref();
+        if FORMAL_KINDS.contains(&w.sub.as_str()) {
+            return self.lookup_with(&w.key, reading, pos, Fit::Formal, lang);
+        }
+        if w.sub == "接尾" && w.key == STEM_SUFFIX {
+            return self.lookup_with(&w.key, reading, Some("aux"), Fit::Require, lang);
         }
         Ok(None)
     }
@@ -340,7 +409,61 @@ impl Dictionary {
                 return Ok(Some(e));
             }
         }
-        self.lookup_with(&w.key, w.reading.as_deref(), pos, Fit::Require, lang)
+        self.lookup_sound_change(w, pos, lang)
+    }
+
+    /// A kana verb with a sound change (かって, よんで): the tokenizer picks one dictionary form
+    /// (かつ, よぶ) though several fit, and without kanji the line does not say which. Shows
+    /// the tokenizer's verb and offers the others the form can be. Any other word: the entry
+    /// of the tokenizer's dictionary form.
+    fn lookup_sound_change(
+        &self,
+        w: &crate::LineWord,
+        pos: Option<&str>,
+        lang: &str,
+    ) -> Result<Option<Entry>, LangError> {
+        let plain = || self.lookup_with(&w.key, w.reading.as_deref(), pos, Fit::Require, lang);
+        if w.pos != "動詞" || w.text.chars().chain(w.key.chars()).any(is_kanji) {
+            return plain();
+        }
+        let stem: String = w
+            .text
+            .chars()
+            .zip(w.key.chars())
+            .take_while(|(a, b)| a == b)
+            .map(|(a, _)| a)
+            .collect();
+        let rest = &w.text[stem.len()..];
+        let picked = &w.key[stem.len()..];
+        let Some((_, endings)) = SOUND_CHANGES.iter().find(|(c, _)| rest.starts_with(c)) else {
+            return plain();
+        };
+        if !endings.iter().any(|(e, _)| *e == picked) {
+            return plain();
+        }
+        let Some(mut best) = plain()? else {
+            return Ok(None);
+        };
+        let mut found = Vec::new();
+        for (ending, class) in endings.iter().filter(|(e, _)| *e != picked) {
+            let form = format!("{stem}{ending}");
+            if let Some(hit) = self.lookup_scored(&form, None, Some(class), Fit::Require, lang)? {
+                found.push(hit);
+            }
+        }
+        found.sort_by_key(|(_, score)| std::cmp::Reverse(*score));
+        best.others = found
+            .into_iter()
+            .map(|(e, _)| Other {
+                meaning: e
+                    .senses
+                    .first()
+                    .map(|s| s.iter().take(2).cloned().collect::<Vec<_>>().join(", "))
+                    .unwrap_or_default(),
+                word: e.word,
+            })
+            .collect();
+        Ok(Some(best))
     }
 
     /// Looks a word up: `key` as written or in its dictionary form, `reading` (kana) to choose
@@ -365,6 +488,20 @@ impl Dictionary {
         fit: Fit,
         lang: &str,
     ) -> Result<Option<Entry>, LangError> {
+        Ok(self
+            .lookup_scored(key, reading, pos, fit, lang)?
+            .map(|(e, _)| e))
+    }
+
+    /// [`Self::lookup_with`] and the score of the entry it chose, to rank hits of several keys.
+    fn lookup_scored(
+        &self,
+        key: &str,
+        reading: Option<&str>,
+        pos: Option<&str>,
+        fit: Fit,
+        lang: &str,
+    ) -> Result<Option<(Entry, i64)>, LangError> {
         let mut st = self.db.prepare(
             "SELECT e.id, e.common, e.nf FROM entry e
              WHERE e.id IN (SELECT entry FROM form WHERE text = ?1)",
@@ -398,6 +535,9 @@ impl Dictionary {
             if fit == Fit::Require && pos.is_some() && !fits {
                 continue;
             }
+            if fit == Fit::Formal && !(fits && self.has_uk(id)?) {
+                continue;
+            }
             let kana = kana_key && self.usually_kana(id).unwrap_or(false);
             // A matching reading first, then the part of speech, then common and frequent words.
             let score = i64::from(reads) * 1000
@@ -411,9 +551,25 @@ impl Dictionary {
                 best = Some((id, score, forms, common));
             }
         }
-        let Some((id, _, forms, common)) = best else {
+        let Some((id, score, forms, common)) = best else {
             return Ok(None);
         };
+        Ok(Some((
+            self.entry(id, &forms, key, reading, common, lang)?,
+            score,
+        )))
+    }
+
+    /// The entry `id`, shown for `key`: reading, senses in the UI language, part of speech, accent.
+    fn entry(
+        &self,
+        id: i64,
+        forms: &[Form],
+        key: &str,
+        reading: Option<&str>,
+        common: bool,
+        lang: &str,
+    ) -> Result<Entry, LangError> {
         let is_kanji = forms.iter().any(|f| f.kind == "k" && f.text == key);
         let reading = forms
             .iter()
@@ -453,17 +609,8 @@ impl Dictionary {
         } else {
             (own, lang, false)
         };
-        // Kanjium has no accent for particles and endings; its は is the noun 葉.
-        let bound = !pos_codes.is_empty()
-            && pos_codes
-                .iter()
-                .all(|p| p.starts_with("prt") || p.starts_with("aux") || p == "cop");
-        let accent = if bound {
-            None
-        } else {
-            self.accent(key, &reading)?
-        };
-        Ok(Some(Entry {
+        let accent = self.accent_of(key, &reading, &pos_codes)?;
+        Ok(Entry {
             id,
             word: key.to_string(),
             reading,
@@ -487,7 +634,17 @@ impl Dictionary {
             fallback,
             common,
             accent,
-        }))
+            others: Vec::new(),
+        })
+    }
+
+    /// Whether a sense of the entry is usually written in kana (JMdict's `uk`).
+    fn has_uk(&self, id: i64) -> Result<bool, LangError> {
+        Ok(self.db.query_row(
+            "SELECT count(*) FROM sense WHERE entry = ?1 AND lang = 'en' AND misc LIKE '%\"uk\"%'",
+            [id],
+            |r| r.get::<_, i64>(0),
+        )? > 0)
     }
 
     /// Whether the entry is usually written in kana (JMdict's `uk`) and has no common kanji spelling.
@@ -568,6 +725,24 @@ impl Dictionary {
             .optional()
             .ok()
             .flatten()
+    }
+
+    /// The accent of an entry with the JMdict codes `pos_codes`. Kanjium has no accent for
+    /// particles and endings; its は is the noun 葉.
+    fn accent_of(
+        &self,
+        word: &str,
+        reading: &str,
+        pos_codes: &[String],
+    ) -> Result<Option<Accent>, LangError> {
+        let bound = !pos_codes.is_empty()
+            && pos_codes
+                .iter()
+                .all(|p| p.starts_with("prt") || p.starts_with("aux") || p == "cop");
+        if bound {
+            return Ok(None);
+        }
+        self.accent(word, reading)
     }
 
     fn accent(&self, word: &str, reading: &str) -> Result<Option<Accent>, LangError> {
