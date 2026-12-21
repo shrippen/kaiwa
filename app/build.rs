@@ -19,6 +19,7 @@ fn main() {
         "qml/Choice.qml",
         "qml/MainTabs.qml",
         "qml/NoticeLine.qml",
+        "qml/CloseGate.qml",
         "qml/SpareLine.qml",
         "qml/SpeechMissingLine.qml",
         "qml/LeaveDialog.qml",
