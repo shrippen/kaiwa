@@ -58,5 +58,17 @@ ConversationTest {
                 verify(before[i] === after[i], "line " + i + " was built again")
             }
         }
+
+        // A placement stage starts the log again: the surplus rows must not read turns
+        // that are gone.
+        function test_a_shorter_talk_reads_no_missing_turn() {
+            const turns = t.talk(2)
+            t.conv.turns = JSON.stringify(turns)
+            wait(50)
+            failOnWarning(/TypeError|Cannot read/)
+            t.conv.turns = JSON.stringify(turns.slice(0, 1))
+            wait(50)
+            compare(t.lines().length, 1)
+        }
     }
 }

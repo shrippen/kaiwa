@@ -50,9 +50,8 @@ Kirigami.ScrollablePage {
     }
 
     readonly property var turns: conv.turns.length > 0 ? JSON.parse(conv.turns) : []
-    // One string per turn: a line is rebuilt only when its own turn changed (see turnRepeater).
-    readonly property var turnSigs: turns.map(function (t) { return JSON.stringify(t) })
-    readonly property int turnCount: placementOver ? 0 : turnSigs.length
+    // The rows of the transcript: one per turn, added or removed at the end (see turnRepeater).
+    readonly property int turnCount: placementOver ? 0 : turns.length
     onTurnCountChanged: fitRows()
     Component.onCompleted: fitRows()
     function fitRows() {
@@ -190,20 +189,8 @@ Kirigami.ScrollablePage {
             delegate: KanteMessage {
                 id: msg
                 required property int index
-                property var modelData: page.turns[index]
-                property string sig
-                Component.onCompleted: sig = page.turnSigs[index]
-                function sync() {
-                    if (index >= page.turnSigs.length || page.turnSigs[index] === sig) {
-                        return
-                    }
-                    sig = page.turnSigs[index]
-                    modelData = page.turns[index]
-                }
-                Connections {
-                    target: page
-                    function onTurnSigsChanged() { msg.sync() }
-                }
+                // Empty for a row that goes at the next step: the talk got shorter.
+                readonly property var modelData: page.turns[index] ?? ({})
                 readonly property Item rubyLine: line
                 Layout.fillWidth: true
                 from: modelData.who === "learner" ? KanteMessage.From.Own : KanteMessage.From.Other
