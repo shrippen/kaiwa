@@ -2,6 +2,8 @@
 
 use serde_json::{Value, json};
 
+use kaiwa_backend::{Lang, Trouble, words};
+
 use crate::state::state;
 
 /// Keeps a response time on the device (/LL010/); the failure, if any, as text.
@@ -40,6 +42,13 @@ pub(crate) fn after_download(old: &str, outcome: &str) -> String {
     append_notice(old, outcome)
 }
 
+/// The notice with what went wrong in the background below it (`Backend::take_troubles`).
+pub(crate) fn add_troubles(old: &str, troubles: &[Trouble], lang: Lang) -> String {
+    troubles.iter().fold(old.to_string(), |notice, t| {
+        append_notice(&notice, &words::trouble(t, lang))
+    })
+}
+
 /// The record of the summary with the kept mark in it. `None` without a record (recording the
 /// talk failed): the mark has nothing to stay with.
 pub(crate) fn keep_mark(recorded: &str) -> Option<String> {
@@ -53,7 +62,9 @@ pub(crate) fn keep_mark(recorded: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{after_download, append_notice, keep_mark};
+    use kaiwa_backend::{Lang, Trouble};
+
+    use super::{add_troubles, after_download, append_notice, keep_mark};
 
     #[test]
     fn two_notices_both_show_and_one_shows_once() {
@@ -70,6 +81,16 @@ mod tests {
     fn a_finished_download_keeps_the_notice_that_came_meanwhile() {
         let notice = after_download("The export failed: disk full", "Model ready.");
         assert_eq!(notice, "The export failed: disk full\nModel ready.");
+    }
+
+    #[test]
+    fn an_unready_tutor_shows_below_the_notice() {
+        let troubles = [Trouble::TutorUnready("needs a key".into())];
+        assert_eq!(
+            add_troubles("Saved.", &troubles, Lang::En),
+            "Saved.\nThe tutor is not ready: needs a key"
+        );
+        assert_eq!(add_troubles("Saved.", &[], Lang::En), "Saved.");
     }
 
     #[test]
