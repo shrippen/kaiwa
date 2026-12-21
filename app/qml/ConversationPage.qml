@@ -50,6 +50,18 @@ Kirigami.ScrollablePage {
     }
 
     readonly property var turns: conv.turns.length > 0 ? JSON.parse(conv.turns) : []
+    // The rows of the transcript: one per turn, added or removed at the end (see turnRepeater).
+    readonly property int turnCount: placementOver ? 0 : turns.length
+    onTurnCountChanged: fitRows()
+    Component.onCompleted: fitRows()
+    function fitRows() {
+        while (turnRows.count < turnCount) {
+            turnRows.append({})
+        }
+        if (turnRows.count > turnCount) {
+            turnRows.remove(turnCount, turnRows.count - turnCount)
+        }
+    }
     /** Leaving by mistake would cost more than a click: the learner said something, or a
      *  placement runs (its log starts again with each stage, and it is not saved). */
     readonly property bool started: conv.placing || turns.some(function (t) { return t.who === "learner" })
@@ -171,11 +183,14 @@ Kirigami.ScrollablePage {
 
         Repeater {
             id: turnRepeater
-            model: page.placementOver ? [] : page.turns
+            // Rows without data, only as many as turns: a new model value would build every
+            // line again, and the talk would get slower and bigger with each turn.
+            model: ListModel { id: turnRows }
             delegate: KanteMessage {
                 id: msg
-                required property var modelData
                 required property int index
+                // Empty for a row that goes at the next step: the talk got shorter.
+                readonly property var modelData: page.turns[index] ?? ({})
                 readonly property Item rubyLine: line
                 Layout.fillWidth: true
                 from: modelData.who === "learner" ? KanteMessage.From.Own : KanteMessage.From.Other

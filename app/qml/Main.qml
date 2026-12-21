@@ -87,12 +87,18 @@ Kirigami.ApplicationWindow {
     readonly property string shot: arg("--shot", "")
     readonly property var views: ["start", "path", "review", "profile", "settings"]
 
+    // The page is made here, under an item: the stack would make it under a plain object, and
+    // Qt warns that the graphical object is not in the scene. It is gone with the pop (`done`).
+    function pushTalk(props) {
+        pageStack.push(talkPage.createObject(pageStack, props))
+    }
+
     function talk(scenario, resume) {
-        pageStack.push(talkPage, { scenarioId: scenario, resume: resume, lang: kaiwa.lang, kaiwa: kaiwa, script: shot.length > 0 ? arg("--say", "") : "", shot: shot })
+        pushTalk({ scenarioId: scenario, resume: resume, lang: kaiwa.lang, kaiwa: kaiwa, script: shot.length > 0 ? arg("--say", "") : "", shot: shot })
     }
 
     function place() {
-        pageStack.push(talkPage, { placement: true, lang: kaiwa.lang, kaiwa: kaiwa, script: shot.length > 0 ? arg("--say", "") : "", shot: shot })
+        pushTalk({ placement: true, lang: kaiwa.lang, kaiwa: kaiwa, script: shot.length > 0 ? arg("--say", "") : "", shot: shot })
     }
 
     Component {
@@ -100,7 +106,10 @@ Kirigami.ApplicationWindow {
         ConversationPage {
             onDone: {
                 kaiwa.refresh()
-                root.pageStack.pop()
+                var gone = root.pageStack.pop()
+                if (gone) {
+                    gone.destroy(1000)
+                }
             }
             onShowSettings: tabs.currentIndex = root.views.indexOf("settings")
         }
