@@ -164,7 +164,7 @@ use serde_json::json;
 
 use crate::state::views;
 use crate::state::{now, state};
-use crate::util::append_notice;
+use crate::util::{after_download, append_notice};
 
 pub struct KaiwaAppRust {
     today: QString,
@@ -366,8 +366,9 @@ impl qobject::KaiwaApp {
             let outcome = fetch.run(&stop, &progress);
             let _ = thread.queue(move |mut app| {
                 app.as_mut().set_download(QString::default());
-                let notice = outcome.text(app.ui_lang());
-                app.as_mut().say_result(&notice);
+                let outcome = outcome.text(app.ui_lang());
+                let notice = after_download(&app.notice().to_string(), &outcome);
+                app.as_mut().set_notice(QString::from(&notice));
                 app.as_mut().refresh();
             });
         });
