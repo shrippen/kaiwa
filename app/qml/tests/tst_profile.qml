@@ -133,10 +133,39 @@ Item {
 
         function test_the_trend_stands_over_its_chart() {
             const r = page()
+            r.page.einschaetzung = true
             const words = []
             Tree.find(r.page, n => { if (n.hasOwnProperty("wrapMode") && n.visible) { words.push(n.text) } return false })
             verify(words.indexOf("seltener") >= 0)
             verify(words.indexOf("häufiger") >= 0)
+        }
+
+        function test_the_figures_on_top_and_the_streak_only_with_gamification() {
+            const r = page()
+            r.kaiwa.today = JSON.stringify({ streakDays: 13 })
+            r.kaiwa.stats = JSON.stringify({ items: 85, week: { minutes: 39 }, heat: [] })
+            r.kaiwa.profile = JSON.stringify({ gamification: true })
+            const streak = Tree.find(r.page, n => n.objectName === "streakFigure")
+            verify(streak.visible)
+            compare(streak.value, "13")
+            const all = []
+            Tree.find(r.page, n => { if (n.hasOwnProperty("value") && n.hasOwnProperty("label") && n.visible) { all.push(n.value + " " + n.label) } return false })
+            verify(all.indexOf("39 Minuten diese Woche") >= 0, all.join("|"))
+            verify(all.indexOf("85 Wörter") >= 0, all.join("|"))
+            r.kaiwa.profile = JSON.stringify({ gamification: false })
+            verify(!streak.visible)
+        }
+
+        function test_how_kaiwa_sees_you_is_folded_until_clicked() {
+            const r = page()
+            const fold = Tree.find(r.page, n => n.objectName === "einschaetzung")
+            verify(!fold.visible)
+            const head = row(r.page, "Wie Kaiwa dich einschätzt")
+            verify(head)
+            head.clicked()
+            verify(fold.visible)
+            head.clicked()
+            verify(!fold.visible)
         }
     }
 }

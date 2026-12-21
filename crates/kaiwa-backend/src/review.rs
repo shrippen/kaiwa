@@ -14,14 +14,18 @@ impl Backend {
     /// Checks a review answer (/LF502/): spoken or typed, compared without punctuation.
     pub fn answer_review(&self, text: &str, said: &str, helped: bool, now: Moment) -> Value {
         let item = self.store.item(text);
-        answer(text, said, helped, item, |grade| {
+        let v = answer(text, said, helped, item, |grade| {
             let event = Event::Review {
                 text: text.into(),
                 grade,
             };
             journal::record(self, &event, now)?;
             self.store.item(text).map_err(anyhow::Error::from)
-        })
+        });
+        if v.get("error").is_none() {
+            self.count_answer(v["right"] == true, now);
+        }
+        v
     }
 
     /// Back after a break (/LF231/): what is due is spread over the next days, journaled.

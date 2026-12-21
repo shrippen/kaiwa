@@ -3,7 +3,7 @@
 Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft, dass die Datei aktuell ist. Nicht von Hand bearbeiten.
 
 - **Code:** Crates (`core` = `kaiwa-core` …) und `app`, deren Quelltext die ID nennt.
-- **Stand:** *geprüft* = mindestens eine Prüfregel läuft automatisch und ist grün; *Code* = der Code nennt die ID, aber keine Prüfregel läuft automatisch; *offen* = weder noch; *Vorgabe* = Plattform- oder Architekturvorgabe (/LL5xx/) ohne Prüfregel, geprüft über CI und Pakete; *rot* = eine automatische Prüfregel scheitert. *Geprüft* heißt nicht, dass die Anforderung ganz erfüllt ist: Prüfregeln für Audio, GUI und den echten Tutor laufen noch nicht automatisch. Die Prüfregeln an der gebauten App (`hinnerk_narrow`, `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`, `lena_app_start`) laufen im Qt-Job der CI (`kaiwa-sim run --app`) und zählen darum als grün.
+- **Stand:** *geprüft* = mindestens eine Prüfregel läuft automatisch und ist grün; *Code* = der Code nennt die ID, aber keine Prüfregel läuft automatisch; *offen* = weder noch; *Vorgabe* = Plattform- oder Architekturvorgabe (/LL5xx/) ohne Prüfregel, geprüft über CI und Pakete; *rot* = eine automatische Prüfregel scheitert. *Geprüft* heißt nicht, dass die Anforderung ganz erfüllt ist: Prüfregeln für Audio, GUI und den echten Tutor laufen noch nicht automatisch. Die Prüfregeln an der gebauten App (`hinnerk_narrow`, `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`) laufen im Qt-Job der CI (`kaiwa-sim run --app`) und zählen darum als grün.
 - Was bewusst ruht (Plasmoid auf dem Zweig `later/plasmoid`), steht in [`STAND.md`](STAND.md).
 
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
@@ -51,7 +51,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF215/ | S | Starke Unterforderung (z. B. Erfolg ≥ 95 % über drei Sitzungen) führt … | app, backend, core | geprüft | 2 von 2 automatisch grün: `emi_skip`, `emi_skip_once` |
 | /LF220/ | M | Das Curriculum ist ein Graph aus Einheiten. | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_path` |
 | /LF221/ | M | Inhalte (Szenarien, Beispielsätze, Erklärungen) werden geprüft … | core, lang | Code | – |
-| /LF230/ | M | Wiederholung (SRS) für Wörter, Wendungen und Grammatikmuster aus … | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_srs_keigo`, `mara_srs_errors` |
+| /LF230/ | M | Wiederholung (SRS) für Wörter, Wendungen und Grammatikmuster aus … | app, backend, core, store | geprüft | 3 von 3 automatisch grün: `emi_srs_keigo`, `mara_review_round`, `mara_srs_errors` |
 | /LF231/ | S | Wer eine Pause einlegt (≥ 7 Tage), steigt mit einer Auffrischung … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_comeback` |
 | /LF300/ | M | Nach jedem eigenen Zug bewertet das System Grammatik, Wortwahl … | – | geprüft | 2 von 3 automatisch grün: `emi_keigo_detect`, `jonas_analysis_gaps`, `selin_register_flag` |
 | /LF301/ | M | Jeder Vorschlag zeigt: eigene Form → bessere Form (als Diff), eine … | app | geprüft | 1 von 1 automatisch grün: `mara_diff_audio` |
