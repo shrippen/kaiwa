@@ -5,9 +5,9 @@ No coordinates needed: what a screen reader sees is what QA uses, so a widget wi
 shows up as a finding too.
 
 Runs inside an isolated session only: <workdir>/qa is this script with the session's
-environment (DISPLAY, buses, QA_WORKDIR); see the head of scripts/qa-session.sh.
+environment (DISPLAY, buses, QA_WORKDIR); see the head of tools/qa-session.sh.
 
-    scripts/qa-session.sh start W --size 1366x800
+    tools/qa-session.sh start W --size 1366x800
     W/qa shot; W/qa click 640 400; W/qa key ctrl+o; W/qa type "こんにちは"; W/qa stop
 
 Every command inside a background session appends a line to <workdir>/actions.log:
@@ -88,7 +88,7 @@ def app(timeout_s=WAIT_S):
     while (found := lookup()) is None:
         if time.monotonic() > deadline:
             sys.exit(f"qactl: no {APP_NAME} on the accessibility bus; "
-                     "use <workdir>/qa of scripts/qa-session.sh start")
+                     "use <workdir>/qa of tools/qa-session.sh start")
         time.sleep(POLL_S)
     return found
 
@@ -276,7 +276,7 @@ def require_x():
     wanted = session_display(folder) if folder else None
     if not wanted or os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY") != wanted:
         sys.exit("qactl: not inside a session (QA_WORKDIR and DISPLAY must match its session.env); "
-                 "use <workdir>/qa of scripts/qa-session.sh start")
+                 "use <workdir>/qa of tools/qa-session.sh start")
 
 
 def xdo(*argv):
@@ -355,7 +355,7 @@ def run(args):
         return
     # No private AT-SPI bus: libatspi would start or find another one.
     if not os.environ.get("AT_SPI_BUS_ADDRESS"):
-        sys.exit("qactl: no AT_SPI_BUS_ADDRESS; use <workdir>/qa of scripts/qa-session.sh start")
+        sys.exit("qactl: no AT_SPI_BUS_ADDRESS; use <workdir>/qa of tools/qa-session.sh start")
     Atspi.init()
     atspi_command(args)
 

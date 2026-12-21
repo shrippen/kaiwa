@@ -26,8 +26,9 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | `crates/kaiwad`, `plasmoid/` | From M4 (branch `later/plasmoid`): the D-Bus service that hosts the backend under Plasma, and the widget as its thin client. |
 | `crates/kaiwa-sim` | The QA driver: plays the personas in `qa/personas` against the same code the app uses. |
 | `data/` | Content without code: curriculum, scenarios, grammar, dictionary excerpt. |
-| `qa/` | Personas, recorded tutor answers, the speech corpus. |
+| `qa/` | Personas, recorded tutor answers, the speech corpus; `qa/ui/` the personas and tasks of QA rounds at the running app. |
 | `spec/` | Requirements (`LASTENHEFT.md`), ADRs, traceability. |
+| `tools/` | Helpers that never ship: structure check, Kante sync, QML tests, QA sessions at the running app (`qa-session.sh`, `qactl.py`). |
 | `spikes/` | Experiments. Nothing here is shipped; `s02-qt` is built in CI as a probe. |
 | `packaging/` | Arch package, Flatpak, desktop file. |
 

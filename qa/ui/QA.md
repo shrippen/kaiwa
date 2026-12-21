@@ -2,7 +2,7 @@
 
 Jede Aufgabe nennt ein Ziel in den Worten der Persona, nie den Weg und nie den Namen eines
 Bedienelements. Die Testperson bekommt nur die Spalte „Aufgabe“. Endzustand und Bezug sind für
-den Overseer. Ablauf der Runde: Skill `qa-personas`; Sitzung: `scripts/qa-session.sh`.
+den Overseer. Ablauf der Runde: Skill `qa-personas`; Sitzung: `tools/qa-session.sh`.
 Berichte: `qa/ui/RUNDE-<n>.md`.
 
 ## Abdeckung

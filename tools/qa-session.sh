@@ -6,11 +6,11 @@
 #   Xvfb :N ─► kaiwa (xcb, release build with the demo, recorded tutor answers, no models,
 #              own D-Bus session + AT-SPI bus, own HOME and XDG folders) ─► qactl.py
 #
-#   scripts/qa-session.sh start <workdir> [--size 1366x800] [--lang de|en] [-- <kaiwa args>]
+#   tools/qa-session.sh start <workdir> [--size 1366x800] [--lang de|en] [-- <kaiwa args>]
 #   <workdir>/qa <command>        qactl.py in this session: shot, click, drag, key, type, hover,
 #                                 tree, find, press, text, wait, layout, focus
 #   <workdir>/qa stop             end the session, no process stays
-#   scripts/qa-session.sh stop <workdir>   the same
+#   tools/qa-session.sh stop <workdir>   the same
 #
 #   start returns once the window is painted. <workdir> holds session.env (DISPLAY, buses,
 #   PIDs, folders; sourceable), the wrapper qa, home/ data/ models/ runtime/ tmp/ and the logs.
@@ -292,13 +292,13 @@ done
     echo '# qactl.py inside this session (written by qa-session.sh start); "stop" ends it.'
     echo 'set -euo pipefail'
     echo 'here="$(cd "$(dirname "$0")" && pwd)"'
-    printf 'if [ "${1:-}" = stop ]; then exec %q stop "$here"; fi\n' "$repo/scripts/qa-session.sh"
+    printf 'if [ "${1:-}" = stop ]; then exec %q stop "$here"; fi\n' "$repo/tools/qa-session.sh"
     echo '[ ! -e "$here/stopped" ] || { echo "qa: session stopped" >&2; exit 1; }'
     echo 'set -a'
     echo '. "$here/session.env"'
     echo 'set +a'
     printf 'exec env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE QT_QPA_PLATFORM=xcb python3 -W ignore::DeprecationWarning %q "$@"\n' \
-        "$repo/scripts/qactl.py"
+        "$repo/tools/qactl.py"
 } > "$work/qa"
 chmod +x "$work/qa"
 trap - EXIT INT TERM

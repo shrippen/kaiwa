@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test of scripts/qa-session.sh and scripts/qactl.py: the folders of a session lie inside its
+# Test of tools/qa-session.sh and tools/qactl.py: the folders of a session lie inside its
 # workdir, the real folders stay untouched, a file dialog (import in the settings) opens in the
 # session's X server and starts inside the session, input commands refuse outside a session,
 # `qa stop` leaves no process. Skipped with a note where the demo build or Xvfb, xdotool,
@@ -47,9 +47,9 @@ windows() { DISPLAY="$1" xdotool search --onlyvisible --name . 2> /dev/null | wc
 touch "$work/marker"
 
 # Two sessions at once: each on its own display.
-"$root/scripts/qa-session.sh" start "$s1" > "$work/s1.log" 2>&1 &
+"$root/tools/qa-session.sh" start "$s1" > "$work/s1.log" 2>&1 &
 first=$!
-"$root/scripts/qa-session.sh" start "$s2" > "$work/s2.log" 2>&1 &
+"$root/tools/qa-session.sh" start "$s2" > "$work/s2.log" 2>&1 &
 second=$!
 wait "$first" || { cat "$work/s1.log"; fail "session 1 did not start"; }
 wait "$second" || { cat "$work/s2.log"; fail "session 2 did not start"; }
@@ -126,7 +126,7 @@ done
 # (an unused number, so nothing real is hit even if the guard were broken).
 for cmd in "click 1 1" "key space" "type x" "hover 1 1" "drag 1 1 2 2" shot; do
     # shellcheck disable=SC2086
-    out=$(env -u QA_WORKDIR DISPLAY=:98765 python3 "$root/scripts/qactl.py" $cmd 2>&1) \
+    out=$(env -u QA_WORKDIR DISPLAY=:98765 python3 "$root/tools/qactl.py" $cmd 2>&1) \
         && fail "qactl $cmd ran without a session"
     echo "$out" | grep -q "not inside a session" || fail "qactl $cmd: unexpected '$out'"
 done
