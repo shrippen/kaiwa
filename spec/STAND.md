@@ -232,9 +232,6 @@ Dazu geklärt (ohne Entscheidung nötig): Tae Kims Guide steht unter CC BY-NC-SA
     - Erinnerung: „Später“ über Mitternacht verschiebt die Erinnerung auf den nächsten Tag (wirkt erst mit M4).
     - Nachschlagen: IPADIC liefert für かって/よんだ die Grundform かつ/よぶ; ohne Beugungsform im `LineWord` nicht zu lösen. Noch Zwillinge (auch vor #114): こと → 琴, そう/よう, と als „if“ statt „with“. IPADIC trennt こうちゃ in こう + ちゃ; ちゃ zeigt dann ては. じゃ für das Orts-では (ここじゃ) zeigt die Kopula „be; is“.
 14. **Aus den Reviews der Nacht zum 17.11., offen:**
-    - Die Gesprächsseite holt keine Hintergrundfehler ab: Ein gewählter Tutor ohne Schlüssel heißt dort „kein Tutor“, die Hauptseiten sagen nach dem Gespräch, warum (`ARCHITECTURE.md`).
-    - Profilwechsel und neues Profil zeigen bei einem Fehler den englischen Prüftext aus `profiles.rs`.
-    - Der Download ersetzt beim Ende die Meldungszeile, auch wenn inzwischen eine andere Meldung kam.
     - Sync, Schritt 3: Die Kostenbuchung öffnet eine eigene Transaktion (`Store::update_state_value`); im Neufalten muss sie als Savepoint laufen. Ereignis schreiben und anwenden laufen noch in zwei Transaktionen (ADR-010, Risiken).
 
 ## Lessons learned
