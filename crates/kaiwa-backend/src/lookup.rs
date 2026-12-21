@@ -261,14 +261,14 @@ mod tests {
     fn a_sound_changed_kana_verb_lists_the_other_verbs() {
         let b = backend("others");
         let v = lookup_in(&excerpt(), &b, &word("ほんをかって", 2), Lang::En);
-        assert_eq!(v["word"], "かう");
-        assert_eq!(v["others"][0]["word"], "かる");
-        assert_eq!(v["others"][1]["word"], "かつ");
+        assert_eq!(v["word"], "かつ");
+        assert_eq!(v["others"][0]["word"], "かう");
+        assert_eq!(v["others"][1]["word"], "かる");
         assert!(
-            v["others"][1]["meaning"]
+            v["others"][0]["meaning"]
                 .as_str()
                 .unwrap()
-                .contains("to win")
+                .contains("to buy")
         );
         // No list for a word that has no other reading.
         let v = lookup_in(&excerpt(), &b, &word("駅までは", 0), Lang::En);

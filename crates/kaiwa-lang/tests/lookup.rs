@@ -259,20 +259,22 @@ fn the_words_of_the_expected_list_show_the_right_entry() {
     );
 }
 
-/// A kana verb in a sound-changed form (かって, よんで) may be several verbs: the common one
-/// is shown, the others are offered after it (IPADIC alone would say かつ, よぶ).
+/// A kana verb in a sound-changed form (かって, よんで) may be several verbs; without kanji
+/// the line does not say which. The tokenizer's pick stays the main entry, the other verbs
+/// the form fits are offered after it, common first.
 #[test]
-fn an_inflected_kana_verb_offers_every_verb_it_fits() {
+fn an_inflected_kana_verb_offers_the_other_verbs_it_fits() {
+    let others = |e: &kaiwa_lang::Entry| -> Vec<String> {
+        e.others.iter().map(|o| o.word.clone()).collect()
+    };
     let e = shown("ほんをかって", "かって");
-    let others: Vec<&str> = e.others.iter().map(|o| o.word.as_str()).collect();
-    assert_eq!(e.word, "かう");
-    assert_eq!(others, ["かる", "かつ"]);
-    assert!(e.others[1].meaning.contains("to win"), "{:?}", e.others);
+    assert_eq!(e.word, "かつ");
+    assert_eq!(others(&e), ["かう", "かる"]);
+    assert!(e.others[0].meaning.contains("to buy"), "{:?}", e.others);
 
     let e = shown("ほんをよんで", "よんで");
-    let others: Vec<&str> = e.others.iter().map(|o| o.word.as_str()).collect();
     assert_eq!(e.word, "よぶ");
-    assert_eq!(others, ["よむ"]);
+    assert_eq!(others(&e), ["よむ"]);
     assert!(e.others[0].meaning.contains("to read"), "{:?}", e.others);
 
     // A verb without a sound change has nothing to choose from.

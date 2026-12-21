@@ -413,8 +413,9 @@ impl Dictionary {
     }
 
     /// A kana verb with a sound change (かって, よんで): the tokenizer picks one dictionary form
-    /// (かつ, よぶ) though several fit. Shows the most common verb whose form it can be and
-    /// offers the others. Any other word: the entry of the tokenizer's dictionary form.
+    /// (かつ, よぶ) though several fit, and without kanji the line does not say which. Shows
+    /// the tokenizer's verb and offers the others the form can be. Any other word: the entry
+    /// of the tokenizer's dictionary form.
     fn lookup_sound_change(
         &self,
         w: &crate::LineWord,
@@ -440,20 +441,20 @@ impl Dictionary {
         if !endings.iter().any(|(e, _)| *e == picked) {
             return plain();
         }
+        let Some(mut best) = plain()? else {
+            return Ok(None);
+        };
         let mut found = Vec::new();
-        for (ending, class) in *endings {
+        for (ending, class) in endings.iter().filter(|(e, _)| *e != picked) {
             let form = format!("{stem}{ending}");
             if let Some(hit) = self.lookup_scored(&form, None, Some(class), Fit::Require, lang)? {
                 found.push(hit);
             }
         }
         found.sort_by_key(|(_, score)| std::cmp::Reverse(*score));
-        let mut found = found.into_iter().map(|(e, _)| e);
-        let Some(mut best) = found.next() else {
-            return plain();
-        };
         best.others = found
-            .map(|e| Other {
+            .into_iter()
+            .map(|(e, _)| Other {
                 meaning: e
                     .senses
                     .first()
