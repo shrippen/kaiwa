@@ -42,7 +42,7 @@ QQC2.ToolBar {
             enabled: session.placing || !session.busy
             onModelsRequested: bar.modelsRequested()
         }
-        TalkRound {
+        KanteTalkRound {
             id: talk
             visible: !session.speechMissing
             Layout.alignment: Qt.AlignHCenter

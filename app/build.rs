@@ -23,7 +23,6 @@ fn main() {
         "qml/SpareLine.qml",
         "qml/SpeechMissingLine.qml",
         "qml/ConversationBar.qml",
-        "qml/TalkRound.qml",
         "qml/GoalChips.qml",
         "qml/DemoLine.qml",
         "qml/LeaveDialog.qml",

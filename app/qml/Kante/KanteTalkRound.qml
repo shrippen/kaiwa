@@ -1,13 +1,27 @@
 import QtQuick
 import QtQuick.Shapes
-import Kante
+import "."
 
-// The round talk button of the conversation's bottom bar (/LF100/, /LF120/). The states, the
-// press/release logic, the keys, the focus and the pointer are those of KanteTalkButton (`logic`,
-// laid over the whole button, invisible); this only draws the states as a disc with the label
-// under it. Each state has a shape of its own
-// next to its colour: microphone (ready), stop square with a ring that follows the level
-// (listening), diamond (thinking), three bars (speaking), triangle (error).
+/**
+ * The round talk button (for Kaiwa's talk bar; web: `.talk`, round variant): a disc with a mark
+ * per state and one line of words under it. It takes the states, the press/release logic, the
+ * keys, the focus and the pointer from KanteTalkButton (laid over the whole button, invisible);
+ * it only draws them differently. Each state has a shape of its own next to its colour, so it
+ * never hangs on colour:
+ *
+ *   Ready      microphone on the primary disc
+ *   Listening  stop square, a ring that grows with `level` (0..1)
+ *   Thinking   diamond, info ring (no action)
+ *   Speaking   three bars, positive ring; a click interrupts
+ *   Error      triangle, negative ring; a click asks for the remedy
+ *
+ * The app owns the state and the words: `titles` and `hints` per state (as KanteTalkButton),
+ * `readyText` for the line while ready (KanteTalkButton's own would say only "Space" in Toggle
+ * mode). Signals as KanteTalkButton: talkStarted, talkEnded, interruptRequested,
+ * errorActionRequested. `diameter` defaults to unit(84).
+ *
+ *   KanteTalkRound { talkState: session.state; readyText: "Hold to speak"; onTalkStarted: mic.start() }
+ */
 FocusScope {
     id: talk
 
@@ -19,8 +33,8 @@ FocusScope {
     readonly property alias title: logic.title
     readonly property alias hintText: logic.hintText
     readonly property alias listening: logic.listening
-    /** The words under the button while it is ready (Kante's own would say only "Leertaste"). */
-    property string readyText: ""
+    /** The words under the button while it is ready. */
+    property string readyText: "Hold to speak"
 
     signal talkStarted()
     signal talkEnded()
@@ -31,7 +45,7 @@ FocusScope {
     function release() { logic.release() }
     function click() { logic.click() }
 
-    readonly property real diameter: KanteStyle.unit(84)
+    property real diameter: KanteStyle.unit(84)
     // The mark's room inside the disc.
     readonly property real mark: diameter * 0.4
     readonly property color ring: {
