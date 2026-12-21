@@ -91,6 +91,11 @@ impl Speaker {
         self.player.silence();
     }
 
+    /// A short tone for a goal reached (/LF124/), queued behind what is playing.
+    pub fn chime(&self) {
+        self.player.0.play(&playback::chime(), playback::CHIME_RATE);
+    }
+
     /// Says `line` sentence by sentence (the first plays while the next is made) and returns
     /// when the speaker is quiet, or `still` turns false (the character moved on). `on_sound`
     /// runs after each sentence went to the speaker. A sentence the voice could not make is

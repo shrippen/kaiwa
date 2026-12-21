@@ -14,7 +14,8 @@ use crate::run::Outcome;
 
 /// The QML test files each check runs, besides what the check tries on the backend.
 const TESTS: &[(&str, &[&str])] = &[
-    ("mara_ptt", &["tst_space.qml"]),
+    ("mara_ptt", &["tst_space.qml", "tst_bar.qml"]),
+    ("mara_goal_cheer", &["tst_goalchips.qml"]),
     ("hinnerk_targets", &["tst_space.qml"]),
     ("mara_listen_tools", &["tst_aids.qml"]),
     ("mara_diff_audio", &["tst_hint.qml"]),

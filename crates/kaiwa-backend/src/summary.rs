@@ -26,12 +26,16 @@ pub fn shown_view(s: &Shown, lang: Lang) -> Value {
     })
 }
 
-/// The goals of a talk with which are reached, during the talk and on the summary.
+/// The goals of a talk with which are reached, during the talk and on the summary. `cheer` is
+/// the character's word for a goal reached (/LF124/).
 pub fn goals_view(s: &Session, lang: Lang) -> Vec<Value> {
     let met = s.summary().goals_met;
+    let cheer = s.scenario.cheer();
     s.goals()
         .iter()
-        .map(|g| json!({ "id": g.id, "text": g.text.get(lang), "done": met.contains(&g.id) }))
+        .map(|g| {
+            json!({ "id": g.id, "text": g.text.get(lang), "done": met.contains(&g.id), "cheer": cheer })
+        })
         .collect()
 }
 
@@ -127,6 +131,19 @@ mod tests {
         );
         assert_eq!(summary_view(&s, Lang::En)["goalsTotal"], goals.len());
         assert_eq!(summary_view(&s, Lang::En)["goalsMet"], 0);
+    }
+
+    /// /LF124/: every goal carries the character's word for it; the page holds none.
+    #[test]
+    fn each_goal_carries_the_characters_cheer() {
+        let b = TempBackend::new("summary-cheer", false).unwrap();
+        let s = session(&b);
+
+        let goals = goals_view(&s, Lang::En);
+
+        assert!(!goals.is_empty());
+        assert!(goals.iter().all(|g| g["cheer"] == s.scenario.cheer()));
+        assert!(!s.scenario.cheer().is_empty());
     }
 
     #[test]
