@@ -27,15 +27,45 @@ pub fn current_in(dir: &Path) -> PathBuf {
         .unwrap_or_else(|| dir.join(DEFAULT))
 }
 
+/// Why a profile could not be chosen, created or opened.
+#[derive(Debug)]
+pub enum ProfileError {
+    /// The name is no profile file of the directory.
+    NotAProfile(String),
+    /// There is no profile of that name.
+    Missing(String),
+    /// Writing the choice, creating or opening the file failed.
+    Failed(anyhow::Error),
+}
+
+impl std::fmt::Display for ProfileError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NotAProfile(file) => write!(f, "not a profile file: {file}"),
+            Self::Missing(file) => write!(f, "no profile {file}"),
+            Self::Failed(e) => write!(f, "{e:#}"),
+        }
+    }
+}
+
+impl std::error::Error for ProfileError {}
+
+impl From<anyhow::Error> for ProfileError {
+    fn from(e: anyhow::Error) -> Self {
+        Self::Failed(e)
+    }
+}
+
 /// Makes `file` (a name in `dir`) the profile in use.
-pub fn set_current(dir: &Path, file: &str) -> anyhow::Result<PathBuf> {
-    anyhow::ensure!(
-        !file.contains('/') && file.ends_with(".kaiwa"),
-        "not a profile file: {file}"
-    );
+pub fn set_current(dir: &Path, file: &str) -> Result<PathBuf, ProfileError> {
+    if file.contains('/') || !file.ends_with(".kaiwa") {
+        return Err(ProfileError::NotAProfile(file.to_string()));
+    }
     let path = dir.join(file);
-    anyhow::ensure!(path.exists(), "no profile {file}");
-    std::fs::write(dir.join(CURRENT), file)?;
+    if !path.exists() {
+        return Err(ProfileError::Missing(file.to_string()));
+    }
+    std::fs::write(dir.join(CURRENT), file).map_err(|e| ProfileError::Failed(e.into()))?;
     Ok(path)
 }
 
@@ -79,7 +109,7 @@ pub fn create(dir: &Path, name: &str, lang: Lang) -> anyhow::Result<PathBuf> {
     p.ui_lang = lang;
     store.set_profile(&p)?;
     drop(store);
-    set_current(dir, &file)
+    Ok(set_current(dir, &file)?)
 }
 
 impl Backend {
@@ -120,14 +150,14 @@ impl Backend {
     }
 
     /// Makes `file` (a name in this profile's directory) the profile in use and opens it.
-    pub fn open_profile(&self, file: &str) -> anyhow::Result<Backend> {
+    pub fn open_profile(&self, file: &str) -> Result<Backend, ProfileError> {
         let path = set_current(&self.dir(), file)?;
-        Backend::open_at(path, false)
+        Ok(Backend::open_at(path, false)?)
     }
 
     /// Creates a profile called `name`, with this one's UI language, makes it current and
     /// opens it; `None` for a blank name.
-    pub fn add_profile(&self, name: &str) -> anyhow::Result<Option<Backend>> {
+    pub fn add_profile(&self, name: &str) -> Result<Option<Backend>, ProfileError> {
         if name.trim().is_empty() {
             return Ok(None);
         }
@@ -249,6 +279,7 @@ pub fn key_error(e: &kaiwa_ai::secrets::KeyError, lang: Lang) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::words;
     use std::sync::Arc;
 
     #[cfg(unix)]
@@ -466,6 +497,29 @@ mod tests {
         let p = lena.store.profile().unwrap();
         assert_eq!((p.name.as_str(), p.ui_lang), ("Lena", Lang::En));
         assert_eq!(current_in(&b.dir()), lena.path);
+    }
+
+    #[test]
+    fn a_refused_switch_says_why_in_the_ui_language() {
+        let b = crate::TempBackend::new("refuse-profile", false).unwrap();
+        let gone = b.open_profile("gone.kaiwa").err().unwrap();
+        let outside = b.open_profile("../x.kaiwa").err().unwrap();
+        assert_eq!(
+            words::profile_failed(&gone, Lang::De),
+            "Es gibt kein Profil gone.kaiwa."
+        );
+        assert_eq!(
+            words::profile_failed(&gone, Lang::En),
+            "There is no profile gone.kaiwa."
+        );
+        assert_eq!(
+            words::profile_failed(&outside, Lang::De),
+            "../x.kaiwa ist keine Profildatei."
+        );
+        assert_eq!(
+            words::profile_failed(&outside, Lang::En),
+            "../x.kaiwa is not a profile file."
+        );
     }
 
     #[test]

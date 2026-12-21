@@ -524,7 +524,7 @@ impl qobject::KaiwaApp {
             st.open_profile(&file.to_string()).map(|b| *st = b)
         };
         if let Err(e) = result {
-            let msg = format!("{e:#}");
+            let msg = words::profile_failed(&e, self.ui_lang());
             self.as_mut().add_notice(&msg);
         }
         self.as_mut().refresh();
@@ -543,7 +543,7 @@ impl qobject::KaiwaApp {
             })
         };
         if let Err(e) = result {
-            let msg = format!("{e:#}");
+            let msg = words::profile_failed(&e, self.ui_lang());
             self.as_mut().add_notice(&msg);
         }
         self.as_mut().refresh();
