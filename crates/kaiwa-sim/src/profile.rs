@@ -3,6 +3,7 @@
 //! load time with the full quantity structure (/LL020/). Each check builds its own profile in a
 //! temporary directory, with the recorded tutor answers.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
@@ -10,8 +11,8 @@ use std::time::Instant;
 use anyhow::Result;
 use kaiwa_ai::mock::MockProvider;
 use kaiwa_ai::secrets::KeyStore;
-use kaiwa_backend::Backend;
 use kaiwa_backend::flow::Talk;
+use kaiwa_backend::{Backend, views};
 use kaiwa_core::Amount;
 use kaiwa_core::Lang;
 use kaiwa_core::clock::{Day, Moment};
@@ -185,7 +186,7 @@ fn sick_pause() -> Result<Option<String>> {
 /// with exactly one in use; the profile chosen last is the one the app opens next time; a
 /// name cannot leave the profiles' directory.
 fn own_profile(root: &Path) -> Result<Option<String>> {
-    use kaiwa_backend::{profiles, views};
+    use kaiwa_backend::profiles;
     let dir = temp_dir("own-profile");
     let c = curriculum(root)?;
     let now = at(3, 19 * 3600);
@@ -678,5 +679,65 @@ fn fast(root: &Path) -> Result<Option<String>> {
     if std::env::var_os("KAIWA_SIM_VERBOSE").is_some() {
         eprintln!("lena_stats_fast: {ms} ms");
     }
-    Ok((ms > 500).then(|| format!("{ms} ms")))
+    slow_views(&dir, &path, ms)
+}
+
+/// A view of the backend, called without arguments.
+type View<'a> = Box<dyn Fn() -> Result<serde_json::Value> + 'a>;
+
+/// What the start page may take when opened again, in ms.
+const TODAY_AGAIN_MS: u128 = 50;
+
+/// The views the main pages load, each timed on its first call after the profile was opened
+/// (the cold call: the start pays it), against /LL020/, two days after the last talk: no break to
+/// spread (/LF231/; that one-off work on 20 000 due items is not part of this). Each of three
+/// rounds works on a fresh copy; the fastest round counts, as above.
+fn slow_views(dir: &Path, path: &Path, store_ms: u128) -> Result<Option<String>> {
+    if store_ms > 500 {
+        return Ok(Some(format!("{store_ms} ms")));
+    }
+    let now = at(2501, 9 * 3600);
+    let keys = Arc::new(kaiwa_ai::secrets::MemoryKeys::default());
+    let mut best: BTreeMap<&str, u128> = BTreeMap::new();
+    let mut again = u128::MAX;
+    for round in 0..3 {
+        let copy = dir.join(format!("round{round}.kaiwa"));
+        std::fs::copy(path, &copy)?;
+        let b = Backend::open_with(copy, false, keys.clone(), Some(dir))?;
+        let timed: [(&str, View); 6] = [
+            ("today", Box::new(|| views::today(&b, now))),
+            ("path", Box::new(|| views::path(&b))),
+            ("profile", Box::new(|| views::profile(&b))),
+            ("stats", Box::new(|| views::stats(&b, now))),
+            ("review", Box::new(|| views::review(&b, now, 50))),
+            ("week", Box::new(|| views::week(&b, now))),
+        ];
+        for (name, view) in timed {
+            let t = Instant::now();
+            view()?;
+            let ms = t.elapsed().as_millis();
+            let slot = best.entry(name).or_insert(u128::MAX);
+            *slot = (*slot).min(ms);
+        }
+        for _ in 0..3 {
+            let t = Instant::now();
+            views::today(&b, now)?;
+            again = again.min(t.elapsed().as_millis());
+        }
+    }
+    if std::env::var_os("KAIWA_SIM_VERBOSE").is_some() {
+        eprintln!("lena_stats_fast views (cold, ms): {best:?}, today again {again}");
+    }
+    // The start page again: it opens on every start and after every talk, so it gets a budget
+    // far under /LL020/ (it read all 20 000 items to count the due ones: 34 to 73 ms in release).
+    let mut over: Vec<String> = Vec::new();
+    if again > TODAY_AGAIN_MS {
+        over.push(format!("today again {again} ms"));
+    }
+    over.extend(
+        best.iter()
+            .filter(|(_, ms)| **ms > 500)
+            .map(|(name, ms)| format!("{name} {ms} ms")),
+    );
+    Ok((!over.is_empty()).then(|| over.join(", ")))
 }
