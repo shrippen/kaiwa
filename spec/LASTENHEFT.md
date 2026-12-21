@@ -130,9 +130,13 @@ Oberflächen:
 | /LF115/ | M | Es gibt **Szenarien** mit Rolle, Ort, Ziel und Erfolgsbedingung (z. B. „Bestelle zwei Getränke und frag nach der Toilette“). Die Erfolgsbedingung wird vom System erkannt. | Jumpspeak-Prinzip: ein Ziel statt freiem Plaudern. |
 | /LF116/ | S | **Freies Gespräch** zu einem gewählten Thema auf dem eigenen Niveau. | Für Fortgeschrittene (Theo, Emi). |
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. Kellnerin, Kollege, Großmutter). Das Register (です/ます, Umgangssprache, 敬語) folgt der Rolle. | Register üben, Wiedererkennung. |
+| /LF118/ | S | Jede Figur hat ein **Gesicht** (flache Zeichnung in den Kante-Farben, kein Foto, kein Anime-Stil) mit drei Stimmungen: neutral, freut sich, denkt nach. Die Stimmung folgt dem Gespräch. *Zeichnungen als SVG im Repo (Skizzen 21.12.2026, D-5).* | Wiedererkennung, Wärme. |
+| /LF119/ | K | Jeder **Ort** eines Szenarios hat ein kleines flaches Bild in den Kante-Farben, im Kopf der Gesprächsseite und auf den Pfadkarten. *Selbst gezeichnet (Skizzen 21.12.2026, F-5).* | Jedes Gespräch spielt woanders. |
 | /LF120/ | M | **Tippen statt Sprechen** (Kana-IME oder Rōmaji mit Umwandlung). Getippte Züge werden im Lernermodell als „geschrieben“ markiert und zählen nicht als Sprechübung. | Barrierefreiheit, ruhige Umgebung, ohne das Sprechziel zu verwässern (Jonas). |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle fortsetzen. | Kurze Zeitfenster (Mara). |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). Die KI antwortet mit der japanischen Form und bittet um Nachsprechen. | Code-Switching ist echtes Lernerverhalten. |
+| /LF123/ | S | **Figuren erinnern sich**: Eine Figur greift ein Stichwort aus einem früheren Gespräch auf und nennt, woher es kommt. Gemerkt werden nur Stichworte, die der Lernende selbst gesagt hat, höchstens 10 je Figur; alle sind in den Einstellungen sichtbar und einzeln oder ganz löschbar. Die Stichworte gehen auch an einen Cloud-Tutor; „Was verlässt das Gerät?“ nennt sie (/LF711/). *Skizzen 21.12.2026, F-2 (a/a).* | Beziehung statt Neuanfang. |
+| /LF124/ | S | Ein erreichtes **Ziel** im Gespräch wird sichtbar bestätigt: Es pulsiert einmal, die Figur reagiert mit einem Wort, dazu ein kurzer Ton. Stumm oder bei reduzierter Bewegung kein Ton und kein Puls. *Skizzen 21.12.2026, F-3.* | Erfolg spürbar machen. |
 
 ### 4.2 Einstufung und Adaptivität
 
@@ -197,7 +201,11 @@ Oberflächen:
 | /LF604/ | S | **Wochenrückblick**: Sprechzeit, neue Wörter, Fortschritt pro Fähigkeit. | Fortschritt sichtbar machen. |
 | /LF605/ | M | Gamification lässt sich ganz abschalten (keine XP, keine Serie, nur der Pfad). | Nicht alle wollen das (Hinnerk). |
 | /LF606/ | M | Es gibt keine Herzen, Leben oder Sperren nach Fehlern. | Fehler gehören zum Sprechenlernen. |
+| /LF607/ | S | **Satz des Tages** auf der Startseite: ein Satz aus der nächsten Einheit oder dem letzten Gespräch, mit Furigana und Anhören; die Bedeutung erst auf Klick. Daneben „Wartet auf dich“ mit der Figur der nächsten Einheit und einer Zeile von ihr. *Skizzen 21.12.2026, D-1.* | Die Startseite lädt zum Sprechen ein. |
+| /LF608/ | S | **Rückblick am Ende eines Gesprächs**: die eigenen Sätze, die ohne Hilfe gelangen, ein Abschiedswort der Figur und der Ring des Tagesziels; bei abgeschalteter Gamification ohne Ring und Serie (/LF605/), bei reduzierter Bewegung ohne Animation. *Skizzen 21.12.2026, F-1.* | Man sieht, was gelungen ist. |
+| /LF609/ | K | **Überraschung**: Höchstens einmal am Tag, solange das Tagesziel offen ist, bietet die Startseite ein kurzes Gespräch (etwa 2 min) mit einer vorher nicht genannten Figur an, nur mit Stoff aus Einheiten, die schon dran waren. *Skizzen 21.12.2026, F-6 (a).* | Anlass zum spontanen Sprechen. |
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit, häufigste Fehlerarten im Verlauf. | Selbstreflexion. |
+| /LF611/ | S | **Deine Wörter**: ein eigener Reiter mit allen gelernten Wörtern, Suche und Filter (alle, unsicher, sicher), je Wort Lesung, Bedeutung, zuletzt sicher und Anhören; „Diese wiederholen“ startet eine Wiederholung mit der gefilterten Auswahl. *Skizzen 21.12.2026, F-7 (a).* | Nachschlagen und gezielt üben. |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne Schuldformulierungen („Dein Japanisch vermisst dich“ ist verboten). | Respekt vor der Aufmerksamkeit (/LL300/). |
 
 ### 4.6 Daten, Profile, Datenschutz
@@ -371,3 +379,4 @@ Die Personas in [`qa/personas/`](../qa/personas/) sind **ausführbare Spezifikat
 | 0.1 | 2026-10-09 | Erster Entwurf, Lizenz MIT (F-02) |
 | 0.2 | 2026-10-11 | Entscheidungen der Fragenpakete bei den Anforderungen vermerkt (H-02, H-03, F-03, F-05, F-08, F-09, G-08, I-05 bis I-09, J-05, K-01 bis K-06); Modelle in Kap. 8; Rückverfolgung erzeugt |
 | 0.3 | 2026-10-12 | Fragenpaket 7: Moren-Hinweise standardmäßig an (L-01, /LF320/), Pitch nach 1.0 und Kurve ohne Urteil (L-02 bis L-04, /LF321/), Datenpaket und JLPT-Listen (L-06, L-09, /LD050/) |
+| 0.4 | 2026-12-21 | Polish-Runde, Skizzen 21.12.2026: /LF118/, /LF119/, /LF123/, /LF124/, /LF607/ bis /LF609/, /LF611/ |
