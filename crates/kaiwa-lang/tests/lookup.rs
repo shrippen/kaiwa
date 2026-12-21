@@ -258,3 +258,25 @@ fn the_words_of_the_expected_list_show_the_right_entry() {
         wrong.join("\n")
     );
 }
+
+/// A kana verb in a sound-changed form (かって, よんで) may be several verbs; without kanji
+/// the line does not say which. The tokenizer's pick stays the main entry, the other verbs
+/// the form fits are offered after it, common first.
+#[test]
+fn an_inflected_kana_verb_offers_the_other_verbs_it_fits() {
+    let others = |e: &kaiwa_lang::Entry| -> Vec<String> {
+        e.others.iter().map(|o| o.word.clone()).collect()
+    };
+    let e = shown("ほんをかって", "かって");
+    assert_eq!(e.word, "かつ");
+    assert_eq!(others(&e), ["かう", "かる"]);
+    assert!(e.others[0].meaning.contains("to buy"), "{:?}", e.others);
+
+    let e = shown("ほんをよんで", "よんで");
+    assert_eq!(e.word, "よぶ");
+    assert_eq!(others(&e), ["よむ"]);
+    assert!(e.others[0].meaning.contains("to read"), "{:?}", e.others);
+
+    // A verb without a sound change has nothing to choose from.
+    assert!(shown("ほんをかいました", "かいました").others.is_empty());
+}

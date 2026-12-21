@@ -6,7 +6,7 @@ exclude	spikes/s03-stt/*
 exclude	spikes/s04-tts/*
 exclude	spikes/s06-moren/*
 exclude	spikes/s07-pitch/*
-app/qml/ConversationPage.qml	-	lines=956
+app/qml/ConversationPage.qml	-	lines=966
 app/src/app.rs	refresh	length=101
 app/src/conversation.rs	-	lines=1461
 app/src/conversation.rs	begin	length=94
@@ -34,15 +34,15 @@ crates/kaiwa-lang/examples/levels.rs	main	ccn=38 length=136
 crates/kaiwa-lang/examples/lookup_corpus.rs	main	ccn=16
 crates/kaiwa-lang/examples/unknown.rs	main	ccn=20 nesting=7
 crates/kaiwa-lang/src/dict.rs	lookup_form	ccn=16
-crates/kaiwa-lang/src/dict.rs	lookup_with	ccn=42 length=132
-crates/kaiwa-lang/src/dict.rs	lookup_word	ccn=20
-crates/kaiwa-lang/src/lib.rs	annotate	length=82
+crates/kaiwa-lang/src/dict.rs	lookup_scored	ccn=33
+crates/kaiwa-lang/src/dict.rs	lookup_word	ccn=18
+crates/kaiwa-lang/src/lib.rs	annotate	length=83
 crates/kaiwa-lang/src/lib.rs	with_unidic	ccn=26
 crates/kaiwa-lang/src/pos.rs	label	ccn=30
 crates/kaiwa-lang/src/unidic.rs	build	ccn=17
 crates/kaiwa-lang/src/unidic.rs	reading	ccn=18
 crates/kaiwa-lang/src/words.rs	joins	ccn=16
-crates/kaiwa-lang/src/words.rs	words	ccn=21 length=83
+crates/kaiwa-lang/src/words.rs	words	ccn=21 length=85
 crates/kaiwa-lang/tests/levels.rs	help_sentences_stay_at_their_units_level	ccn=19 length=96 nesting=7
 crates/kaiwa-lang/tests/lookup.rs	content_words_are_in_the_dictionary	nesting=5
 crates/kaiwa-sim/src/days.rs	-	lines=1175

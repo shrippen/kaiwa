@@ -230,7 +230,7 @@ Dazu geklärt (ohne Entscheidung nötig): Tae Kims Guide steht unter CC BY-NC-SA
     - Gespräch: Schließen des Fensters verliert einen laufenden Zug. (Die Zeit nach dem letzten Zug zählt bewusst nicht, E-3.)
     - Kosten: Zwei Prozesse auf einem Profil (zweite App, später Plasmoid) können das Limit zusammen doppelt ausgeben (die Buchung selbst ist seit dem Fix eine Transaktion).
     - Erinnerung: „Später“ über Mitternacht verschiebt die Erinnerung auf den nächsten Tag (wirkt erst mit M4).
-    - Nachschlagen: IPADIC liefert für かって/よんだ die Grundform かつ/よぶ; ohne Beugungsform im `LineWord` nicht zu lösen. Noch Zwillinge (auch vor #114): こと → 琴, そう/よう, と als „if“ statt „with“. IPADIC trennt こうちゃ in こう + ちゃ; ちゃ zeigt dann ては. じゃ für das Orts-では (ここじゃ) zeigt die Kopula „be; is“.
+    - Nachschlagen: Noch offen: と als „if“ statt „with“ (JMdict hat einen Eintrag für beide, die Bedeutungen sind nicht nach Gebrauch getrennt); こうちゃ trennt IPADIC in こう + ちゃ (das Wörterbuch kennt こうちゃ, die Zeile nicht); じゃ für das Orts-では (ここじゃ) zeigt die Kopula „be; is“ (braucht das Wort danach); よんだ liest IPADIC als Zahl よん + だ, ebenso verwechselt es だ nach のん. かって/よんで (ohne Kanji mehrdeutig) zeigen IPADICs Verb (かつ/よぶ), die anderen passenden Verben stehen unter „Oder: …“; der Kontext entscheidet nicht. Erledigt: こと, よう, そう zeigen das Formalnomen bzw. Hilfswort statt 琴/陽.
 14. **Aus den Reviews der Nacht zum 17.11., offen:**
     - Die Gesprächsseite holt keine Hintergrundfehler ab: Ein gewählter Tutor ohne Schlüssel heißt dort „kein Tutor“, die Hauptseiten sagen nach dem Gespräch, warum (`ARCHITECTURE.md`).
     - Profilwechsel und neues Profil zeigen bei einem Fehler den englischen Prüftext aus `profiles.rs`.

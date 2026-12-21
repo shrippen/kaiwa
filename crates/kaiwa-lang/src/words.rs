@@ -31,6 +31,8 @@ pub struct Word {
     pub plain: bool,
     /// IPADIC part of speech of the first token (名詞, 動詞 …).
     pub pos: String,
+    /// Its subtype (非自立 for こと, 助動詞語幹 for よう), "" when none.
+    pub sub: String,
     /// For a group: what to look up when the whole is not in the dictionary (弁当 for お弁当,
     /// 五 for 五分).
     pub fallback: Option<String>,
@@ -153,6 +155,7 @@ impl Words {
                 w.reading = hiragana(&w.surface);
                 w.plain = true;
                 w.pos = "名詞".into();
+                w.sub.clear();
                 w.fallback = None;
                 prev = Some((w.pos.clone(), String::new()));
                 continue;
@@ -198,6 +201,7 @@ impl Words {
                         t.reading.clone()
                     },
                     pos: t.pos.clone(),
+                    sub: t.sub.clone(),
                     fallback: None,
                     proper: t.sub == "固有名詞",
                 });

@@ -75,6 +75,9 @@ pub struct LineWord {
     pub reading: Option<String>,
     /// IPADIC part of speech (助詞, 動詞 …), to choose between entries alike.
     pub pos: String,
+    /// The subtype of that part of speech (非自立, 助動詞語幹), to tell こと from 琴.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub sub: String,
     /// What to look up when the group is not in the dictionary (弁当 for お弁当).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fallback: Option<String>,
@@ -160,6 +163,7 @@ pub fn annotate(words: &Words, markup: &str) -> (Vec<Segment>, Vec<LineWord>) {
             }
             .or_else(|| (w.plain && !w.reading.is_empty()).then(|| w.reading.clone())),
             pos: w.pos.clone(),
+            sub: w.sub.clone(),
             fallback: w.fallback.clone(),
         })
         .collect();
