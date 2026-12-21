@@ -227,7 +227,7 @@ Dazu geklärt (ohne Entscheidung nötig): Tae Kims Guide steht unter CC BY-NC-SA
 12. **Die Anthropic-Anbindung ist nicht live geprüft** (T-10): #72 hat die Anfragen nach der API-Referenz umgebaut (`crates/kaiwa-ai/src/anthropic.rs`), in der Sitzung gab es keinen Schlüssel. Der erste Schritt des lokalen Tests (`kaiwa-sim run --live` mit `KAIWA_PROVIDER=anthropic`) zeigt, ob sie stimmen. Offen dabei: Die Modelle denken vor der Antwort nach, in der Voreinstellung recht gründlich; für die Antwortzeit (/LL010/) lohnt `output_config.effort` „low“ für die Antwort der Figur, das ist eine Abwägung zwischen Tempo und Güte und nicht gesetzt. Und: Lehnt ein Modell eine Antwort ab (Sicherheitsfilter), gibt es keinen Ersatz; die API bietet dafür `fallbacks` an.
 
 13. **Kleinigkeiten der zweiten Leser vom 13.11., noch offen:**
-    - Gespräch: Schließen des Fensters verliert einen laufenden Zug. (Die Zeit nach dem letzten Zug zählt bewusst nicht, E-3.)
+    - Gespräch: Die Zeit nach dem letzten Zug zählt bewusst nicht (E-3).
     - Erinnerung: „Später“ über Mitternacht verschiebt die Erinnerung auf den nächsten Tag (wirkt erst mit M4).
     - Nachschlagen: Noch offen: と als „if“ statt „with“ (JMdict hat einen Eintrag für beide, die Bedeutungen sind nicht nach Gebrauch getrennt); こうちゃ trennt IPADIC in こう + ちゃ (das Wörterbuch kennt こうちゃ, die Zeile nicht); じゃ für das Orts-では (ここじゃ) zeigt die Kopula „be; is“ (braucht das Wort danach); よんだ liest IPADIC als Zahl よん + だ, ebenso verwechselt es だ nach のん. かって/よんで (ohne Kanji mehrdeutig) zeigen IPADICs Verb (かつ/よぶ), die anderen passenden Verben stehen unter „Oder: …“; der Kontext entscheidet nicht. Erledigt: こと, よう, そう zeigen das Formalnomen bzw. Hilfswort statt 琴/陽.
 14. **Aus den Reviews der Nacht zum 17.11., offen:**

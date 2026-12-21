@@ -370,6 +370,7 @@ Kirigami.ScrollablePage {
             title: page.t("Nicht gespeichert", "Not saved")
             text: conv.notice
         }
+        CloseGate { conv: conv; lang: page.lang; Layout.fillWidth: true }
 
         // ── Placement: reading, then the result (/LF200/, /LF201/) ──
         ColumnLayout {
