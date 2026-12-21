@@ -4,10 +4,10 @@ import "."
 
 /**
  * The round talk button (for Kaiwa's talk bar; web: `.talk`, round variant): a disc with a mark
- * per state and one line of words under it. It takes the states, the press/release logic, the
- * keys, the focus and the pointer from KanteTalkButton (laid over the whole button, invisible);
- * it only draws them differently. Each state has a shape of its own next to its colour, so it
- * never hangs on colour:
+ * per state and one line of words under it. It shares the states, the logic and the words of
+ * KanteTalkButton (`KanteTalkButton.State`, `.Mode`, the same `titles`, `hints`, `hint`), only
+ * drawn as a disc. Each state has a shape of its own next to its colour, so it never hangs on
+ * colour:
  *
  *   Ready      microphone on the primary disc
  *   Listening  stop square, a ring that grows with `level` (0..1)
@@ -15,39 +15,46 @@ import "."
  *   Speaking   three bars, positive ring; a click interrupts
  *   Error      triangle, negative ring; a click asks for the remedy
  *
- * The app owns the state and the words: `titles` and `hints` per state (as KanteTalkButton),
- * `readyText` for the line while ready (KanteTalkButton's own would say only "Space" in Toggle
- * mode). Signals as KanteTalkButton: talkStarted, talkEnded, interruptRequested,
- * errorActionRequested. `diameter` defaults to unit(84).
+ * The app owns the state: the button only says what the person did (talkStarted, talkEnded,
+ * interruptRequested, errorActionRequested). Space and Enter work like the mouse (Space held in
+ * Hold mode). The line under the disc is what a screen reader hears. `readyText` replaces the
+ * line while ready (default: the hint of the mode). `diameter` defaults to unit(84); the item
+ * leaves room around the disc for the level ring.
  *
- *   KanteTalkRound { talkState: session.state; readyText: "Hold to speak"; onTalkStarted: mic.start() }
+ *   KanteTalkRound { talkState: session.state; level: mic.level; onTalkStarted: mic.start() }
  */
-FocusScope {
+Item {
     id: talk
 
-    property alias talkState: logic.talkState
-    property alias mode: logic.mode
-    property alias level: logic.level
-    property alias titles: logic.titles
-    property alias hints: logic.hints
-    readonly property alias title: logic.title
-    readonly property alias hintText: logic.hintText
-    readonly property alias listening: logic.listening
-    /** The words under the button while it is ready. */
-    property string readyText: "Hold to speak"
+    property int talkState: KanteTalkButton.State.Ready
+    property int mode: KanteTalkButton.Mode.Hold
+    /** Input level 0..1 while listening. */
+    property real level: 0
+    property var titles: ["Sprechen", "Hört zu", "Denkt nach", "Spricht", "Kein Mikrofon"]
+    property var hints: ["Leertaste halten", "Loslassen zum Senden", "", "Tippen zum Unterbrechen", "Einstellungen öffnen"]
+    /** Overrides the second line of the current state. */
+    property string hint: ""
+    /** The words under the disc while ready; empty: the hint of the mode. */
+    property string readyText: ""
+    property real diameter: KanteStyle.unit(84)
 
     signal talkStarted()
     signal talkEnded()
     signal interruptRequested()
     signal errorActionRequested()
 
-    function press() { logic.press() }
-    function release() { logic.release() }
-    function click() { logic.click() }
+    readonly property bool listening: talkState === KanteTalkButton.State.Listening
+    readonly property string title: titles[talkState] || ""
+    readonly property string hintText: hint.length > 0 ? hint
+        : (talkState === KanteTalkButton.State.Ready && mode === KanteTalkButton.Mode.Toggle ? "Leertaste" : (hints[talkState] || ""))
+    // Ready says how to talk; the other states say what is going on, then what to do.
+    readonly property string line: talkState === KanteTalkButton.State.Ready
+        ? (readyText.length > 0 ? readyText : hintText)
+        : hintText.length === 0 ? title : title + " · " + hintText
 
-    property real diameter: KanteStyle.unit(84)
-    // The mark's room inside the disc.
+    // The mark's room inside the disc, and the room the level ring needs around it.
     readonly property real mark: diameter * 0.4
+    readonly property real reach: diameter * 0.14
     readonly property color ring: {
         switch (talkState) {
         case KanteTalkButton.State.Thinking: return KanteStyle.infoColor
@@ -56,33 +63,51 @@ FocusScope {
         default: return KanteStyle.accentColor
         }
     }
-    readonly property color fill: talkState === KanteTalkButton.State.Ready || talkState === KanteTalkButton.State.Listening
-        ? KanteStyle.primaryColor : KanteStyle.cardColor
-    readonly property color ink: talkState === KanteTalkButton.State.Ready || talkState === KanteTalkButton.State.Listening
-        ? KanteStyle.primaryTextColor : ring
-    // Ready says how to talk; the other states say what is going on, then what to do.
-    readonly property string line: talkState === KanteTalkButton.State.Ready ? readyText
-        : hintText.length === 0 ? title : title + " · " + hintText
+    readonly property bool filled: talkState === KanteTalkButton.State.Ready || listening
+    readonly property color fill: filled ? KanteStyle.primaryColor : KanteStyle.cardColor
+    readonly property color ink: filled ? KanteStyle.primaryTextColor : ring
 
-    implicitWidth: Math.max(diameter, label.implicitWidth)
-    implicitHeight: diameter + label.implicitHeight + KanteStyle.unit(4)
+    implicitWidth: Math.max(diameter + 2 * reach, label.implicitWidth)
+    implicitHeight: diameter + 2 * reach + label.implicitHeight + KanteStyle.unit(4)
     opacity: enabled ? 1 : 0.45
 
-    KanteTalkButton {
-        id: logic
-        anchors.fill: parent
-        z: 1
-        opacity: 0
-        focus: true
-        onTalkStarted: talk.talkStarted()
-        onTalkEnded: talk.talkEnded()
-        onInterruptRequested: talk.interruptRequested()
-        onErrorActionRequested: talk.errorActionRequested()
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: line
+    Accessible.onPressAction: talk.click()
+
+    function press() {
+        if (talkState === KanteTalkButton.State.Ready) {
+            talkStarted()
+        } else if (talkState === KanteTalkButton.State.Listening && mode === KanteTalkButton.Mode.Toggle) {
+            talkEnded()
+        } else if (talkState === KanteTalkButton.State.Speaking) {
+            interruptRequested()
+        } else if (talkState === KanteTalkButton.State.Error) {
+            errorActionRequested()
+        }
+    }
+    function release() {
+        if (listening && mode === KanteTalkButton.Mode.Hold) talkEnded()
+    }
+    /** One activation without holding (Enter, a screen reader's press): toggles in both modes. */
+    function click() {
+        if (listening) talkEnded()
+        else press()
     }
 
-    // Listening: a ring that grows with the level of the voice.
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Space && !event.isAutoRepeat) { talk.press(); event.accepted = true }
+        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { talk.click(); event.accepted = true }
+    }
+    Keys.onReleased: event => {
+        if (event.key === Qt.Key_Space && !event.isAutoRepeat) { talk.release(); event.accepted = true }
+    }
+
+    // Listening: a ring that grows with the level of the voice, within `reach`.
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
+        y: talk.reach
         width: talk.diameter
         height: talk.diameter
         radius: width / 2
@@ -90,12 +115,13 @@ FocusScope {
         color: "transparent"
         border.width: KanteStyle.unit(3)
         border.color: KanteStyle.accentColor
-        scale: 1 + Math.min(1, talk.level) * 0.25
+        scale: 1 + Math.min(1, talk.level) * 2 * talk.reach / talk.diameter * 0.85
         opacity: 0.6
     }
     Rectangle {
         id: plate
         anchors.horizontalCenter: parent.horizontalCenter
+        y: talk.reach
         width: talk.diameter
         height: talk.diameter
         radius: width / 2
@@ -194,11 +220,23 @@ FocusScope {
     Text {
         id: label
         anchors.top: plate.bottom
-        anchors.topMargin: KanteStyle.unit(4)
+        anchors.topMargin: talk.reach + KanteStyle.unit(4)
         anchors.horizontalCenter: parent.horizontalCenter
         text: talk.line
         Accessible.ignored: true
         color: KanteStyle.textColor
         font: KanteStyle.defaultFont
     }
+
+    TapHandler {
+        onPressedChanged: {
+            if (pressed) {
+                talk.forceActiveFocus(Qt.MouseFocusReason)
+                talk.press()
+            } else {
+                talk.release()
+            }
+        }
+    }
+    HoverHandler { cursorShape: talk.talkState === KanteTalkButton.State.Thinking ? Qt.ArrowCursor : Qt.PointingHandCursor }
 }
