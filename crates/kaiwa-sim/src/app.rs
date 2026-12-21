@@ -226,12 +226,18 @@ fn start(bin: &Path, tmp: &Path) -> Result<Option<String>> {
         let at = Instant::now();
         let mut child = cmd.stdout(Stdio::null()).stderr(Stdio::piped()).spawn()?;
         let err = child.stderr.take().context("no stderr")?;
-        let mut first = None;
-        for line in std::io::BufRead::lines(std::io::BufReader::new(err)) {
-            if first.is_none() && line?.contains(FIRST_FRAME) {
-                first = Some(at.elapsed());
+        // A thread reads the log, so a hung app ends at LIMIT instead of blocking.
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for line in std::io::BufRead::lines(std::io::BufReader::new(err)).map_while(Result::ok)
+            {
+                if line.contains(FIRST_FRAME) {
+                    let _ = tx.send(at.elapsed());
+                    return;
+                }
             }
-        }
+        });
+        let first = rx.recv_timeout(LIMIT).ok();
         stop(&mut child);
         best = best.min(first.context("no first frame logged")?);
     }

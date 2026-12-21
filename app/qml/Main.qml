@@ -161,13 +161,14 @@ Kirigami.ApplicationWindow {
             id: stack
             anchors.fill: parent
             currentIndex: tabs.currentIndex
-            // Set once the first frame is up; then the other pages are built, one after the other
-            // without blocking the window.
+            // Set once the window has swapped its first frame; then the other pages are
+            // built, one after the other without blocking the window.
             property bool idle: false
-            Timer {
-                running: true
-                interval: 0
-                onTriggered: stack.idle = true
+            Connections {
+                target: root
+                function onFrameSwapped() {
+                    stack.idle = true
+                }
             }
 
             Loader {
