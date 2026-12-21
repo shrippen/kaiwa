@@ -231,9 +231,6 @@ Dazu geklärt (ohne Entscheidung nötig): Tae Kims Guide steht unter CC BY-NC-SA
     - Erinnerung: „Später“ über Mitternacht verschiebt die Erinnerung auf den nächsten Tag (wirkt erst mit M4).
     - Nachschlagen: Noch offen: と als „if“ statt „with“ (JMdict hat einen Eintrag für beide, die Bedeutungen sind nicht nach Gebrauch getrennt); こうちゃ trennt IPADIC in こう + ちゃ (das Wörterbuch kennt こうちゃ, die Zeile nicht); じゃ für das Orts-では (ここじゃ) zeigt die Kopula „be; is“ (braucht das Wort danach); よんだ liest IPADIC als Zahl よん + だ, ebenso verwechselt es だ nach のん. かって/よんで (ohne Kanji mehrdeutig) zeigen IPADICs Verb (かつ/よぶ), die anderen passenden Verben stehen unter „Oder: …“; der Kontext entscheidet nicht. Erledigt: こと, よう, そう zeigen das Formalnomen bzw. Hilfswort statt 琴/陽.
 14. **Aus den Reviews der Nacht zum 17.11., offen:**
-    - Die Gesprächsseite holt keine Hintergrundfehler ab: Ein gewählter Tutor ohne Schlüssel heißt dort „kein Tutor“, die Hauptseiten sagen nach dem Gespräch, warum (`ARCHITECTURE.md`).
-    - Profilwechsel und neues Profil zeigen bei einem Fehler den englischen Prüftext aus `profiles.rs`.
-    - Der Download ersetzt beim Ende die Meldungszeile, auch wenn inzwischen eine andere Meldung kam.
     - Sync, Schritt 3: Die Kostenbuchung öffnet eine eigene Transaktion (`Store::update_state_value`); im Neufalten muss sie als Savepoint laufen. Ereignis schreiben und anwenden laufen noch in zwei Transaktionen (ADR-010, Risiken).
 
 ## Lessons learned

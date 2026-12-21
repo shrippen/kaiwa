@@ -366,8 +366,8 @@ impl qobject::KaiwaApp {
             let outcome = fetch.run(&stop, &progress);
             let _ = thread.queue(move |mut app| {
                 app.as_mut().set_download(QString::default());
-                let notice = outcome.text(app.ui_lang());
-                app.as_mut().say_result(&notice);
+                let outcome = outcome.text(app.ui_lang());
+                app.as_mut().add_notice(&outcome);
                 app.as_mut().refresh();
             });
         });
@@ -523,7 +523,7 @@ impl qobject::KaiwaApp {
             st.open_profile(&file.to_string()).map(|b| *st = b)
         };
         if let Err(e) = result {
-            let msg = format!("{e:#}");
+            let msg = words::profile_failed(&e, self.ui_lang());
             self.as_mut().add_notice(&msg);
         }
         self.as_mut().refresh();
@@ -542,7 +542,7 @@ impl qobject::KaiwaApp {
             })
         };
         if let Err(e) = result {
-            let msg = format!("{e:#}");
+            let msg = words::profile_failed(&e, self.ui_lang());
             self.as_mut().add_notice(&msg);
         }
         self.as_mut().refresh();
