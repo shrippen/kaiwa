@@ -49,6 +49,9 @@ QtObject {
     /** Force Leinen, whatever the platform theme says (an app's style setting); preferDark wins. */
     property bool preferLight: false
 
+    /** Dialog, toast and popup surfaces without transparency (phones in daylight). Default off. */
+    property bool opaqueSurfaces: false
+
     /**
      * The app runs the Material style (Android). Kirigami then derives its
      * colors from the Material attached properties, so the app hands Kante's
@@ -255,6 +258,73 @@ QtObject {
             : [focusColor, warningColor, tagColor, positiveTextColor, disabledTextColor, accentTextColor]
         return colors[((i % colors.length) + colors.length) % colors.length]
     }
+    /**
+     * False colour over a picture, 0 (far under) to 4 (far over) around 2 (on target): blue, pale
+     * blue, white, yellow, red. The same in every theme, as it lies on a picture; blue against
+     * yellow and red also reads with a red-green weakness.
+     */
+    function falseColor(level) {
+        const dark = KantePalette.dark
+        const steps = [dark.revisionBlue, Qt.tint(dark.revisionWhite, Qt.alpha(dark.revisionBlue, 0.5)),
+            dark.revisionWhite, dark.accent, dark.negative]
+        return steps[Math.max(0, Math.min(4, level))]
+    }
+    /** Text on any of them. */
+    readonly property color falseColorInk: KantePalette.dark.onState
+    /**
+     * Colours of the analysis views (vectorscope targets, RGB parade, waveform band), the same in
+     * every theme as they lie on a picture: "R", "Mg", "B", "Cy", "G", "Yl", "skin" (the skin
+     * tone line) and "band" (a target band); any other name: the stage's text colour.
+     */
+    function scopeColor(name) {
+        const dark = KantePalette.dark
+        switch (name) {
+        case "R": return dark.negative
+        case "Mg": return dark.tag
+        case "B": return dark.revisionBlue
+        case "Cy": return dark.info
+        case "G": return dark.revisionGreen
+        case "Yl": return dark.revisionYellow
+        case "skin": return dark.revisionBuff
+        case "band": return dark.positive
+        default: return stageTextColor
+        }
+    }
+    /**
+     * The named colours of camera makers' exposure scales (false colour templates): "purple",
+     * "blue", "teal", "green", "darkGrey", "lightGrey", "pink", "straw", "yellow", "orange" and
+     * "red". The same in every theme, as they lie on a picture; any other name: the stage's text
+     * colour. Name what a colour means beside it (legend).
+     */
+    function exposureColor(name) {
+        const dark = KantePalette.dark
+        switch (name) {
+        case "purple": return dark.exposurePurple
+        case "blue": return dark.exposureBlue
+        case "teal": return dark.exposureTeal
+        case "green": return dark.exposureGreen
+        case "darkGrey": return dark.exposureDarkGrey
+        case "lightGrey": return dark.exposureLightGrey
+        case "pink": return dark.exposurePink
+        case "straw": return dark.exposureStraw
+        case "yellow": return dark.exposureYellow
+        case "orange": return dark.exposureOrange
+        case "red": return dark.exposureRed
+        default: return stageTextColor
+        }
+    }
+    /** Text that reads on `exposureColor(name)`: dark or light ink, whichever has more contrast. */
+    function exposureInk(name) {
+        return pictureInk(exposureColor(name))
+    }
+    /** Dark or light ink, whichever has more contrast on `ground`, for a legend on a picture's colours. */
+    function pictureInk(ground) {
+        // A colour given as text ("#f5e22a") has no r, g, b until it is made a colour.
+        const shade = Qt.color(ground)
+        const darkInk = KantePalette.dark.accentForeground
+        const lightInk = KantePalette.light.onState
+        return contrastOf(shade, darkInk) >= contrastOf(shade, lightInk) ? darkInk : lightInk
+    }
     // Map and entity roles, as on the web (--map-marker, --map-route, --entity-fallback).
     /** Pins and markers on a map (cyan). */
     readonly property color mapMarkerColor: focusColor
@@ -432,7 +502,14 @@ QtObject {
     readonly property color sunkenColor: themed ? palette.sunken : tint(Kirigami.Theme.textColor, 0.06)
     readonly property color frameColor: themed ? palette.frame : tint(Kirigami.Theme.textColor, 0.12)
     readonly property color ruleColor: themed ? palette.rule : tint(Kirigami.Theme.textColor, 0.12)
-    readonly property color dialogColor: themed ? palette.dialog : Kirigami.Theme.backgroundColor
+    /**
+     * Ground of dialogs, toasts, popups, menus and drawers. Alpha 1 with `opaqueSurfaces`, so the
+     * page behind does not show through.
+     */
+    readonly property color dialogColor: {
+        var c = themed ? palette.dialog : Kirigami.Theme.backgroundColor
+        return opaqueSurfaces ? Qt.rgba(c.r, c.g, c.b, 1) : c
+    }
     /** Tint of a glass layer over blurred content (`KanteGlassPanel`); System: the platform ground, same alpha. */
     readonly property color glassColor: themed ? palette.glass : Qt.alpha(Kirigami.Theme.backgroundColor, palette.glass.a)
     /** Tint where nothing is blurred (no GPU): dense enough that text stays readable. */
@@ -652,6 +729,18 @@ QtObject {
             pointSize: size,
             weight: bold ? Font.Medium : Font.Normal
         })
+    }
+
+    /**
+     * `text` for a Text drawn in `font`: with capitals, ß becomes SS (Qt keeps a lowercase ß,
+     * which looks like a B in Kante's fonts: "Größe" is "GRÖSSE"). Other fonts: unchanged.
+     * Only for display; screen readers keep the original text.
+     */
+    function caps(text, font) {
+        if (font.capitalization !== Font.AllUppercase) {
+            return text
+        }
+        return text.replace(/[ßẞ]/g, "SS")
     }
 
     /** Small uppercase label with letter spacing (section titles, field labels). */
