@@ -21,7 +21,7 @@ Wo Kaiwa steht, was offen ist und was die Arbeit bisher gelehrt hat. Für die n�
 
 ## Entscheidung vom 2026-12-21
 
-- **Polish-Runde** (Artefakt „Kaiwa: Polish-Runde“): bauen P-1, P-2, P-3, P-5, D-1 bis D-8, F-1 bis F-7, Q-1; nicht P-4, D-9, Q-2. Zu Gestaltung und Spaß (D-*, F-*) zuerst Skizzen zur Freigabe. QA-Runden am laufenden Programm: Werkzeug `scripts/qa-session.sh`, Personas und Aufgaben in `qa/ui/`.
+- **Polish-Runde** (Artefakt „Kaiwa: Polish-Runde“): bauen P-1, P-2, P-3, P-5, D-1 bis D-8, F-1 bis F-7, Q-1; nicht P-4, D-9, Q-2. Zu Gestaltung und Spaß (D-*, F-*) zuerst Skizzen zur Freigabe. QA-Runden am laufenden Programm: Werkzeug `tools/qa-session.sh`, Personas und Aufgaben in `qa/ui/`.
 
 ## Entscheidung vom 2026-11-25
 

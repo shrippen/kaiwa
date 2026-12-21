@@ -10,7 +10,7 @@ prüft `kaiwa-sim`. Geändert nur auf Wunsch des Eigentümers, nie um einen Fund
 - **Vorwissen:** kein Japanisch; wenig Technik, der Enkel hat den Rechner eingerichtet.
 - **Ziel:** sich vorstellen, danken, vom Meer erzählen.
 - **Ausrüstung:** 24-Zoll-Bildschirm, Maus, Schrift auf 160 %, Deutsch; trifft kleine Ziele schwer.
-- **Frustriert ihn:** Fachwörter, Fehlermeldungen ohne „was jetzt?“, Punkte und Serien (hat er abgeschaltet), Zeitdruck.
+- **Frustriert ihn:** Fachwörter, Fehlermeldungen ohne „was jetzt?“, Punkte und Serien (will er nicht sehen), Zeitdruck.
 - **In seinen Worten:** „Ich will nur wissen, wo ich draufdrücken muss, und dass nichts kaputtgeht.“
 
 ## Mara Weber (wenig Zeit)
