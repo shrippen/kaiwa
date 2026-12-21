@@ -10,3 +10,7 @@ qa/corpus/audio/** filter=lfs diff=lfs merge=lfs -text
 /AUDIT.md export-ignore
 /structure.baseline export-ignore
 /tools/structure-check.py export-ignore
+/tools/qa-session.sh export-ignore
+/tools/qa-session-test.sh export-ignore
+/tools/qactl.py export-ignore
+/qa/ui export-ignore
