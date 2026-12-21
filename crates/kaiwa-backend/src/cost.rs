@@ -138,6 +138,7 @@ impl Backend {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::flow::Length;
 
     fn backend(name: &str) -> crate::TempBackend {
         crate::TempBackend::new(name, false).unwrap()
@@ -282,5 +283,35 @@ mod tests {
             "60 imported + 40 booked reach 100"
         );
         assert!(b.meter().exhausted());
+    }
+
+    #[test]
+    fn a_booking_of_another_window_brakes_the_next_turn() {
+        // Two windows on one profile: B armed its brake when its talk opened, then A spent
+        // the limit. B's next call must see it.
+        let a = backend("cost-other");
+        let now = crate::now();
+        a.set_cost_limit(Some(100), now).unwrap();
+        let b = crate::Backend::open_at(a.dir.join("profile.kaiwa"), false).unwrap();
+        let mut talk = crate::flow::Talk::begin(&b, "n5-02-jikoshoukai", now, Length::Short)
+            .unwrap()
+            .talk;
+        assert!(!b.meter().exhausted());
+
+        let spent = Spent {
+            cents: 100.0,
+            calls: 1,
+            unknown_calls: 0,
+        };
+        a.book(spent, now, false).unwrap();
+        let _ = talk.ask(&b, "はい");
+        assert!(b.meter().exhausted(), "a turn must see what A booked");
+
+        // A raised limit frees it again; the aid asks with the same check.
+        a.set_cost_limit(Some(200), now).unwrap();
+        talk.failed_call(&b, now);
+        let line = talk.session().scenario.opening.clone();
+        let _ = talk.ask_translation(&b, &line, 0);
+        assert!(!b.meter().exhausted(), "a translation sees the new limit");
     }
 }

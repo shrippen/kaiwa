@@ -228,7 +228,6 @@ Dazu geklärt (ohne Entscheidung nötig): Tae Kims Guide steht unter CC BY-NC-SA
 
 13. **Kleinigkeiten der zweiten Leser vom 13.11., noch offen:**
     - Gespräch: Schließen des Fensters verliert einen laufenden Zug. (Die Zeit nach dem letzten Zug zählt bewusst nicht, E-3.)
-    - Kosten: Zwei Prozesse auf einem Profil (zweite App, später Plasmoid) können das Limit zusammen doppelt ausgeben (die Buchung selbst ist seit dem Fix eine Transaktion).
     - Erinnerung: „Später“ über Mitternacht verschiebt die Erinnerung auf den nächsten Tag (wirkt erst mit M4).
     - Nachschlagen: IPADIC liefert für かって/よんだ die Grundform かつ/よぶ; ohne Beugungsform im `LineWord` nicht zu lösen. Noch Zwillinge (auch vor #114): こと → 琴, そう/よう, と als „if“ statt „with“. IPADIC trennt こうちゃ in こう + ちゃ; ちゃ zeigt dann ては. じゃ für das Orts-では (ここじゃ) zeigt die Kopula „be; is“.
 14. **Aus den Reviews der Nacht zum 17.11., offen:**
