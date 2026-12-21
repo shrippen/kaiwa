@@ -102,13 +102,12 @@ impl Store {
         let pauses = self.pauses()?;
         let day = now.day();
         let record = days.get(&day).cloned().unwrap_or_default();
-        let items = self.items()?;
         Ok(Today {
             day,
             goal_fraction: record.fraction(profile.daily_goal),
             record,
             streak: streak(&days, profile.daily_goal, &pauses, day),
-            due: srs::due(&items, now, usize::MAX).len(),
+            due: self.due_count(day)?,
             // The day of the re-entry is the refresher's, whatever was opened since.
             refresher: self.reentered()? == Some(day),
             open_session: self.open_session()?,
