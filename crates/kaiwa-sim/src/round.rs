@@ -36,13 +36,10 @@ pub fn review_round() -> Result<Option<String>> {
         }
     }
     let r = round()?;
-    if r["finished"] != true {
-        found.push(format!("round not finished at the end: {r}"));
-    }
+    found.extend((r["finished"] != true).then(|| format!("round not finished at the end: {r}")));
     b.close_round(now);
     let r = round()?;
-    if r["done"] != 0 || r["finished"] != false {
-        found.push(format!("the round goes on after its result was left: {r}"));
-    }
+    let goes_on = r["done"] != 0 || r["finished"] != false;
+    found.extend(goes_on.then(|| format!("the round goes on after its result was left: {r}")));
     Ok((!found.is_empty()).then(|| found.join("; ")))
 }

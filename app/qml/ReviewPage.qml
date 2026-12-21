@@ -41,7 +41,11 @@ QQC2.ScrollView {
     // The form is on screen: asked for as a hint (help) or shown after a spoken answer.
     property bool hinted: false
     property bool spoken: false
-    onCurrentTextChanged: { hinted = false; spoken = false }
+    // The meaning of a plain word is behind "Antwort zeigen" (D-7); a word without one shows its answer row at once.
+    property bool shown: false
+    readonly property string meaning: current && current.meaning ? current.meaning : ""
+    readonly property bool answering: meaning.length === 0 || shown
+    onCurrentTextChanged: { hinted = false; spoken = false; shown = false }
     contentWidth: availableWidth
 
     ColumnLayout {
@@ -193,8 +197,36 @@ QQC2.ScrollView {
                     }
                 }
                 QQC2.Label {
+                    objectName: "asked"
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
+                    visible: page.meaning.length > 0 && !page.shown
+                    text: page.t("Was heißt das?", "What does this mean?")
+                    font: KanteStyle.smallFont
+                    color: KanteStyle.mutedTextColor
+                }
+                KanteButton {
+                    objectName: "showAnswer"
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: page.meaning.length > 0 && !page.shown
+                    text: page.t("Antwort zeigen", "Show answer")
+                    emphasis: KanteButton.Emphasis.Primary
+                    onClicked: page.shown = true
+                }
+                QQC2.Label {
+                    objectName: "meaning"
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    visible: page.meaning.length > 0 && page.shown
+                    text: page.meaning
+                    wrapMode: Text.Wrap
+                    font: KanteStyle.defaultFont
+                    color: KanteStyle.textColor
+                }
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    visible: page.answering
                     text: page.t("Sprich es laut nach und sag, wie es ging. Oder tipp es.", "Say it out loud and tell how it went. Or type it.")
                     wrapMode: Text.Wrap
                     font: KanteStyle.smallFont
@@ -203,6 +235,7 @@ QQC2.ScrollView {
                 Flow {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.maximumWidth: parent.width
+                    visible: page.answering
                     spacing: KanteStyle.unit(8)
                     KanteButton {
                         text: page.t("Ging gut", "Went well")
@@ -221,6 +254,7 @@ QQC2.ScrollView {
                 }
                 RowLayout {
                     spacing: KanteStyle.unit(8)
+                    visible: page.answering
                     KanteTextField {
                         id: typed
                         Layout.fillWidth: true

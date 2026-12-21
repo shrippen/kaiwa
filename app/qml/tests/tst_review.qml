@@ -28,6 +28,10 @@ Item {
             return createTemporaryObject(appWindow.review, root, { kaiwa: kaiwa, width: root.width, height: root.height })
         }
 
+        function button(item, text) {
+            return Tree.find(item, n => n.hasOwnProperty("emphasis") && n.visible && n.text === text)
+        }
+
         function byName(item, name) {
             return Tree.find(item, n => n.objectName === name)
         }
@@ -64,6 +68,24 @@ Item {
             const p = page({ done: 0, right: 0, left: 0, total: 0, finished: false }, [])
             verify(!byName(p, "result").visible)
             verify(!byName(p, "progress").visible)
+        }
+
+        function test_the_meaning_waits_behind_show_answer() {
+            const withMeaning = Object.assign({}, root.item, { meaning: "Schule" })
+            const p = page({ done: 0, right: 0, left: 1, total: 1, finished: false }, [withMeaning])
+            verify(byName(p, "asked").visible)
+            verify(!byName(p, "meaning").visible)
+            verify(!button(p, "Ging gut"))
+            byName(p, "showAnswer").clicked()
+            verify(byName(p, "meaning").visible)
+            compare(byName(p, "meaning").text, "Schule")
+            verify(button(p, "Ging gut"))
+        }
+
+        function test_a_word_without_a_meaning_shows_its_answer_row_at_once() {
+            const p = page({ done: 0, right: 0, left: 1, total: 1, finished: false }, [root.item])
+            verify(!byName(p, "showAnswer").visible)
+            verify(button(p, "Ging gut"))
         }
     }
 }

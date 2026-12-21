@@ -148,6 +148,33 @@ pub fn lookup_in(path: &Path, backend: &Backend, word: &LineWord, lang: Lang) ->
     }
 }
 
+/// What a review card asks for (D-7, "Was heißt das?"): the first meanings of the word `text`
+/// in the UI language; empty for a phrase of several words, a word the dictionary does not
+/// have, and without the dictionary.
+pub fn meaning(text: &str, lang: Lang) -> String {
+    meaning_in(&dictionary_path(), text, lang)
+}
+
+/// [`meaning`] in the dictionary at `path`.
+pub fn meaning_in(path: &Path, text: &str, lang: Lang) -> String {
+    const GLOSSES: usize = 3;
+    let (_, found) = annotate(words(), text);
+    let [word] = found.as_slice() else {
+        return String::new();
+    };
+    if !path.exists() {
+        return String::new();
+    }
+    let entry = dictionary(path).and_then(|g| {
+        let (_, d) = g.as_ref()?;
+        d.lookup_word(word, lang.code()).ok().flatten()
+    });
+    let glosses = entry.and_then(|e| e.senses.into_iter().next());
+    glosses
+        .map(|g| g.into_iter().take(GLOSSES).collect::<Vec<_>>().join(", "))
+        .unwrap_or_default()
+}
+
 /// Takes the looked-up word into the review (/LF112/, /LF230/); `false` when it is there
 /// already.
 pub fn remember(
@@ -255,6 +282,16 @@ mod tests {
             .unwrap();
         assert_eq!(card["fromLookup"], true);
         assert_eq!(card["fromMistake"], false);
+    }
+
+    #[test]
+    fn a_card_has_the_meaning_of_its_word() {
+        assert_eq!(meaning_in(&excerpt(), "駅", Lang::De), "Bahnhof, Station");
+        assert!(!meaning_in(&excerpt(), "駅", Lang::En).is_empty());
+        // A phrase of several words and a missing dictionary have none.
+        assert_eq!(meaning_in(&excerpt(), "ほんをかってください", Lang::De), "");
+        let missing = Path::new("/nonexistent/kaiwa-dict.sqlite");
+        assert_eq!(meaning_in(missing, "駅", Lang::De), "");
     }
 
     #[test]
