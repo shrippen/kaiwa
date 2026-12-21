@@ -284,6 +284,21 @@
           "assert": "Jede KI-Äußerung ist gesprochen und als Kana mit Lesehilfe sichtbar; Wiederholen, 0,7× und Übersetzen sind je ein Klick."
         },
         {
+          "id": "mara_day_sentence",
+          "requirements": [
+            "/LF607/"
+          ],
+          "assert": "Die Startseite zeigt einen Satz des Tages mit Furigana und Anhören, die Bedeutung erst nach einem Klick, und die Figur der nächsten Einheit mit einer Zeile von ihr; derselbe Satz den ganzen Tag, auch ohne Gamification."
+        },
+        {
+          "id": "mara_week_chart",
+          "requirements": [
+            "/LF601/",
+            "/LF610/"
+          ],
+          "assert": "Die Wochengrafik nennt die Ziellinie mit dem eingestellten Ziel („Ziel 5 min“), ihre Legende hat nur „erreicht“ und „nicht erreicht“, die Achse zeigt Minuten."
+        },
+        {
           "id": "mara_word_lookup",
           "requirements": [
             "/LF110/",

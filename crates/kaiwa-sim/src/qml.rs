@@ -25,6 +25,8 @@ const TESTS: &[(&str, &[&str])] = &[
     ("selin_profile_visible", &["tst_profile.qml"]),
     ("mara_progress", &["tst_profile.qml"]),
     ("hinnerk_gamification_off", &["tst_start.qml"]),
+    ("mara_day_sentence", &["tst_start.qml"]),
+    ("mara_week_chart", &["tst_start.qml"]),
 ];
 
 /// A test file ends or hangs: the longest it may take.

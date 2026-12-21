@@ -1,0 +1,10 @@
+import QtQuick
+
+// Stands in for the Rust object `Hearing`: what the page says lands in `calls` as [markup, voice].
+QtObject {
+    property var calls: []
+    property bool playing: false
+    property string note: ""
+    function say(markup, voice) { calls = calls.concat([[markup, voice]]) }
+    function release() { }
+}

@@ -18,6 +18,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "theo_ui_en" => ui_en(root),
         "lena_retention" => retention(),
         "hinnerk_gamification_off" => gamification_off(root),
+        "mara_day_sentence" => day_sentence(),
         "hinnerk_a11y_names" => a11y_names(root),
         "hinnerk_targets" => targets(root),
         "theo_keyboard" => keyboard(root),
@@ -294,6 +295,33 @@ fn retention() -> Result<Option<String>> {
 /// /LF605/: with gamification off nothing shows XP, the streak or the goal meter: the views
 /// carry no streak note, a short talk ends without XP, and in the QML every XP, streak and
 /// meter display sits behind the gamification setting.
+/// /LF607/: the start page offers a sentence with its meaning and the character who waits,
+/// the same all day, and with gamification off too.
+fn day_sentence() -> Result<Option<String>> {
+    let b = demo("day-sentence", Lang::De)?;
+    let first = views::today(&b, NOW)?;
+    let later = views::today(&b, NOW.plus_secs(3600))?;
+    let (s, w) = (&first["cards"]["sentence"], &first["cards"]["waiting"]);
+    if s["markup"].as_str().is_none_or(str::is_empty)
+        || s["meaning"].as_str().is_none_or(str::is_empty)
+    {
+        return Ok(Some(format!("no sentence with a meaning: {s}")));
+    }
+    if w["name"].as_str().is_none_or(str::is_empty)
+        || w["markup"].as_str().is_none_or(str::is_empty)
+    {
+        return Ok(Some(format!("no character who waits: {w}")));
+    }
+    if first["cards"] != later["cards"] {
+        return Ok(Some("the cards change within a day".into()));
+    }
+    let mut p = b.profile()?;
+    p.gamification = false;
+    b.seed().set_profile(&p)?;
+    let off = views::today(&b, NOW)?;
+    Ok((off["cards"] != first["cards"]).then(|| "the cards depend on gamification".into()))
+}
+
 fn gamification_off(root: &Path) -> Result<Option<String>> {
     let b = demo("gamification", Lang::De)?;
     let mut p = b.profile()?;

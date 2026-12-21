@@ -25,6 +25,12 @@ Item {
                 met: [false, true, false, true, false, false, false], today: 5 }
     })
 
+    readonly property var cardsView: Object.assign({}, view, { cards: {
+        sentence: { markup: "{今日|きょう}はいい{天気|てんき}ですね。", meaning: "Heute ist das Wetter schön, nicht wahr?",
+                    voice: "jf_tebukuro", from: "next", title: "Im Unterricht", unit: "Im Unterricht" },
+        waiting: { name: "山本先生 · Yamamoto", markup: "では、{質問|しつもん}です。", meaning: "Also, eine Frage.", voice: "jf_a" }
+    } })
+
     TestCase {
         name: "StartPage"
         when: windowShown
@@ -54,15 +60,63 @@ Item {
             compare(chart.values[1], [0, 5, 0])
             compare(chart.values[5], [0, 0, 2])
             compare(chart.values[0], [3, 0, 0])
-            compare(chart.goal, 5)
             verify(chart.axis)
+            compare(chart.axisTitle, "Minuten")
         }
 
-        function test_the_chart_has_a_legend() {
+        // /LF601/, /LF610/: two colours in the legend; the goal is named on its line, not in it.
+        function test_the_legend_has_two_entries_and_the_goal_is_named() {
             const p = page(view)
-            const legend = Tree.find(p, n => n.hasOwnProperty("keySize") && n.hasOwnProperty("model"))
+            const legend = Tree.find(p, n => n.objectName === "weekLegend")
             verify(legend)
-            compare(legend.model.map(m => m.text), ["heute", "Ziel erreicht", "Ziel nicht erreicht", "Ziellinie (gestrichelt)"])
+            compare(legend.model.map(m => m.text), ["erreicht", "nicht erreicht"])
+            const label = Tree.find(p, n => n.objectName === "weekGoalLabel")
+            compare(label.text, "Ziel 5 min")
+            const chart = Tree.find(p, n => n.objectName === "weekChart")
+            compare(chart.goal, -1, "the goal line is drawn grey beside the chart")
+            verify(chart.maxValue >= 6, "the scale holds the tallest bar")
+        }
+
+        function test_the_goal_label_follows_the_goal() {
+            const p = page(Object.assign({}, view, { goalValue: 12 }))
+            compare(Tree.find(p, n => n.objectName === "weekGoalLabel").text, "Ziel 12 min")
+        }
+
+        // /LF607/: the meaning only on a click; the line is said with the character's voice.
+        function test_the_meaning_shows_on_a_click() {
+            const p = page(cardsView)
+            const meaning = Tree.find(p, n => n.objectName === "sentenceMeaning")
+            verify(!meaning.visible)
+            compare(meaning.text, "Heute ist das Wetter schön, nicht wahr?")
+            const button = Tree.find(p, n => n.objectName === "sentenceMeaningButton")
+            verify(button.visible)
+            button.clicked()
+            verify(meaning.visible)
+            verify(!button.visible)
+        }
+
+        function test_the_cards_name_the_source_and_the_character() {
+            const t = texts(page(cardsView))
+            verify(t.indexOf("Satz des Tages") >= 0, t.join("|"))
+            verify(t.indexOf("aus der nächsten Einheit: Im Unterricht") >= 0, t.join("|"))
+            verify(t.indexOf("Wartet auf dich") >= 0)
+            verify(t.indexOf("山本先生 · Yamamoto") >= 0)
+        }
+
+        function test_listening_says_the_line_with_its_voice() {
+            const p = page(cardsView)
+            const hearing = Tree.find(p, n => n.objectName === "sentenceListen")
+            hearing.clicked()
+            Tree.find(p, n => n.objectName === "waitingListen").clicked()
+            const stub = Tree.find(p, n => n.hasOwnProperty("calls") && n.hasOwnProperty("note"))
+            compare(stub.calls, [["{今日|きょう}はいい{天気|てんき}ですね。", "jf_tebukuro"],
+                                 ["では、{質問|しつもん}です。", "jf_a"]])
+        }
+
+        function test_the_cards_stay_without_gamification() {
+            const p = page(Object.assign({}, cardsView, { gamification: false }))
+            verify(Tree.find(p, n => n.objectName === "sentenceText").visible)
+            verify(Tree.find(p, n => n.objectName === "waitingText").visible)
         }
 
         function test_without_gamification_no_chart_streak_or_xp() {

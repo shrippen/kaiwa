@@ -5,6 +5,8 @@ fn main() {
         "qml/Main.qml",
         "qml/ConversationPage.qml",
         "qml/StartPage.qml",
+        "qml/StartCards.qml",
+        "qml/WeekChart.qml",
         "qml/PathPage.qml",
         "qml/ReviewPage.qml",
         "qml/ProfilePage.qml",
@@ -31,6 +33,7 @@ fn main() {
     .qrc("qml/kante.qrc")
     .file("src/app.rs")
     .file("src/conversation.rs")
+    .file("src/hearing.rs")
     .file("src/mic.rs")
     .build();
 }

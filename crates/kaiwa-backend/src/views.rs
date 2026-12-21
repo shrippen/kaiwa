@@ -53,21 +53,11 @@ pub fn today(st: &Backend, now: Moment) -> anyhow::Result<Value> {
     let DailyGoal::Minutes(goal_value) = p.daily_goal;
     let (spoken, rest) = crate::week::goal_words(lang, goal_value, t.record.speaking_secs);
     let week = crate::week::bars(st, now, p.daily_goal, lang)?;
-    // Free talk (/LF116/): the topic scenarios outside the path, at the learner's difficulty.
-    let free: Vec<Value> = st
-        .scenarios
-        .values()
-        .filter(|s| s.unit == "frei")
-        .map(|s| {
-            let topic = s.title.get(lang);
-            let topic = topic.rsplit(": ").next().unwrap_or(topic);
-            json!({ "id": s.id, "topic": topic })
-        })
-        .collect();
     // No tutor and no recordings (a package without a tutor set up): say so first (Q-15).
     let needs_tutor = !crate::DEMO && !st.tutor_set_up();
     Ok(json!({
-        "free": free,
+        "cards": crate::daily::cards(st, &learning.course, now, lang)?,
+        "free": crate::daily::free_talk(st, lang),
         "needsTutor": needs_tutor,
         "name": p.name,
         "gamification": p.gamification,

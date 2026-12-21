@@ -435,7 +435,7 @@ impl qobject::Conversation {
             .scenario
             .voice
             .clone()
-            .unwrap_or_else(|| "jf_tebukuro".into());
+            .unwrap_or_else(|| kaiwa_backend::daily::DEFAULT_VOICE.into());
         let opening = (log.len() == 1).then(|| session.opening().to_string());
         let mut failed = Vec::new();
         let read = state().profile();
