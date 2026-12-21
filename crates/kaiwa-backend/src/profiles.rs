@@ -524,16 +524,15 @@ mod tests {
         );
     }
 
-    #[cfg(unix)]
     #[test]
     fn a_failed_creation_says_it_could_not_be_created() {
+        // A regular file where the profiles directory belongs: no directory can be made there,
+        // not even for root.
         let b = crate::TempBackend::new("create-fails", false).unwrap();
-        use std::os::unix::fs::PermissionsExt;
-        // A directory nothing can be written in: the new file cannot be made.
-        let dir = b.dir();
-        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o500)).unwrap();
-        let result = b.add_profile("Lena");
-        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let blocker = b.dir().join("blocker");
+        std::fs::write(&blocker, "").unwrap();
+        let inside = Backend::or_spare(blocker.join("x.kaiwa"), Err(anyhow::anyhow!("broken")));
+        let result = inside.add_profile("Lena");
         let e = result.err().unwrap();
         assert!(matches!(e, ProfileError::CreateFailed(_)));
         assert!(
