@@ -420,10 +420,11 @@ mod tests {
         }
     }
 
-    /// Whether a process with `args` in its command line runs.
-    fn running(args: &str) -> bool {
+    /// Whether a process runs whose whole command line is `line` (not strace's, which only
+    /// contains it).
+    fn running(line: &str) -> bool {
         Command::new("pgrep")
-            .args(["-f", args])
+            .args(["-fx", line])
             .stdout(Stdio::null())
             .status()
             .is_ok_and(|s| s.success())
@@ -438,6 +439,7 @@ mod tests {
         let mut cmd = traced(&dir.join("t.strace"));
         cmd.args(MARK.split(' ')).stderr(Stdio::null());
         let Ok(mut child) = cmd.spawn() else {
+            let _ = fs::remove_dir_all(&dir);
             return; // no strace here
         };
 
@@ -445,15 +447,16 @@ mod tests {
         while !running(MARK) && start.elapsed() < Duration::from_secs(5) {
             std::thread::sleep(Duration::from_millis(50));
         }
-        if !running(MARK) {
-            stop(&mut child);
-            return; // ptrace not allowed here
-        }
+        let traced_ran = running(MARK);
         stop(&mut child);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(
+            traced_ran,
+            "strace did not start the program (option unknown? ptrace?)"
+        );
         std::thread::sleep(Duration::from_millis(300));
         let left = running(MARK);
-        let _ = Command::new("pkill").args(["-f", MARK]).status();
-        let _ = fs::remove_dir_all(&dir);
+        let _ = Command::new("pkill").args(["-fx", MARK]).status();
         assert!(!left, "the traced program outlived strace");
     }
 
