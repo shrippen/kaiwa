@@ -44,6 +44,7 @@ Kirigami.ScrollablePage {
 
     Conversation {
         id: conv
+        moving: KanteStyle.animate
         // The talk ended meanwhile: nothing left to leave.
         onFinishedChanged: if (finished) leaveDialog.close()
         Component.onCompleted: page.placement ? startPlacement() : page.resume ? resume() : start(page.scenarioId)

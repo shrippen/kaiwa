@@ -72,6 +72,8 @@ ConversationTest {
             t.conv.goals = t.goals([true, false], [true, false])
             compare(spy.count, 0)
             verify(word() !== null, "the word stays")
+            // Rust plays the tone only while things may move (/LF124/).
+            compare(t.conv.moving, false, "the talk knows motion is reduced")
         }
 
         function test_4_goals_there_from_the_start_are_not_celebrated() {

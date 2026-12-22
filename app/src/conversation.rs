@@ -38,6 +38,9 @@ pub mod qobject {
         #[qproperty(QString, voice)]
         /// Whether the character speaks its replies (the learner can mute it).
         #[qproperty(bool, voice_on, cxx_name = "voiceOn")]
+        /// Whether things may move (the page's reduced-motion setting); without, a goal reached
+        /// plays no tone (/LF124/).
+        #[qproperty(bool, moving)]
         /// Easier listening (/LL204/), from the profile.
         #[qproperty(bool, louder)]
         #[qproperty(bool, clear)]
@@ -240,6 +243,7 @@ pub struct ConversationRust {
     speech_missing: bool,
     voice: QString,
     voice_on: bool,
+    moving: bool,
     louder: bool,
     clear: bool,
     hands_free: bool,
@@ -1055,7 +1059,7 @@ impl qobject::Conversation {
         let Some(speaker) = &self.speaker else {
             return;
         };
-        if *self.voice_on() {
+        if *self.voice_on() && *self.moving() {
             speaker.chime();
         }
     }
