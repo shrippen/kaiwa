@@ -14,6 +14,8 @@ ColumnLayout {
     required property var kaiwa
     // `today.cards` of the backend: { sentence, waiting }, or undefined without a next scenario.
     property var info
+    // The app's one `Hearing` (Main.qml).
+    required property var hearing
     function t(de, en) { return Lang.pick(kaiwa ? kaiwa.lang : "", de, en) }
 
     readonly property var sentence: info ? info.sentence : undefined
@@ -22,20 +24,6 @@ ColumnLayout {
     onSentenceChanged: meaning.visible = false
 
     spacing: KanteStyle.unit(14)
-
-    Hearing {
-        id: hearing
-    }
-    // A talk loads its own voice; this one goes.
-    function release() { hearing.release() }
-    // The voice stays loaded for the next click; it goes after the idle time of the profile
-    // (/LL012/), as the conversation's does.
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        onTriggered: hearing.idle()
-    }
 
     KanteCard {
         Layout.fillWidth: true

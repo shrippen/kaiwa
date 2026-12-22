@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import Kante
-import org.shrippen.kaiwa
 import "lang.js" as Lang
 
 // Review (Lastenheft /LF230/): the due words and phrases from the learner's own talks, one at a
@@ -21,20 +20,8 @@ QQC2.ScrollView {
     /** Start a talk (the result's "Gespräch starten"). */
     signal startTalk(string scenario)
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
-    // The sound object of the page (tests read what it was asked to say).
-    readonly property alias hearing: hearing
-    Hearing {
-        id: hearing
-    }
-    // A talk loads its own voice; this one goes.
-    function release() { hearing.release() }
-    // The voice goes after the idle time of the profile (/LL012/), as the start page's does.
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        onTriggered: hearing.idle()
-    }
+    // The app's one `Hearing` (Main.qml): what is said, and the note when it cannot be.
+    required property var hearing
 
     readonly property var items: kaiwa.review.length > 0 ? JSON.parse(kaiwa.review) : []
     // {"done", "right", "left", "total", "finished"}: today's round, counted by the backend.

@@ -134,6 +134,25 @@ mod tests {
     use kaiwa_store::StoreError;
 
     #[test]
+    fn the_review_carries_what_to_say() {
+        use kaiwa_core::srs::{ItemKind, Source};
+
+        let b = crate::TempBackend::new("review-say", false).unwrap();
+        let now = crate::now();
+        let item = Item::new("学校", ItemKind::Word, Source::NewWord, now);
+        b.store.put_item(&item).unwrap();
+        b.start_pick(vec![item.text], now);
+
+        let v = review(&b, now, 10).unwrap();
+        let rows = v.as_array().unwrap();
+        assert!(!rows.is_empty());
+        for r in rows {
+            assert!(r["markup"].as_str().unwrap().contains("{学校|"), "{r}");
+            assert_eq!(r["voice"], crate::daily::DEFAULT_VOICE, "{r}");
+        }
+    }
+
+    #[test]
     fn a_review_answer_is_graded_by_its_item() {
         let b = crate::TempBackend::new("review-grade", true).unwrap();
         let now = crate::now();

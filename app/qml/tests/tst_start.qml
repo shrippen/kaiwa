@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.shrippen.kaiwa
 import Kante
 import "tree.js" as Tree
 
@@ -13,6 +14,7 @@ Item {
 
     PageWindow { id: appWindow }
     Component { id: appObject; AppObject { } }
+    Hearing { id: shared }
 
     // As the view delivers it (kaiwa-backend `today`).
     readonly property var view: ({
@@ -39,7 +41,7 @@ Item {
         function page(view) {
             const kaiwa = createTemporaryObject(appObject, root)
             kaiwa.today = JSON.stringify(view)
-            const p = createTemporaryObject(appWindow.start, root, { kaiwa: kaiwa, width: root.width, height: root.height })
+            const p = createTemporaryObject(appWindow.start, root, { kaiwa: kaiwa, hearing: shared, width: root.width, height: root.height })
             return p
         }
 
@@ -108,17 +110,9 @@ Item {
             const hearing = Tree.find(p, n => n.objectName === "sentenceListen")
             hearing.clicked()
             Tree.find(p, n => n.objectName === "waitingListen").clicked()
-            const stub = Tree.find(p, n => n.hasOwnProperty("calls") && n.hasOwnProperty("note"))
+            const stub = shared
             compare(stub.calls, [["{今日|きょう}はいい{天気|てんき}ですね。", "jf_tebukuro"],
                                  ["では、{質問|しつもん}です。", "jf_a"]])
-        }
-
-        function test_a_talk_lets_the_cards_voice_go() {
-            const p = page(cardsView)
-            const stub = Tree.find(p, n => n.hasOwnProperty("calls") && n.hasOwnProperty("note"))
-            compare(stub.releases, 0)
-            p.release()
-            compare(stub.releases, 1)
         }
 
         function test_a_new_sentence_hides_the_meaning() {

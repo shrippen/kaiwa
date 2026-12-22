@@ -179,18 +179,6 @@ mod tests {
     }
 
     #[test]
-    fn the_review_carries_what_to_say() {
-        let (b, now) = backend("words-say");
-        let v = crate::views::review(&b, now, 10).unwrap();
-        let rows = v.as_array().unwrap();
-        assert!(!rows.is_empty());
-        for r in rows {
-            assert!(!r["markup"].as_str().unwrap().is_empty(), "{r}");
-            assert_eq!(r["voice"], crate::daily::DEFAULT_VOICE, "{r}");
-        }
-    }
-
-    #[test]
     fn a_search_matches_kanji_kana_and_the_filter_too() {
         let (b, now) = backend("words-search");
         assert_eq!(texts(&words(&b, now, "all", "学").unwrap()), ["学校"]);
