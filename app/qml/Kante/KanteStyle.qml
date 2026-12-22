@@ -174,14 +174,27 @@ QtObject {
      */
     readonly property var labels: ["red", "orange", "yellow", "green", "cyan", "blue", "purple"]
     function labelColor(name) {
+        return _labelIn(palette, name)
+    }
+    /**
+     * `labelColor(name)` for a surface that is dark in every theme (`stageColor`: a monitor, a
+     * video or image preview, a map at night), in 1.87 from klang. The light theme's label colours
+     * are darker so they read on paper; on a stage they would sink into the ground, so this
+     * gives the dark theme's, as the revision colours do on `.stage` (web: `.stage` restores the
+     * dark `--red`, `--aqua` … for everything inside it). The same in every kind and in light and dark.
+     */
+    function stageLabelColor(name) {
+        return _labelIn(KantePalette.dark, name)
+    }
+    function _labelIn(set, name) {
         switch (name) {
-        case "red": return palette.labelRed
-        case "orange": return palette.labelOrange
-        case "yellow": return palette.labelYellow
-        case "green": return palette.labelGreen
-        case "cyan": return palette.labelCyan
-        case "blue": return palette.labelBlue
-        case "purple": return palette.labelPurple
+        case "red": return set.labelRed
+        case "orange": return set.labelOrange
+        case "yellow": return set.labelYellow
+        case "green": return set.labelGreen
+        case "cyan": return set.labelCyan
+        case "blue": return set.labelBlue
+        case "purple": return set.labelPurple
         }
         return "transparent"
     }
@@ -585,6 +598,8 @@ QtObject {
     readonly property int lineWidth: KantePalette.lineMark
     /** The colour edge of an entry: a calendar's or a project's colour on its left side. */
     readonly property int edgeWidth: KantePalette.lineEdge
+    /** Stripe and gap of a hatched fill (KanteHatch); web: --line-hatch. Half of it for a small key. */
+    readonly property int hatchStep: KantePalette.lineHatch
     /** Its corners: square in the Kante style, slightly round elsewhere. */
     readonly property int edgeRadius: themed ? 0 : 1
     /** Small markers (day dots, legend keys): square in the Kante style, round elsewhere. */
