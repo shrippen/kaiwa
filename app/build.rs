@@ -5,6 +5,8 @@ fn main() {
         "qml/Main.qml",
         "qml/ConversationPage.qml",
         "qml/StartPage.qml",
+        "qml/StartCards.qml",
+        "qml/WeekChart.qml",
         "qml/PathPage.qml",
         "qml/PathLevel.qml",
         "qml/ReviewPage.qml",
@@ -36,6 +38,7 @@ fn main() {
     .qrc("assets/places.qrc")
     .file("src/app.rs")
     .file("src/conversation.rs")
+    .file("src/hearing.rs")
     .file("src/mic.rs")
     .file("src/memory.rs")
     .build();

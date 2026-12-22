@@ -8,6 +8,7 @@
 
 mod app;
 mod conversation;
+mod hearing;
 mod memory;
 mod mic;
 mod state;

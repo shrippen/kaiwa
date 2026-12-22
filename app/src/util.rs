@@ -12,6 +12,16 @@ pub(crate) fn book_latency(since: std::time::Instant) -> Option<String> {
     state().add_latency(ms).err().map(|e| format!("{e:#}"))
 }
 
+/// Whether speech models unused since `last_use` are due to go after `minutes` (the profile's
+/// idle time, /LL012/; `None` keeps them).
+pub(crate) fn idle_long(last_use: Option<std::time::Instant>, minutes: Option<u32>) -> bool {
+    let Some(minutes) = minutes else {
+        return false;
+    };
+    let limit = std::time::Duration::from_secs(u64::from(minutes) * 60);
+    last_use.is_some_and(|t| t.elapsed() >= limit)
+}
+
 /// The value of a store read; a failure is noted in `failed` (for `say_unsaved`) and the
 /// default stands in.
 pub(crate) fn or_default<T: Default, E: std::fmt::Display>(
@@ -58,7 +68,18 @@ pub(crate) fn keep_mark(recorded: &str) -> Option<String> {
 mod tests {
     use kaiwa_backend::{Lang, Trouble};
 
-    use super::{add_troubles, append_notice, keep_mark};
+    use std::time::{Duration, Instant};
+
+    use super::{add_troubles, append_notice, idle_long, keep_mark};
+
+    #[test]
+    fn models_go_after_the_idle_time() {
+        let ago = |min: u64| Instant::now().checked_sub(Duration::from_secs(min * 60));
+        assert!(idle_long(ago(11), Some(10)));
+        assert!(!idle_long(ago(9), Some(10)));
+        assert!(!idle_long(ago(60), None));
+        assert!(!idle_long(None, Some(10)));
+    }
 
     #[test]
     fn two_notices_both_show_and_one_shows_once() {

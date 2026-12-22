@@ -30,6 +30,8 @@ const TESTS: &[(&str, &[&str])] = &[
         &["tst_start.qml", "tst_profile.qml"],
     ),
     ("mara_review_round", &["tst_review.qml"]),
+    ("mara_day_sentence", &["tst_start.qml"]),
+    ("mara_week_chart", &["tst_start.qml"]),
 ];
 
 /// A test file ends or hangs: the longest it may take.
