@@ -85,7 +85,7 @@ pub fn today(st: &Backend, now: Moment) -> anyhow::Result<Value> {
 /// The items to review now, at most `limit` (/LF230/, /LF502/: five in the plasmoid).
 pub fn review(st: &Backend, now: Moment, limit: usize) -> anyhow::Result<Value> {
     let due = st.due(None, now, limit)?;
-    review_rows(st, &due)
+    crate::review::rows(st, &due)
 }
 
 /// The review of one unit, what its path node opens; all due items when none of it is due.
@@ -94,7 +94,7 @@ pub fn review_unit(st: &Backend, now: Moment, limit: usize, unit: &str) -> anyho
     if due.is_empty() {
         return review(st, now, limit);
     }
-    review_rows(st, &due)
+    crate::review::rows(st, &due)
 }
 
 /// The unit a review is narrowed to, {"id", "title", "due"}; null when none of it is due.
@@ -113,33 +113,6 @@ pub fn review_scope(st: &Backend, now: Moment, unit: &str) -> anyhow::Result<Val
         .map(|u| u.title)
         .unwrap_or_default();
     Ok(json!({ "id": unit, "title": title, "due": due }))
-}
-
-fn review_rows(st: &Backend, due: &[kaiwa_core::srs::Item]) -> anyhow::Result<Value> {
-    let lang = st.store.profile()?.ui_lang;
-    Ok(Value::Array(
-        due.iter()
-            .map(|i| {
-                json!({
-                    "text": i.text,
-                    "kind": i.kind,
-                    "unit": i.unit,
-                    "reps": i.reps, "meaning": crate::lookup::meaning(&i.text, lang),
-                    "fromMistake": matches!(i.source, kaiwa_core::srs::Source::Correction { .. }),
-                    // Taken over from the word lookup (/LF112/).
-                    "fromLookup": i.source == kaiwa_core::srs::Source::Lookup,
-                    // The character's line to answer: a mini conversation (/LF230/).
-                    // The line it answered, with furigana over every kanji like in the talk.
-                    "cue": i.cue.as_deref().map(|c| kaiwa_lang::complete(crate::lookup::words(), c)),
-                    // What the correction was about, in words (Höflichkeit, Partikel …).
-                    "practises": match &i.source {
-                        kaiwa_core::srs::Source::Correction { kind } => kind_word(kind, lang),
-                        _ => "",
-                    },
-                })
-            })
-            .collect(),
-    ))
 }
 
 /// The learner model in words (/LF202/), the difficulty in words, weak spots.

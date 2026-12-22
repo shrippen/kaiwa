@@ -13,7 +13,7 @@ Item {
     PageWindow { id: appWindow }
     Component { id: appObject; AppObject { } }
 
-    readonly property var item: ({ text: "{学校|がっこう}", kind: "word", unit: "n5-01", reps: 0, fromMistake: false, fromLookup: false, cue: null, practises: "" })
+    readonly property var item: ({ text: "{学校|がっこう}", markup: "{学校|がっこう}", voice: "jf_tebukuro", kind: "word", unit: "n5-01", reps: 0, fromMistake: false, fromLookup: false, cue: null, practises: "" })
     readonly property var today: ({ next: { id: "n5-03-a", title: "Im Unterricht" } })
 
     TestCase {
@@ -34,6 +34,15 @@ Item {
 
         function byName(item, name) {
             return Tree.find(item, n => n.objectName === name)
+        }
+
+        function test_listening_says_the_item_with_its_voice() {
+            const p = page({ done: 0, right: 0, left: 1, total: 1, finished: false }, [root.item])
+            byName(p, "listen").clicked()
+            const stub = p.hearing
+            compare(stub.calls, [["{学校|がっこう}", "jf_tebukuro"]])
+            p.release()
+            compare(stub.releases, 1)
         }
 
         function test_a_round_under_way_shows_where_it_is() {

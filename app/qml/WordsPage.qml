@@ -9,7 +9,7 @@ import "lang.js" as Lang
 // and the day it was last firm, searched and filtered. "Diese wiederholen" starts a review
 // round of exactly what the list shows. The backend decides what is firm, what a search
 // matches and what the round holds (`Wordbook`); the page shows the rows.
-// Listening to a word comes with the start page's `Hearing`.
+// "Anhören" says a word with the start page's `Hearing`; the text and the voice are the row's.
 QQC2.ScrollView {
     id: page
     required property var kaiwa
@@ -18,6 +18,20 @@ QQC2.ScrollView {
     readonly property alias book: book
     Wordbook { id: book }
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
+    // The sound object of the page (tests read what it was asked to say).
+    readonly property alias hearing: hearing
+    Hearing {
+        id: hearing
+    }
+    // A talk loads its own voice; this one goes.
+    function release() { hearing.release() }
+    // The voice goes after the idle time of the profile (/LL012/), as the start page's does.
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: hearing.idle()
+    }
 
     // {"filters": ["all", "unsure", "sure"], "rows": [...]}: the backend's view; the filters are
     // listed there (kaiwa-core `WordFilter`), the page only words them.
@@ -25,7 +39,7 @@ QQC2.ScrollView {
     readonly property var filters: view.filters
     property string filter: "all"
     readonly property string query: search.text
-    // [{"text", "markup", "meaning", "sure", "lastSure"}]
+    // [{"text", "markup", "meaning", "sure", "lastSure", "voice"}]
     readonly property var rows: view.rows
     contentWidth: availableWidth
 
@@ -159,9 +173,28 @@ QQC2.ScrollView {
                                 color: KanteStyle.mutedTextColor
                             }
                         }
+                        KanteButton {
+                            objectName: "listen"
+                            Layout.alignment: Qt.AlignVCenter
+                            size: KanteButton.Size.Small
+                            text: page.t("Anhören", "Listen")
+                            onClicked: hearing.say(modelData.markup, modelData.voice)
+                        }
                     }
                 }
             }
+        }
+
+        QQC2.Label {
+            objectName: "hearNote"
+            visible: hearing.note.length > 0
+            Layout.fillWidth: true
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.rightMargin: KanteStyle.unit(18)
+            text: hearing.note
+            wrapMode: Text.Wrap
+            font: KanteStyle.smallFont
+            color: KanteStyle.mutedTextColor
         }
 
         KanteButton {

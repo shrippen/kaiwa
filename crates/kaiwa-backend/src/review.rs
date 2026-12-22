@@ -96,6 +96,37 @@ fn answer<E: std::fmt::Display>(
     json!({ "right": right, "expected": text, "said": said, "next": next })
 }
 
+/// The rows of the review view: what an item shows, says and asks.
+pub(crate) fn rows(st: &Backend, due: &[kaiwa_core::srs::Item]) -> anyhow::Result<Value> {
+    let lang = st.store.profile()?.ui_lang;
+    Ok(Value::Array(
+        due.iter()
+            .map(|i| {
+                json!({
+                    "text": i.text,
+                    // What "Anhören" says (/LF611/), with the voice.
+                    "markup": kaiwa_lang::complete(crate::lookup::words(), &i.text),
+                    "voice": crate::daily::DEFAULT_VOICE,
+                    "kind": i.kind,
+                    "unit": i.unit,
+                    "reps": i.reps, "meaning": crate::lookup::meaning(&i.text, lang),
+                    "fromMistake": matches!(i.source, kaiwa_core::srs::Source::Correction { .. }),
+                    // Taken over from the word lookup (/LF112/).
+                    "fromLookup": i.source == kaiwa_core::srs::Source::Lookup,
+                    // The character's line to answer: a mini conversation (/LF230/).
+                    // The line it answered, with furigana over every kanji like in the talk.
+                    "cue": i.cue.as_deref().map(|c| kaiwa_lang::complete(crate::lookup::words(), c)),
+                    // What the correction was about, in words (Höflichkeit, Partikel …).
+                    "practises": match &i.source {
+                        kaiwa_core::srs::Source::Correction { kind } => crate::views::kind_word(kind, lang),
+                        _ => "",
+                    },
+                })
+            })
+            .collect(),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
