@@ -7,23 +7,21 @@ import "lang.js" as Lang
 // Today (Lastenheft Kap. 7): an interrupted session to continue (/LF121/), the next scenario
 // on the path, the reviews that are due (/LF230/, /LF231/) and free talk on the left; the daily
 // goal, the streak and XP (/LF601/, /LF602/, without them when gamification is off, /LF605/)
-// and the week's minutes on the right. In a compact window the columns stack.
+// and the week's minutes on the right. Below the review: the sentence of the day and the
+// character who waits (/LF607/). On Mondays last week on top (/LF612/), and once a day the
+// surprise talk (/LF609/). In a compact window the columns stack.
 QQC2.ScrollView {
     id: page
     required property var kaiwa
     signal talk(string scenario, bool resume)
-    signal showTab(int index)
+    signal showTab(string view)
     signal place()
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
+    // Every talk loads its own voice (Main.pushTalk); the cards' goes (/LF510/).
+    function release() { dayCards.release() }
 
     readonly property var today: kaiwa.today.length > 0 ? JSON.parse(kaiwa.today) : ({})
     readonly property bool compact: applicationWindow().compact
-    readonly property var week: today.week || ({ labels: [], minutes: [], met: [], today: -1 })
-    // One stacked bar per day, its minutes in the part that gives the colour: not met, met, today.
-    readonly property var weekBars: week.labels.map((_, i) => {
-        const m = week.minutes[i]
-        return i === week.today ? [0, 0, m] : week.met[i] ? [0, m, 0] : [m, 0, 0]
-    })
     contentWidth: availableWidth
 
     ColumnLayout {
@@ -54,7 +52,16 @@ QQC2.ScrollView {
             visible: page.today.needsTutor === true
             text: page.t("Tutor einrichten", "Set up a tutor")
             emphasis: KanteButton.Emphasis.Primary
-            onClicked: page.showTab(4)
+            onClicked: page.showTab("settings")
+        }
+
+        // Last week, on Mondays (/LF612/).
+        StartWeek {
+            Layout.fillWidth: true
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.rightMargin: KanteStyle.unit(18)
+            kaiwa: page.kaiwa
+            info: page.today.cards ? page.today.cards.weekReview || undefined : undefined
         }
 
         // Placement (/LF200/): a short talk that gets harder while it goes well, or start at
@@ -144,6 +151,14 @@ QQC2.ScrollView {
                     }
                 }
 
+                // The surprise talk (/LF609/): a short talk, started like the others.
+                StartSurprise {
+                    Layout.fillWidth: true
+                    kaiwa: page.kaiwa
+                    info: page.today.cards ? page.today.cards.surprise || undefined : undefined
+                    onAnswered: talk => page.talk(talk, false)
+                }
+
                 // Reviews (/LF230/); after a break a short refresher (/LF231/).
                 KanteCard {
                     Layout.fillWidth: true
@@ -175,9 +190,17 @@ QQC2.ScrollView {
                         }
                         KanteButton {
                             text: page.t("Jetzt wiederholen", "Review now")
-                            onClicked: page.showTab(2)
+                            onClicked: page.showTab("review")
                         }
                     }
+                }
+
+                // The sentence of the day and who waits (/LF607/); with or without gamification.
+                StartCards {
+                    id: dayCards
+                    Layout.fillWidth: true
+                    kaiwa: page.kaiwa
+                    info: page.today.cards || undefined
                 }
 
                 // Free talk on a topic (/LF116/), outside the path, at the learner's difficulty.
@@ -241,7 +264,10 @@ QQC2.ScrollView {
 
                 RowLayout {
                     Layout.fillWidth: true
+                    objectName: "statRow"
                     visible: page.today.gamification === true
+                    // Natural height: the taller left column must not stretch the tiles.
+                    Layout.maximumHeight: implicitHeight
                     spacing: KanteStyle.unit(14)
                     KanteCard {
                         Layout.fillWidth: true
@@ -280,7 +306,7 @@ QQC2.ScrollView {
                     }
                 }
 
-                // Minutes per day of this week against the goal; the legend names the colours.
+                // Minutes per day of this week against the goal (/LF601/, /LF610/).
                 KanteCard {
                     Layout.fillWidth: true
                     visible: page.today.gamification === true
@@ -291,27 +317,10 @@ QQC2.ScrollView {
                         anchors.margins: KanteStyle.unit(14)
                         spacing: KanteStyle.unit(8)
                         KanteSectionLabel { text: page.t("Diese Woche · Minuten je Tag", "This week · minutes per day") }
-                        KanteBarChart {
-                            objectName: "weekChart"
+                        WeekChart {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: KanteStyle.unit(150)
-                            values: page.weekBars
-                            labels: page.week.labels
-                            stackColors: [KanteStyle.frameColor, KanteStyle.positiveTextColor, KanteStyle.accentColor]
-                            goal: page.today.goalValue || -1
-                            axis: true
-                            wholeSteps: true
-                            formatter: v => Math.round(v) + " min"
-                            Accessible.name: page.t("Minuten je Tag in dieser Woche", "Minutes per day this week")
-                        }
-                        KanteLegend {
-                            Layout.fillWidth: true
-                            model: [
-                                { color: KanteStyle.accentColor, text: page.t("heute", "today") },
-                                { color: KanteStyle.positiveTextColor, text: page.t("Ziel erreicht", "goal reached") },
-                                { color: KanteStyle.frameColor, text: page.t("Ziel nicht erreicht", "goal not reached") },
-                                { color: KanteStyle.accentColor, text: page.t("Ziellinie (gestrichelt)", "goal line (dashed)") }
-                            ]
+                            kaiwa: page.kaiwa
+                            today: page.today
                         }
                     }
                 }

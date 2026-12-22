@@ -50,7 +50,7 @@ Item {
             const result = byName(p, "result")
             verify(result.visible)
             compare(byName(p, "resultFigure").value, "6 von 7")
-            compare(byName(p, "resultFigure").label, "sicher")
+            compare(byName(p, "resultFigure").label, "ohne Hilfe gewusst")
             verify(!byName(p, "progress").visible)
 
             const shown = []
@@ -59,7 +59,7 @@ Item {
             p.startTalk.connect(s => talks.push(s))
             byName(p, "backToday").clicked()
             byName(p, "startTalk").clicked()
-            compare(shown, [0])
+            compare(shown, ["start"])
             compare(talks, ["n5-03-a"])
             compare(p.kaiwa.count("openReview"), 2)
         }

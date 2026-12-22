@@ -284,7 +284,8 @@ Item {
 
     // The text of `celebrate`: a popup, so it draws over whatever comes later in the page and
     // is not cut by a clipping parent. No focus, no modal, no closing by itself; it follows its
-    // parent when the page scrolls.
+    // parent when the page scrolls, and margins 0 keep it inside the window. For `cheerTime` it
+    // takes the clicks on its own area and stays even when the steps are scrolled out of view.
     QQC2.Popup {
         id: bubble
         objectName: "cheerCard"
@@ -296,6 +297,7 @@ Item {
         focus: false
         closePolicy: QQC2.Popup.NoAutoClose
         padding: 0
+        margins: 0
         width: Math.min(Math.max(cheerText.implicitWidth, authorText.implicitWidth) + KanteStyle.unit(32),
                         Math.max(steps.width, KanteStyle.unit(160)))
         height: bubbleColumn.implicitHeight + KanteStyle.unit(22)

@@ -52,6 +52,8 @@ keys! {
     SyncFolder => "syncFolder",
     SyncUrl => "syncUrl",
     SyncUser => "syncUser",
+    WeekHidden => "weekHidden",
+    SurpriseUsed => "surpriseUsed",
 }
 
 impl Key {

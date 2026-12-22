@@ -68,6 +68,13 @@ pub enum Event {
         unknown_calls: u32,
         talk_ended: bool,
     },
+    /// The learner deleted what `character` remembers (/LF123/): one keyword, or all of its.
+    Forgot {
+        character: String,
+        keyword: Option<String>,
+    },
+    /// The learner deleted what every character remembers (/LF123/).
+    ForgotAll,
     /// Back after a break: what is due is spread over the next days (/LF231/).
     BreakSpread,
 }

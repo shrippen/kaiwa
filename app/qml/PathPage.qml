@@ -11,11 +11,11 @@ QQC2.ScrollView {
     id: page
     required property var kaiwa
     signal talk(string scenario)
-    signal showTab(int index)
+    signal showTab(string view)
     // This unit's due items, not all of them.
     function review(unit) {
         kaiwa.openReview(unit)
-        showTab(2)
+        showTab("review")
     }
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
 

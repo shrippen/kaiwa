@@ -114,7 +114,8 @@ A change that needs more places than its row lists is a finding for the next aud
   `profile.rs`) still opens a profile in `kaiwa-store`: it needs `batch` and a timed load. The dispute check reads the QA list
   through `seed`, which no backend command offers.
 - Microphone, recognition, voice and downloads are backend types (`ears`, `voice`,
-  `models`), but the app holds them and drives when to load, listen, speak and unload. For
+  `models`), but the app holds them (the start page's `Hearing` holds its own voice, until a
+  talk starts) and drives when to load, listen, speak and unload. For
   `kaiwad` (M4) that flow still has to move into the backend.
 - `kaiwa-sim`'s day simulation still adds up points per turn itself instead of the core's
   `turn_xp`.

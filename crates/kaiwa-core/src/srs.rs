@@ -51,6 +51,12 @@ impl Grade {
     }
 }
 
+/// A review answer the round's result counts as known without help (D-7): right, and no hint
+/// and no "with effort".
+pub fn known_alone(right: bool, helped: bool) -> bool {
+    right && !helped
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ItemKind {
@@ -102,6 +108,9 @@ pub struct Item {
     pub due: Day,
     pub reps: u32,
     pub lapses: u32,
+    /// The last day a review left it firm ([`Item::is_firm`]); kept after a lapse (/LF611/).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub firm_on: Option<Day>,
 }
 
 impl Item {
@@ -121,6 +130,7 @@ impl Item {
             due: at.day().plus(1),
             reps: 0,
             lapses: 0,
+            firm_on: None,
         }
     }
 
@@ -167,6 +177,8 @@ impl Item {
 
     /// Applies a review.
     pub fn review(&mut self, grade: Grade, now: Moment) {
+        // An item stored before `firm_on` keeps the day it was last firm through this review.
+        self.firm_on = self.last_sure();
         let g = grade as u8 as f64;
         let (s, d) = match (self.stability, self.difficulty, self.last_review) {
             (Some(s), Some(d), Some(last)) => {
@@ -204,6 +216,9 @@ impl Item {
         self.difficulty = Some(d.clamp(1.0, 10.0));
         self.last_review = Some(now);
         self.reps += 1;
+        if self.is_firm() {
+            self.firm_on = Some(now.day());
+        }
         if grade == Grade::Again {
             self.lapses += 1;
         }
@@ -217,6 +232,25 @@ impl Item {
 
     pub fn is_due(&self, today: Day) -> bool {
         self.due <= today
+    }
+
+    /// Firm: as stable as after a first "good" answer ([`W`]`[2]`). A first "again" or "hard"
+    /// and a lapse leave the stability below it.
+    fn is_firm(&self) -> bool {
+        self.stability.is_some_and(|s| s >= W[2])
+    }
+
+    /// The last day a review left the item firm (/LF611/), kept after a lapse. `None`: never
+    /// firm. An item stored before `firm_on` existed answers with its last review while firm.
+    pub fn last_sure(&self) -> Option<Day> {
+        let legacy = self.last_review.filter(|_| self.is_firm()).map(Moment::day);
+        self.firm_on.or(legacy)
+    }
+
+    /// Firm now (/LF611/): firm after its last review and the chance to recall it has not
+    /// fallen below the target retention, so it is not due.
+    pub fn is_sure(&self, now: Moment) -> bool {
+        self.is_firm() && self.retrievability(now) >= RETENTION
     }
 }
 
@@ -239,6 +273,8 @@ fn next_difficulty(d: f64, g: f64) -> f64 {
     let d1 = d + delta * (10.0 - d) / 9.0;
     (W[7] * initial_difficulty(4.0) + (1.0 - W[7]) * d1).clamp(1.0, 10.0)
 }
+
+pub use crate::wordfilter::WordFilter;
 
 /// Which items to review now (/LF230/): every due item, the most at risk first, up to `limit`.
 /// After a break, [`spread_after_break`] has left only the refresher due (/LF231/).
@@ -386,6 +422,77 @@ mod tests {
     }
 
     use super::*;
+
+    fn reviewed(grades: &[Grade], first: Moment, days_apart: i64) -> Item {
+        let mut item = Item::new("学校", ItemKind::Word, Source::NewWord, first);
+        for (n, g) in grades.iter().enumerate() {
+            item.review(*g, first.plus_secs(n as i64 * days_apart * 86_400));
+        }
+        item
+    }
+
+    #[test]
+    fn the_last_firm_day_stays_after_a_lapse() {
+        let t0 = Moment::new(1_791_100_000, 0);
+        let day = 5 * 86_400;
+        let item = reviewed(&[Grade::Good, Grade::Good, Grade::Good], t0, 5);
+        let third = t0.plus_secs(2 * day).day();
+        assert_eq!(item.last_sure(), Some(third));
+
+        let mut lapsed = item;
+        lapsed.review(Grade::Again, t0.plus_secs(3 * day));
+        assert!(!lapsed.is_sure(t0.plus_secs(3 * day)));
+        assert_eq!(
+            lapsed.last_sure(),
+            Some(third),
+            "the history is kept: {lapsed:?}"
+        );
+    }
+
+    #[test]
+    fn an_old_item_keeps_its_firm_day_through_a_lapse() {
+        let t0 = Moment::new(1_791_100_000, 0);
+        let mut old = reviewed(&[Grade::Good], t0, 5);
+        old.firm_on = None; // stored before `firm_on` existed
+        let firm = old.last_sure();
+        assert!(firm.is_some());
+        old.review(Grade::Again, t0.plus_secs(5 * 86_400));
+        assert_eq!(old.last_sure(), firm);
+    }
+
+    #[test]
+    fn known_alone_is_right_without_help() {
+        assert!(known_alone(true, false));
+        assert!(!known_alone(true, true));
+        assert!(!known_alone(false, false));
+    }
+
+    #[test]
+    fn firm_means_a_stable_item_still_recalled() {
+        let t0 = Moment::new(1_791_100_000, 0);
+        let new = Item::new("学校", ItemKind::Word, Source::NewWord, t0);
+        assert!(!new.is_sure(t0), "never reviewed is not firm");
+        assert_eq!(new.last_sure(), None);
+
+        let good = reviewed(&[Grade::Good], t0, 1);
+        assert!(good.is_sure(t0));
+        assert_eq!(good.last_sure(), Some(t0.day()));
+        let late = t0.plus_secs(60 * 86_400);
+        assert!(!good.is_sure(late), "forgotten again: due, not firm");
+        assert_eq!(
+            good.last_sure(),
+            Some(t0.day()),
+            "when it was last firm stays"
+        );
+
+        assert!(!reviewed(&[Grade::Again], t0, 1).is_sure(t0));
+        assert!(!reviewed(&[Grade::Hard], t0, 1).is_sure(t0));
+        let lapsed = reviewed(&[Grade::Good, Grade::Good, Grade::Again], t0, 3);
+        assert!(
+            !lapsed.is_sure(t0.plus_secs(6 * 86_400)),
+            "a lapse is not firm"
+        );
+    }
 
     #[test]
     fn card_kind_by_correction_and_length() {

@@ -16,7 +16,7 @@ QQC2.ScrollView {
     id: page
     required property var kaiwa
     /** Back to the start tab (the result's "Zurück zu Heute"). */
-    signal showTab(int index)
+    signal showTab(string view)
     /** Start a talk (the result's "Gespräch starten"). */
     signal startTalk(string scenario)
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
@@ -126,7 +126,7 @@ QQC2.ScrollView {
                     objectName: "resultFigure"
                     Layout.alignment: Qt.AlignHCenter
                     value: page.round.right + page.t(" von ", " of ") + page.round.total
-                    label: page.t("sicher", "firm")
+                    label: page.t("ohne Hilfe gewusst", "known without help")
                 }
                 Flow {
                     Layout.alignment: Qt.AlignHCenter
@@ -138,7 +138,7 @@ QQC2.ScrollView {
                         emphasis: KanteButton.Emphasis.Quiet
                         onClicked: {
                             page.kaiwa.openReview("")
-                            page.showTab(0)
+                            page.showTab("start")
                         }
                     }
                     KanteButton {

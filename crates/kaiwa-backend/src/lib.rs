@@ -11,6 +11,7 @@
 //!   system time in the local time zone.
 
 pub mod cost;
+pub mod daily;
 #[cfg(any(test, feature = "demo"))]
 mod demo;
 #[cfg(feature = "speech")]
@@ -18,9 +19,11 @@ pub mod ears;
 pub mod flow;
 pub mod journal;
 mod keys;
+mod lastweek;
 pub mod latency;
 pub mod log;
 pub mod lookup;
+pub mod memory;
 pub mod merge;
 mod mistakes;
 #[cfg(feature = "speech")]
@@ -39,6 +42,7 @@ pub mod settings;
 pub mod short;
 pub mod skips;
 pub mod summary;
+mod surprise;
 pub mod sync;
 pub mod sync_view;
 pub mod transfer;
@@ -47,6 +51,7 @@ pub use trouble::Trouble;
 pub mod views;
 pub mod voice;
 mod week;
+pub mod wordlist;
 pub mod words;
 
 use std::collections::BTreeMap;
@@ -564,7 +569,8 @@ impl Backend {
                 .with_grammar(grammar)
                 .with_unit_jlpt(unit_jlpt)
                 .with_learner_level(learning.model.level(kaiwa_core::learner::Skill::Speaking));
-        Ok(session)
+        let memories = self.memories_of(&session.scenario)?;
+        Ok(session.with_memories(memories))
     }
 
     /// A talk continued from its kept `state` (/LF121/), with what the state does not keep:
@@ -582,10 +588,12 @@ impl Backend {
         let (provider, demo) = self.provider(&scenario.id);
         let grammar = self.unit_grammar(&scenario.id);
         let unit_jlpt = self.unit_jlpt(&scenario.id);
+        let memories = self.memories_of(&scenario)?;
         let session = kaiwa_core::Session::restore(scenario, provider, state)
             .with_grammar(grammar)
             .with_unit_jlpt(unit_jlpt)
-            .with_learner_level(level);
+            .with_learner_level(level)
+            .with_memories(memories);
         Ok((session, demo))
     }
 

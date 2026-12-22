@@ -292,6 +292,35 @@
           "assert": "Jede KI-Äußerung ist gesprochen und als Kana mit Lesehilfe sichtbar; Wiederholen, 0,7× und Übersetzen sind je ein Klick."
         },
         {
+          "id": "mara_day_sentence",
+          "requirements": [
+            "/LF607/"
+          ],
+          "assert": "Die Startseite zeigt einen Satz des Tages mit Furigana und Anhören, die Bedeutung erst nach einem Klick, und die Figur der nächsten Einheit mit einer Zeile von ihr; derselbe Satz den ganzen Tag, auch ohne Gamification."
+        },
+        {
+          "id": "mara_week_chart",
+          "requirements": [
+            "/LF601/",
+            "/LF610/"
+          ],
+          "assert": "Die Wochengrafik nennt die Ziellinie mit dem eingestellten Ziel („Ziel 5 min“), ihre Legende hat nur „erreicht“ und „nicht erreicht“, die Achse zeigt Minuten."
+        },
+        {
+          "id": "mara_week_review",
+          "requirements": [
+            "/LF612/"
+          ],
+          "assert": "Montags zeigt die Startseite die Karte „Letzte Woche“ mit den Sprechminuten der Vorwoche, neuen Wörtern, der Fehlerart, die seltener wurde, und einer Zeile der Figur, mit der sie am meisten gesprochen hat; Zahlen ohne Wert fehlen. An anderen Tagen fehlt die Karte, nach „Ausblenden“ bleibt sie bis zum nächsten Montag weg, ohne Gamification gibt es kein Lob."
+        },
+        {
+          "id": "mara_surprise",
+          "requirements": [
+            "/LF609/"
+          ],
+          "assert": "Die Startseite bietet höchstens einmal am Tag, solange das Tagesziel offen ist, „Jemand spricht dich an · 2 min“ an, ohne die Figur zu nennen und nur mit einem Szenario aus Einheiten, die schon dran waren; „Antworten“ startet ein kurzes Gespräch und braucht das Angebot für den Tag auf; ohne erledigte Einheit gibt es keins."
+        },
+        {
           "id": "mara_word_lookup",
           "requirements": [
             "/LF110/",
@@ -312,6 +341,14 @@
             "/LF320/"
           ],
           "assert": "Mit eingeschalteten Aussprache-Hinweisen bekommt ein gesprochener Satz mit mara_long_vowel oder mara_geminate höchstens einen Hinweis zur Moren-Länge (Wort, gemeint und gehört), ohne Schweregrad und nicht als Fehler gezählt; ein einzelnes Wort und getippte Züge bekommen keinen."
+        },
+        {
+          "id": "mara_remembers",
+          "requirements": [
+            "/LF123/",
+            "/LF711/"
+          ],
+          "assert": "Nach dem Gespräch mit Tanaka merkt sich Tanaka nur Wörter aus Maras eigenen Zeilen (höchstens 10, mit Datum); das nächste Gespräch sagt dem Tutor das neueste und nennt es unter der Eröffnung; „Was verlässt das Gerät?“ nennt die Stichworte bei einem Cloud-Tutor und bei einem lokalen nichts; ein gelöschtes Stichwort (oder alle) kommt in keinem späteren Gespräch vor."
         }
       ]
     },
@@ -474,7 +511,14 @@
           "requirements": [
             "/LF230/"
           ],
-          "assert": "Während einer Wiederholungsrunde steht „3 von 7“ über einem Fortschrittsbalken; die Zahlen kommen vom Backend und ändern sich nicht, solange sie antwortet. Am Ende zeigt die Seite „Geschafft“ und „6 von 7 sicher“ (sicher: richtig und ohne Hilfe, also ohne Tipp und ohne „Mit Mühe“) mit zwei Wegen weiter („Zurück zu Heute“, „Gespräch starten“); das Verlassen des Ergebnisses beendet die Runde, eine Runde unterwegs bleibt. Eine Runde zu einer Einheit zählt nur die Antworten dieser Einheit."
+          "assert": "Während einer Wiederholungsrunde steht „3 von 7“ über einem Fortschrittsbalken; die Zahlen kommen vom Backend und ändern sich nicht, solange sie antwortet. Am Ende zeigt die Seite „Geschafft“ und „6 von 7 ohne Hilfe gewusst“ (richtig, also ohne Tipp und ohne „Mit Mühe“) mit zwei Wegen weiter („Zurück zu Heute“, „Gespräch starten“); das Verlassen des Ergebnisses beendet die Runde, eine Runde unterwegs bleibt. Eine Runde zu einer Einheit zählt nur die Antworten dieser Einheit."
+        },
+        {
+          "id": "mara_words",
+          "requirements": [
+            "/LF611/"
+          ],
+          "assert": "Im Reiter „Wörter“ listet das Backend alle gelernten Wörter; „sicher“ und „unsicher“ teilen sie ohne Rest, die Suche findet Kanji, Kana und Bedeutung. „Diese wiederholen“ startet eine Runde mit genau den Wörtern von Filter und Suche, die Runde zählt nur sie und lässt die Runde des Fälligen unberührt, und das Verlassen der Wiederholung beendet sie; die Seite fragt bei jedem Filter und jeder Suche neu und meldet den Start."
         }
       ]
     }
