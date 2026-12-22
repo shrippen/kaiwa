@@ -4,12 +4,12 @@ import QtQuick.Controls as QQC2
 import Kante
 import "lang.js" as Lang
 
-// Today (Lastenheft Kap. 7): an interrupted session to continue (/LF121/), the next scenario
-// on the path, the reviews that are due (/LF230/, /LF231/) and free talk on the left; the daily
-// goal, the streak and XP (/LF601/, /LF602/, without them when gamification is off, /LF605/)
-// and the week's minutes on the right. Below the review: the sentence of the day and the
-// character who waits (/LF607/). On Mondays last week on top (/LF612/), and once a day the
-// surprise talk (/LF609/). In a compact window the columns stack.
+// Today (Lastenheft Kap. 7): an interrupted session to continue (/LF121/), then the next
+// scenario with the character who waits (/LF607/, StartHero). Below, on the left, the reviews
+// that are due (/LF230/, /LF231/), the sentence of the day and free talk; on the right the
+// week's lanterns, the daily goal, the streak and XP (/LF601/, /LF602/, without them when
+// gamification is off, /LF605/) and the week's minutes. On Mondays last week on top
+// (/LF612/), and once a day the surprise talk (/LF609/). In a compact window the columns stack.
 QQC2.ScrollView {
     id: page
     required property var kaiwa
@@ -108,6 +108,19 @@ QQC2.ScrollView {
             onClicked: page.talk("", true)
         }
 
+        // The next talk, in its place (/LF607/).
+        StartHero {
+            Layout.fillWidth: true
+            kaiwa: page.kaiwa
+            hearing: page.hearing
+            next: page.today.next || undefined
+            waiting: page.today.cards ? page.today.cards.waiting || undefined : undefined
+            compact: page.compact
+            pageHeight: page.height
+            scrolled: page.contentItem.contentY
+            onGo: page.talk(page.today.next.id, false)
+        }
+
         GridLayout {
             Layout.fillWidth: true
             Layout.leftMargin: KanteStyle.unit(18)
@@ -123,34 +136,6 @@ QQC2.ScrollView {
                 Layout.alignment: Qt.AlignTop
                 spacing: KanteStyle.unit(14)
 
-                // The next scenario.
-                KanteCard {
-                    Layout.fillWidth: true
-                    visible: !!page.today.next
-                    barColor: KanteStyle.accentColor
-                    implicitHeight: next.implicitHeight + KanteStyle.unit(36)
-                    ColumnLayout {
-                        id: next
-                        anchors.fill: parent
-                        anchors.margins: KanteStyle.unit(18)
-                        spacing: KanteStyle.unit(6)
-                        KanteSectionLabel { text: page.t("Als Nächstes", "Next") + (page.today.next ? " · " + page.today.next.unit : "") }
-                        KanteHeading { text: page.today.next ? page.today.next.title : "" }
-                        QQC2.Label {
-                            Layout.fillWidth: true
-                            text: page.today.next ? page.today.next.canDo : ""
-                            wrapMode: Text.Wrap
-                            font: KanteStyle.defaultFont
-                            color: KanteStyle.textColor
-                        }
-                        KanteButton {
-                            text: page.t("Gespräch starten", "Start talking")
-                            emphasis: KanteButton.Emphasis.Primary
-                            onClicked: page.talk(page.today.next.id, false)
-                        }
-                    }
-                }
-
                 // The surprise talk (/LF609/): a short talk, started like the others.
                 StartSurprise {
                     Layout.fillWidth: true
@@ -159,23 +144,36 @@ QQC2.ScrollView {
                     onAnswered: talk => page.talk(talk, false)
                 }
 
-                // Reviews (/LF230/); after a break a short refresher (/LF231/).
+                // Reviews as mail (/LF230/); after a break a short refresher (/LF231/).
                 KanteCard {
                     Layout.fillWidth: true
                     visible: (page.today.due || 0) > 0
                     barColor: KanteStyle.infoColor
-                    implicitHeight: review.implicitHeight + KanteStyle.unit(28)
-                    RowLayout {
-                        id: review
+                    implicitHeight: mail.implicitHeight + KanteStyle.unit(32)
+                    ColumnLayout {
+                        id: mail
                         anchors.fill: parent
-                        anchors.margins: KanteStyle.unit(14)
-                        spacing: KanteStyle.unit(16)
-                        ColumnLayout {
+                        anchors.margins: KanteStyle.unit(16)
+                        spacing: KanteStyle.unit(10)
+                        KanteHeading {
+                            level: 3
+                            text: page.today.refresher ? page.t("Willkommen zurück", "Welcome back") : page.t("Post für dich", "Mail for you")
+                        }
+                        RowLayout {
                             Layout.fillWidth: true
-                            spacing: KanteStyle.unit(2)
-                            KanteHeading {
-                                level: 3
-                                text: page.today.refresher ? page.t("Willkommen zurück", "Welcome back") : page.t("Wiederholen", "Review")
+                            spacing: KanteStyle.unit(16)
+                            // A letter: paper, fold and stamp.
+                            PixelSprite {
+                                rows: ["ffpppppppppppppf",
+                                       "pffpppppppppppff",
+                                       "pppffpppppppffpp",
+                                       "pppppffpppffpppp",
+                                       "pppppppfffpppppp",
+                                       "pppppppppppppppp",
+                                       "ppppppppppppsspp",
+                                       "ppppppppppppsspp",
+                                       "pppppppppppppppp"]
+                                colors: ({ p: KanteStyle.textColor, f: KanteStyle.mutedTextColor, s: KanteStyle.negativeTextColor })
                             }
                             QQC2.Label {
                                 Layout.fillWidth: true
@@ -189,13 +187,14 @@ QQC2.ScrollView {
                             }
                         }
                         KanteButton {
-                            text: page.t("Jetzt wiederholen", "Review now")
+                            objectName: "mailOpen"
+                            text: page.t("Post öffnen", "Open mail")
                             onClicked: page.showTab("review")
                         }
                     }
                 }
 
-                // The sentence of the day and who waits (/LF607/); with or without gamification.
+                // The sentence of the day (/LF607/); with or without gamification.
                 StartCards {
                     id: dayCards
                     Layout.fillWidth: true
@@ -233,6 +232,14 @@ QQC2.ScrollView {
                 Layout.alignment: Qt.AlignTop
                 spacing: KanteStyle.unit(14)
 
+                // The week's lanterns; only with gamification (/LF605/).
+                StartLanterns {
+                    Layout.fillWidth: true
+                    visible: page.today.gamification === true
+                    kaiwa: page.kaiwa
+                    today: page.today
+                }
+
                 KanteCard {
                     Layout.fillWidth: true
                     implicitHeight: goal.implicitHeight + KanteStyle.unit(32)
@@ -267,7 +274,9 @@ QQC2.ScrollView {
                     Layout.fillWidth: true
                     objectName: "statRow"
                     visible: page.today.gamification === true
-                    // Natural height: the taller left column must not stretch the tiles.
+                    // Natural height: the taller left column must not stretch the tiles, and a
+                    // line above that wraps late must not squeeze them.
+                    Layout.minimumHeight: implicitHeight
                     Layout.maximumHeight: implicitHeight
                     spacing: KanteStyle.unit(14)
                     KanteCard {

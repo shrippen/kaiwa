@@ -4,7 +4,7 @@ import org.shrippen.kaiwa
 import Kante
 import "tree.js" as Tree
 
-// The start page (StartPage.qml): the next scenario and the review estimate on the left, the
+// The start page (StartPage.qml; its hero, lanterns and mail in tst_starthero.qml): the review estimate on the left, the
 // goal, streak, XP and the week's chart with its legend on the right; the figures and the chart
 // only with gamification. Run: tools/qml-tests.sh.
 Item {
@@ -54,7 +54,7 @@ Item {
         function test_the_review_names_its_minutes() {
             const t = texts(page(view))
             verify(t.indexOf("7 Wörter und Wendungen sind fällig, etwa 4 Minuten.") >= 0, t.join("|"))
-            verify(t.indexOf("Jetzt wiederholen") >= 0)
+            verify(t.indexOf("Post öffnen") >= 0)
         }
 
         function test_the_week_colours_today_goal_and_the_rest() {
@@ -97,22 +97,17 @@ Item {
             verify(!button.visible)
         }
 
-        function test_the_cards_name_the_source_and_the_character() {
+        function test_the_sentence_names_its_source() {
             const t = texts(page(cardsView))
             verify(t.indexOf("Satz des Tages") >= 0, t.join("|"))
             verify(t.indexOf("aus der nächsten Einheit: Im Unterricht") >= 0, t.join("|"))
-            verify(t.indexOf("Wartet auf dich") >= 0)
-            verify(t.indexOf("山本先生 · Yamamoto") >= 0)
         }
 
         function test_listening_says_the_line_with_its_voice() {
             const p = page(cardsView)
             const hearing = Tree.find(p, n => n.objectName === "sentenceListen")
             hearing.clicked()
-            Tree.find(p, n => n.objectName === "waitingListen").clicked()
-            const stub = shared
-            compare(stub.calls, [["{今日|きょう}はいい{天気|てんき}ですね。", "jf_tebukuro"],
-                                 ["では、{質問|しつもん}です。", "jf_a"]])
+            compare(shared.calls, [["{今日|きょう}はいい{天気|てんき}ですね。", "jf_tebukuro"]])
         }
 
         function test_a_new_sentence_hides_the_meaning() {
@@ -129,7 +124,6 @@ Item {
         function test_the_cards_stay_without_gamification() {
             const p = page(Object.assign({}, cardsView, { gamification: false }))
             verify(Tree.find(p, n => n.objectName === "sentenceText").visible)
-            verify(Tree.find(p, n => n.objectName === "waitingText").visible)
         }
 
         function test_without_gamification_no_chart_streak_or_xp() {
