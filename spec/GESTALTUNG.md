@@ -91,7 +91,7 @@ Die Figur steht links und verdeckt etwa das zweite und dritte Achtel der Breite 
 
 ## Überraschungen
 
-Jeder Ort versteckt vier kleine Überraschungen, dazu die Figur selbst: Ein Klick, und die Katze antwortet, der Globus dreht sich, die Melone geht auf. Sie sind kurz, stören das Gespräch nicht, geben keine Punkte und werden nirgends erklärt. Wer keine findet, verpasst nichts vom Lernen.
+Jeder Ort versteckt vier kleine Überraschungen, dazu die Figur selbst: Ein Klick, und die Katze antwortet, der Globus dreht sich, die Melone geht auf. Sie sind kurz, stören das Gespräch nicht, geben keine Punkte und werden nirgends erklärt. Wer keine findet, verpasst nichts vom Lernen. Ohne Animationen gibt es sie nicht, das Bild ist dann kein Knopf.
 
 ## Prüfen
 

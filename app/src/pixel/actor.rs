@@ -58,11 +58,7 @@ impl Actor {
             let rig = &mut self.rig;
             rig.gx = x.clamp(-1.0, 1.0);
             rig.gy = y.clamp(-1.0, 1.0);
-            let share = match motion {
-                Motion::On => (dt * 5.0).min(1.0),
-                Motion::Off => 1.0,
-            };
-            rig.yaw += (x * 0.22 - rig.yaw) * share;
+            rig.yaw += (x * 0.22 - rig.yaw) * (dt * 5.0).min(1.0);
         }
         if motion == Motion::Off {
             return;

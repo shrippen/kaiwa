@@ -406,6 +406,15 @@ ConversationTest {
             verify(!tabToPicture())
         }
 
+        // Its surprises could not run their course.
+        function test_a_still_picture_is_no_button() {
+            t.talkAt("konbini")
+            verify(t.touch().enabled)
+            KanteStyle.motion = false
+            tryVerify(() => !t.touch().enabled)
+            verify(!tabToPicture())
+        }
+
         function test_no_face_or_a_placement_result_hides_it() {
             const face = t.stageFace()
             t.conv.placementAsk = true
