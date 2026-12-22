@@ -116,15 +116,20 @@ Item {
             verify(f.visible)
             verify(f.Accessible.name.indexOf("+ 5 gesperrt: Essen, Reisen, Arzt, Bank, Post") === 0)
             compare(f.Accessible.expanded, false)
-            const locked = nodes(r.page).filter(n => n.st === "locked")
-            verify(locked.every(n => !n.visible))
+            verify(nodes(r.page).filter(n => n.st === "locked" && n.visible).length === 0)
             f.forceActiveFocus()
             keyClick(Qt.Key_Return)
             compare(f.Accessible.expanded, true)
-            verify(locked.every(n => n.visible))
+            compare(f.Accessible.name, "Weniger anzeigen")
+            verify(f.visible)
+            const locked = nodes(r.page).filter(n => n.st === "locked" && n.visible)
+            compare(locked.length, 5)
             verify(locked[0].Accessible.description.indexOf("nach Konbini (N5-03)") >= 0)
             verify(locked[0].Accessible.name.indexOf("gesperrt") > 0)
             verify(!button(r.page, "Essen A"))
+            keyClick(Qt.Key_Return)
+            compare(f.Accessible.expanded, false)
+            verify(nodes(r.page).filter(n => n.st === "locked" && n.visible).length === 0)
         }
 
         function test_the_current_unit_is_a_card_with_its_talks_and_place_image() {

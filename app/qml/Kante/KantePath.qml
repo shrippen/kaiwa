@@ -26,9 +26,10 @@ import "."
  * image: url (small, before the button)}], each fires `actionTriggered(index, id)`; the node
  * itself still fires `activated`. A screen reader hears the badge after the meta line.
  * `connected` joins the node bars into one line, a way. An entry with `folded: true` hides
- * until `foldedOpen`; while folded, one row `foldedText` ("+ 6 gesperrt: …") stands after the
- * nodes, a button that toggles `foldedOpen` and tells a screen reader whether it is open.
- * Defaults draw as before.
+ * until `foldedOpen`. One row after the nodes toggles `foldedOpen`: it reads `foldedText`
+ * ("+ 6 gesperrt: …") while closed and `foldedOpenText` ("Weniger anzeigen") while open, stays
+ * where it is (so focus stays) and tells a screen reader that it expands and whether it is
+ * open. Without `foldedText` nothing folds. Defaults draw as before.
  */
 Column {
     id: path
@@ -42,8 +43,10 @@ Column {
 
     /** Join the bars of the nodes into one line. */
     property bool connected: false
-    /** The row that stands for the nodes with `folded: true` while they are hidden. */
+    /** The toggle row for the nodes with `folded: true`; empty: nothing folds. */
     property string foldedText: ""
+    /** The same row while the nodes show; empty keeps `foldedText`. */
+    property string foldedOpenText: ""
     property bool foldedOpen: false
 
     signal activated(int index)
@@ -54,24 +57,28 @@ Column {
 
     Accessible.role: Accessible.List
 
-    readonly property bool hasFolded: model.some(m => m.folded === true)
-    readonly property bool foldRowShown: hasFolded && !foldedOpen
-    // The last node that shows: its bar ends there, unless the fold row follows.
-    readonly property int lastShown: {
+    readonly property bool folding: foldedText.length > 0 && model.some(m => m.folded === true)
+    readonly property bool foldRowShown: folding
+    // The last node of each pass: its bar ends there, unless more follow.
+    readonly property int lastShown: model.length - 1
+    readonly property int lastFolded: {
         for (let i = model.length - 1; i >= 0; i--) {
-            if (!(model[i].folded === true && !foldedOpen)) {
+            if (model[i].folded === true) {
                 return i
             }
         }
         return -1
     }
 
-    Repeater {
-        model: path.model
-        delegate: Item {
+    // One node. The unfolded ones come first, then the toggle row, then the folded ones, so
+    // Tab from the row reaches the first node it opened.
+    Component {
+        id: nodeDelegate
+        Item {
             id: node
             required property int index
             required property var modelData
+            property bool late: false
             readonly property string st: modelData.state || "locked"
             readonly property bool locked: st === "locked"
             readonly property var actions: modelData.actions || []
@@ -79,7 +86,10 @@ Column {
             readonly property string image: modelData.image || ""
             // A card with more than text: the sign and texts sit at the top.
             readonly property bool rich: actions.length > 0 || badge.length > 0 || image.length > 0
-            readonly property bool hidden: modelData.folded === true && !path.foldedOpen
+            readonly property bool folded: path.folding && modelData.folded === true
+            readonly property bool hidden: late ? !(folded && path.foldedOpen) : folded
+            readonly property bool reaches: path.connected
+                && (late ? node.index < path.lastFolded : (path.foldRowShown || node.index < path.lastShown))
             readonly property real indent: st === "review" ? KanteStyle.unit(26) : 0
             readonly property color tone: st === "done" ? KanteStyle.positiveTextColor
                 : st === "current" ? KanteStyle.accentColor
@@ -113,7 +123,7 @@ Column {
                 x: node.indent
                 width: KanteStyle.unit(4)
                 // Reaches the next node when the path is connected.
-                height: parent.height + (path.connected && (node.index < path.lastShown || path.foldRowShown) ? path.spacing : 0)
+                height: parent.height + (node.reaches ? path.spacing : 0)
                 color: node.tone
             }
             Shape {
@@ -245,7 +255,12 @@ Column {
         }
     }
 
-    // The folded nodes as one line (a button); it tells a screen reader whether they are shown.
+    Repeater {
+        model: path.model
+        delegate: nodeDelegate
+    }
+
+    // The folded nodes as one row (a toggle button); it stays, so focus stays on it.
     Item {
         id: fold
         visible: path.foldRowShown
@@ -254,11 +269,12 @@ Column {
         activeFocusOnTab: true
 
         Accessible.role: Accessible.Button
-        Accessible.name: path.foldedText
+        Accessible.name: foldLabel.text
+        Accessible.expandable: true
         Accessible.expanded: path.foldedOpen
-        Accessible.onPressAction: path.foldedOpen = true
-        Keys.onReturnPressed: path.foldedOpen = true
-        Keys.onSpacePressed: path.foldedOpen = true
+        Accessible.onPressAction: path.foldedOpen = !path.foldedOpen
+        Keys.onReturnPressed: path.foldedOpen = !path.foldedOpen
+        Keys.onSpacePressed: path.foldedOpen = !path.foldedOpen
 
         KantePolygon {
             width: parent.width
@@ -278,12 +294,18 @@ Column {
             x: KanteStyle.unit(40)
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - KanteStyle.unit(12)
-            text: path.foldedText
+            text: path.foldedOpen && path.foldedOpenText.length > 0 ? path.foldedOpenText : path.foldedText
             color: KanteStyle.mutedTextColor
             font: KanteStyle.defaultFont
             wrapMode: Text.Wrap
         }
-        TapHandler { onTapped: { fold.forceActiveFocus(Qt.MouseFocusReason); path.foldedOpen = true } }
+        TapHandler { onTapped: { fold.forceActiveFocus(Qt.MouseFocusReason); path.foldedOpen = !path.foldedOpen } }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
+    }
+
+    Repeater {
+        model: path.folding && path.foldedOpen ? path.model : []
+        delegate: nodeDelegate
+        onItemAdded: (index, item) => item.late = true
     }
 }

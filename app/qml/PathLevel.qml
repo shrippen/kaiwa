@@ -65,6 +65,7 @@ ColumnLayout {
         model: level.units.map(u => level.entry(u))
         foldedText: level.t("+ " + level.levelData.foldedCount + " gesperrt: ",
                             "+ " + level.levelData.foldedCount + " locked: ") + level.levelData.foldedNames
+        foldedOpenText: level.t("Weniger anzeigen", "Show fewer")
         doneText: level.t("erledigt", "done")
         currentText: level.t("aktuell", "current")
         lockedText: level.t("gesperrt", "locked")
