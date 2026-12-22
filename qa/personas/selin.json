@@ -119,6 +119,7 @@
       "checks": [
         { "id": "selin_win_keys", "requirements": ["/LF713/"], "assert": "Der Schlüssel liegt im Windows Credential Manager, nicht in einer Konfigurationsdatei." },
         { "id": "selin_win_style", "requirements": ["/LL501/", "/LL301/"], "assert": "Kante und Kante Light sehen wie unter Plasma aus (Screenshot-Vergleich der Gesprächsansicht, Toleranz für Schriftglättung)." },
+        { "id": "selin_style_default", "requirements": ["/LL301/"], "assert": "Ein neues Profil startet im Stil Kante; ein gespeichertes Profil mit Stil System bleibt dabei." },
         { "id": "selin_win_mixed", "requirements": ["/LF711/"], "assert": "'Was verlässt das Gerät?' zeigt: STT lokal (nichts), LLM Cloud (Text), TTS gemäß Auswahl." }
       ]
     }

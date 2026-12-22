@@ -77,6 +77,21 @@ fn a_new_profile_has_defaults_and_the_schema() {
 }
 
 #[test]
+fn a_new_profile_starts_in_kante_and_a_stored_style_stays() {
+    let s = Store::in_memory().unwrap();
+    assert_eq!(s.profile().unwrap().style, STYLE_KANTE);
+
+    let system = s.update_profile(|p| p.style = 0).unwrap();
+    assert_eq!(s.profile().unwrap(), system);
+    assert_eq!(s.profile().unwrap().style, 0);
+
+    let mut stored = serde_json::to_value(Profile::default()).unwrap();
+    stored["style"] = 2.into();
+    let p: Profile = serde_json::from_value(stored).unwrap();
+    assert_eq!(p.style, 2);
+}
+
+#[test]
 fn a_profile_from_before_the_mora_hints_reads() {
     let mut old = serde_json::to_value(Profile::default()).unwrap();
     old.as_object_mut().unwrap().remove("mora_hints");

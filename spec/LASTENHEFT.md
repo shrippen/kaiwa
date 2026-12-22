@@ -273,7 +273,7 @@ Mengengerüst: bis 10 000 Sitzungen und 20 000 Lernobjekte pro Profil ohne spür
 | ID | Prio | Anforderung |
 |---|---|---|
 | /LL300/ | M | Keine Dark Patterns: keine künstliche Verknappung, keine Schuld- oder Angst-Formulierungen, keine Belohnung für Ausnutzen. |
-| /LL301/ | M | Die GUI wird aus **Kante** erzeugt (siehe Kap. 8). |
+| /LL301/ | M | Die GUI wird aus **Kante** erzeugt (siehe Kap. 8). Neue Profile starten im Stil Kante (Eigentümer, 22.12.2026); bestehende Profile behalten ihren Stil. |
 | /LL302/ | M | Die KI-Figuren bleiben im Lernkontext. Bei unangemessenen Eingaben lenkt die Figur freundlich zurück, ohne zu moralisieren. Inhalte sind ab 14 geeignet. |
 | /LL303/ | M | Das Fenster ist mindestens 533 px breit, logische Pixel (800 auf einem mit 150 % skalierten Bildschirm; Eigentümer, 10.11.2026); jede Ansicht ist bei dieser Breite vollständig bedienbar, Zusammengehöriges steht beisammen. |
 
