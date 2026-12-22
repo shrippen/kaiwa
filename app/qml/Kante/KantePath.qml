@@ -284,9 +284,10 @@ Column {
             strokeWidth: 2
             cutTopRight: KanteStyle.active ? KanteStyle.unit(6) : 0
         }
+        // Bridges the gap to the first opened node, so a connected line runs on.
         Rectangle {
             width: KanteStyle.unit(4)
-            height: parent.height
+            height: parent.height + (path.connected && path.foldedOpen ? path.spacing : 0)
             color: KanteStyle.frameColor
         }
         Text {
