@@ -8,8 +8,8 @@ import "lang.js" as Lang
 
 // Kaiwa's window (Lastenheft Kap. 7): tabs for today, the learning path, review, words, profile and
 // settings; a conversation opens as its own page on top. The GUI comes from Kante (/LL301/;
-// the CI checks that the copy matches Kante main). Style follows the Kante rule: System by
-// default, Kante and Kante Light from the settings.
+// the CI checks that the copy matches Kante main). A new profile starts in Kante; System and
+// Kante Light from the settings.
 //
 // Screenshot mode: --shot out.png [--view start|path|review|words|profile|settings|talk|place]
 // [--scenario id] [--resume] [--say "a|b|wav:file|?|!|~|read:KK|translate:N"] [--kind 0|1|2]

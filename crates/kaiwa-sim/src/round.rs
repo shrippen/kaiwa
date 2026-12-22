@@ -109,7 +109,7 @@ fn demo_with_meanings(now: kaiwa_core::Moment) -> Result<TempBackend> {
     let mut round = b.phrase_round(now)?;
     while let Some(ask) = round.ask() {
         if let (_, Some(e)) = b.take_meaning(now, ask.run()) {
-            return Err(e);
+            return Err(anyhow::anyhow!(e));
         }
     }
     Ok(b)
