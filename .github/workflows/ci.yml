@@ -103,6 +103,8 @@ jobs:
         run: cargo test --locked -p kaiwa-backend --features speech
       - name: Lint the app (Qt; the job `rust` lints the rest)
         run: cargo clippy --locked -p kaiwa-app --all-targets -- -D warnings
+      - name: Tests of the app (the job `rust` tests the rest)
+        run: cargo test --locked -p kaiwa-app
       - name: A package has no demo (Q-15)
         run: |
           cargo build --locked -p kaiwa-app
