@@ -17,9 +17,11 @@
   <file>Kante/KanteCalendarGrid.qml</file>
   <file>Kante/KanteCalendarHeatmap.qml</file>
   <file>Kante/KanteCallout.qml</file>
+  <file>Kante/KanteCanvas.qml</file>
   <file>Kante/KanteCard.qml</file>
   <file>Kante/KanteCheckSkin.qml</file>
   <file>Kante/KanteChip.qml</file>
+  <file>Kante/KanteChoiceText.qml</file>
   <file>Kante/KanteClock.qml</file>
   <file>Kante/KanteComboBox.qml</file>
   <file>Kante/KanteCommandBox.qml</file>
@@ -51,12 +53,14 @@
   <file>Kante/KanteGear.qml</file>
   <file>Kante/KanteGlassPanel.qml</file>
   <file>Kante/KanteGoalMeter.qml</file>
+  <file>Kante/KanteHatch.qml</file>
   <file>Kante/KanteHazard.qml</file>
   <file>Kante/KanteHeading.qml</file>
   <file>Kante/KanteHeardLine.qml</file>
   <file>Kante/KanteHeatGrid.qml</file>
   <file>Kante/KanteHeatmap.qml</file>
   <file>Kante/KanteHintCard.qml</file>
+  <file>Kante/KanteHoverTip.qml</file>
   <file>Kante/KanteHud.qml</file>
   <file>Kante/KanteIcon.qml</file>
   <file>Kante/KanteInfoTip.qml</file>
