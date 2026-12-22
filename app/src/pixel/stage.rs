@@ -53,24 +53,15 @@ impl Stage {
         })
     }
 
-    /// Lets `dt` seconds pass. Without motion only mood, mouth and gaze take effect.
+    /// Lets `dt` seconds pass. Without motion only mood and mouth take effect,
+    /// and a surprise ends at once: it could not run its course.
     pub(crate) fn step(&mut self, dt: f64, cue: Cue) {
-        // Where on the stage the face and the shop's cat are, for turning towards a pointer.
-        const FACE: (f64, f64) = (60.0, 46.0);
-        const CAT_X: f64 = 147.0;
-        let head = cue.gaze.map(|(x, y)| {
-            (
-                ((x - FACE.0) / 70.0).clamp(-1.0, 1.0),
-                ((y - FACE.1) / 50.0).clamp(-1.0, 1.0),
-            )
-        });
-        self.scene.gaze_x = cue
-            .gaze
-            .map_or(0.0, |(x, _)| ((x - CAT_X) / 60.0).clamp(-1.0, 1.0));
-
         let moving = cue.motion == Motion::On;
         if moving {
             self.scene.t += dt;
+        } else {
+            self.scene.calm();
+            self.actor.calm();
         }
         self.scene.wind = if moving {
             (self.place.wind)(&self.scene)
@@ -78,7 +69,7 @@ impl Stage {
             0.0
         };
         let pose = (cue.mood, cue.mouth, cue.motion);
-        self.actor.step(dt, self.scene.wind, pose, head);
+        self.actor.step(dt, self.scene.wind, pose, None);
         self.scene.hop = self.actor.hop.x;
         if moving {
             let voice = if cue.mouth.amp > 0.0 {
