@@ -144,7 +144,9 @@ Kirigami.ApplicationWindow {
         title: "Kaiwa"
         padding: 0
         background: Rectangle { color: KanteStyle.backgroundColor }
-        KanteScope { target: home }
+        // Shallow: watching every item for disabled platform controls cost 18 MB idle (/LL012/),
+        // and there are none here; Kante's own controls colour themselves.
+        KanteScope { target: home; shallow: true }
         globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
 
         header: Column {
