@@ -6,6 +6,14 @@ use anyhow::Result;
 use kaiwa_backend::{TempBackend, views, wordlist};
 use serde_json::{Value, json};
 
+/// The checks of review rounds and the words tab, by id.
+pub fn check(id: &str, root: &Path) -> Result<Option<String>> {
+    if id == "mara_words" {
+        return words(root);
+    }
+    review_round()
+}
+
 /// /LF230/, D-7: the backend counts a review round. The total stays while the learner answers,
 /// each saved answer moves "done" by one, "right" counts the ones known without help, the round is finished
 /// when nothing is left, and leaving its result starts the next round at zero.
