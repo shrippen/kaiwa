@@ -70,6 +70,14 @@ Item {
             compare(JSON.stringify(tabs.model), JSON.stringify(titles))
         }
 
+        // Each tab jumps to its own group: one target per title, in the same order.
+        function test_each_tab_targets_its_group() {
+            const p = page().page
+            const header = Tree.find(p, i => i.objectName === "sectionTabs")
+            compare(header.targets.length, titles.length)
+            compare(JSON.stringify(header.targets.map(g => g.title)), JSON.stringify(titles))
+        }
+
         function test_a_count_matches_the_rows_shown() {
             const p = page({ goal: {}, key: { label: "Anthropic", text: "", canStore: true, stored: false },
                              tutor: { provider: "x", presets: [{ id: "x", label: "X", needsModel: true, needsServer: false, exampleModel: "m", server: "" }] } }).page
