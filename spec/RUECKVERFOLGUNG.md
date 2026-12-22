@@ -9,7 +9,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
 |---|---|---|---|---|---|
 | Muss | 53 | 19 | 5 | 3 | 0 |
-| Soll | 14 | 7 | 9 | 0 | 0 |
+| Soll | 15 | 7 | 8 | 0 | 0 |
 | Kann | 2 | 0 | 2 | 1 | 0 |
 
 | ID | Prio | Anforderung | Code | Stand | Prüfregeln |
