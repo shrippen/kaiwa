@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import Kante
 import "tree.js" as Tree
 
 // The start page (StartPage.qml): the next scenario and the review estimate on the left, the
@@ -70,16 +71,15 @@ Item {
             const legend = Tree.find(p, n => n.objectName === "weekLegend")
             verify(legend)
             compare(legend.model.map(m => m.text), ["erreicht", "nicht erreicht"])
-            const label = Tree.find(p, n => n.objectName === "weekGoalLabel")
-            compare(label.text, "Ziel 5 min")
             const chart = Tree.find(p, n => n.objectName === "weekChart")
-            compare(chart.goal, -1, "the goal line is drawn grey beside the chart")
-            verify(chart.maxValue >= 6, "the scale holds the tallest bar")
+            compare(chart.goalLabel, "Ziel 5 min")
+            compare(chart.goal, 5)
+            compare(chart.goalColor, KanteStyle.mutedTextColor)
         }
 
         function test_the_goal_label_follows_the_goal() {
             const p = page(Object.assign({}, view, { goalValue: 12 }))
-            compare(Tree.find(p, n => n.objectName === "weekGoalLabel").text, "Ziel 12 min")
+            compare(Tree.find(p, n => n.objectName === "weekChart").goalLabel, "Ziel 12 min")
         }
 
         // /LF607/: the meaning only on a click; the line is said with the character's voice.
@@ -127,6 +127,14 @@ Item {
             verify(t.indexOf("Serie") < 0)
             verify(t.indexOf("XP") < 0)
             verify(t.indexOf("von 5 Minuten gesprochen") >= 0)
+        }
+
+        function test_the_stat_tiles_keep_their_natural_height() {
+            const p = page(cardsView)
+            const row = Tree.find(p, n => n.objectName === "statRow")
+            verify(row.visible)
+            tryVerify(() => row.height > 0)
+            compare(row.height, row.implicitHeight)
         }
 
         function test_two_columns_in_a_wide_window() {

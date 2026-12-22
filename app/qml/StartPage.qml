@@ -249,7 +249,10 @@ QQC2.ScrollView {
 
                 RowLayout {
                     Layout.fillWidth: true
+                    objectName: "statRow"
                     visible: page.today.gamification === true
+                    // Natural height: the taller left column must not stretch the tiles.
+                    Layout.maximumHeight: implicitHeight
                     spacing: KanteStyle.unit(14)
                     KanteCard {
                         Layout.fillWidth: true
