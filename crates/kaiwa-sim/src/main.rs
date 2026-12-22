@@ -9,6 +9,7 @@ mod app;
 mod days;
 mod engine;
 mod hands_free;
+mod memory;
 mod pathway;
 mod profile;
 mod qml;

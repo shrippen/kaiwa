@@ -264,12 +264,22 @@ fn export_and_import_carry_everything() {
         explanation: "…".into(),
     })
     .unwrap();
+    a.set_memories(&[kaiwa_core::memory::Memory {
+        character: "田中 · Tanaka".into(),
+        keyword: "コーヒー".into(),
+        reading: "こーひー".into(),
+        day: at(0, 9).day(),
+        talk: "dev-1".into(),
+    }])
+    .unwrap();
     let json = a.export(at(1, 9)).unwrap();
+    assert_eq!(json["memory"][0]["keyword"], "コーヒー");
     assert_eq!(json["schema"], EXPORT_SCHEMA);
     let text = serde_json::to_string(&json).unwrap();
     let b = Store::in_memory().unwrap();
     b.import(&serde_json::from_str(&text).unwrap()).unwrap();
     assert_eq!(b.export(at(1, 9)).unwrap(), json);
+    assert_eq!(b.memories().unwrap(), a.memories().unwrap());
     assert!(matches!(b.import(&json), Err(StoreError::NotEmpty)));
     let mut wrong = json.clone();
     wrong["schema"] = "other/1".into();
@@ -309,7 +319,7 @@ fn import_rejects_a_file_missing_an_array() {
     words_before_a_break(&a, at(1, 9));
     let json = a.export(at(2, 9)).unwrap();
 
-    for key in ["sessions", "items", "days", "pauses", "disputes"] {
+    for key in ["sessions", "items", "days", "pauses", "disputes", "memory"] {
         let mut part = json.clone();
         part.as_object_mut().unwrap().remove(key);
         let b = Store::in_memory().unwrap();
@@ -421,7 +431,7 @@ fn migration_3_names_the_tutor_by_its_preset() {
 #[test]
 fn an_export_of_an_older_format_is_refused() {
     let mut old = Store::in_memory().unwrap().export(at(1, 9)).unwrap();
-    for n in 0..4 {
+    for n in 0..5 {
         old["schema"] = format!("kaiwa-export/{n}").into();
         assert!(
             Store::in_memory().unwrap().import(&old).is_err(),

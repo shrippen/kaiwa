@@ -6,9 +6,9 @@ exclude	spikes/s03-stt/*
 exclude	spikes/s04-tts/*
 exclude	spikes/s06-moren/*
 exclude	spikes/s07-pitch/*
-app/qml/ConversationPage.qml	-	lines=982
+app/qml/ConversationPage.qml	-	lines=975
 app/src/app.rs	refresh	length=101
-app/src/conversation.rs	-	lines=1471
+app/src/conversation.rs	-	lines=1470
 app/src/conversation.rs	begin	length=95
 app/src/conversation.rs	start	length=127
 app/src/conversation.rs	submit	length=93
@@ -16,7 +16,7 @@ crates/kaiwa-ai/src/privacy.rs	flows	length=84
 crates/kaiwa-backend/src/demo.rs	seed	ccn=28 length=195
 crates/kaiwa-backend/src/journal.rs	apply	ccn=17
 crates/kaiwa-backend/src/reminder.rs	reminder	ccn=21
-crates/kaiwa-backend/src/views.rs	-	lines=966
+crates/kaiwa-backend/src/views.rs	-	lines=956
 crates/kaiwa-backend/src/views.rs	key_view	ccn=17
 crates/kaiwa-backend/src/views.rs	tutor_view	ccn=24 nesting=6
 crates/kaiwa-backend/src/views.rs	week	ccn=18 length=82
@@ -27,7 +27,7 @@ crates/kaiwa-core/src/difficulty.rs	words	ccn=32
 crates/kaiwa-core/src/learner.rs	describe_level	ccn=36 nesting=6
 crates/kaiwa-core/src/progress.rs	streak	nesting=5
 crates/kaiwa-core/src/romaji.rs	word_to_kana	ccn=18
-crates/kaiwa-core/src/session.rs	-	lines=1322
+crates/kaiwa-core/src/session.rs	-	lines=1311
 crates/kaiwa-core/src/session.rs	take	length=90
 crates/kaiwa-lang/examples/excerpt.rs	main	ccn=34 length=102
 crates/kaiwa-lang/examples/levels.rs	main	ccn=38 length=136
@@ -68,7 +68,7 @@ crates/kaiwa-sim/src/run.rs	-	lines=1127
 crates/kaiwa-sim/src/run.rs	check	ccn=53 length=204
 crates/kaiwa-sim/src/run.rs	live_check	ccn=29 length=133
 crates/kaiwa-sim/src/run.rs	run_persona_with	ccn=25 length=99
-crates/kaiwa-sim/src/trace.rs	table	ccn=23 length=115 nesting=5
+crates/kaiwa-sim/src/trace.rs	table	ccn=22 length=113 nesting=5
 crates/kaiwa-sim/src/ui.rs	gamification_off	ccn=26
 crates/kaiwa-sim/src/ui.rs	keyboard	ccn=16
 crates/kaiwa-sim/src/ui.rs	plain_words	ccn=19
@@ -88,4 +88,4 @@ crates/kaiwa-speech/src/mora.rs	variants	ccn=28 length=93
 crates/kaiwa-store/src/talks.rs	correct_in	ccn=19 length=89
 crates/kaiwa-store/src/talks.rs	record_on	length=84
 crates/kaiwa-store/src/talks.rs	recording_a_session_feeds_model_path_review_and_day	length=110
-crates/kaiwa-store/src/transfer.rs	load_state	ccn=31
+crates/kaiwa-store/src/transfer.rs	load_state	ccn=27

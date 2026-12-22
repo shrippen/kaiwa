@@ -214,7 +214,7 @@ use kaiwa_core::Input;
 use serde_json::Value;
 
 use crate::state::{now, state};
-use crate::util::{add_troubles, append_notice, book_latency, keep_mark, or_default};
+use crate::util::{add_troubles, append_notice, book_latency, idle_long, keep_mark, or_default};
 
 mod recognizer;
 use recognizer::load_recognizer;
@@ -435,7 +435,7 @@ impl qobject::Conversation {
             .scenario
             .voice
             .clone()
-            .unwrap_or_else(|| "jf_tebukuro".into());
+            .unwrap_or_else(|| kaiwa_backend::daily::DEFAULT_VOICE.into());
         let opening = (log.len() == 1).then(|| session.opening().to_string());
         let mut failed = Vec::new();
         let read = state().profile();
@@ -665,8 +665,7 @@ impl qobject::Conversation {
             Err(e) => return self.cannot_open(&e, lang),
         };
         self.as_mut().say_all_failed(&opened.failed);
-        let session = opened.talk.session();
-        let log = Log::restored(&session.scenario.opening, &session.snapshot(), lang);
+        let log = Log::resumed(opened.talk.session(), lang);
         self.begin(opened.talk, log, lang);
     }
 
@@ -701,7 +700,7 @@ impl qobject::Conversation {
             None => return,
         };
         self.as_mut().say_all_failed(&opened.failed);
-        let log = Log::opened(opened.talk.session().opening());
+        let log = Log::started(opened.talk.session(), lang);
         self.begin(opened.talk, log, lang);
     }
 
@@ -808,9 +807,7 @@ impl qobject::Conversation {
             return;
         };
         let quiet = *self.talk_state() == READY && !*self.busy() && self.mic.is_none();
-        let long = self
-            .last_use
-            .is_some_and(|t| t.elapsed() >= Duration::from_secs(u64::from(minutes) * 60));
+        let long = idle_long(self.last_use, Some(minutes));
         let loaded = self.ears.loaded() || self.speaker.is_some();
         if quiet && long && loaded {
             let mut rust = self.as_mut().rust_mut();

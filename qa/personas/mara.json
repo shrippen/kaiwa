@@ -284,6 +284,21 @@
           "assert": "Jede KI-Äußerung ist gesprochen und als Kana mit Lesehilfe sichtbar; Wiederholen, 0,7× und Übersetzen sind je ein Klick."
         },
         {
+          "id": "mara_day_sentence",
+          "requirements": [
+            "/LF607/"
+          ],
+          "assert": "Die Startseite zeigt einen Satz des Tages mit Furigana und Anhören, die Bedeutung erst nach einem Klick, und die Figur der nächsten Einheit mit einer Zeile von ihr; derselbe Satz den ganzen Tag, auch ohne Gamification."
+        },
+        {
+          "id": "mara_week_chart",
+          "requirements": [
+            "/LF601/",
+            "/LF610/"
+          ],
+          "assert": "Die Wochengrafik nennt die Ziellinie mit dem eingestellten Ziel („Ziel 5 min“), ihre Legende hat nur „erreicht“ und „nicht erreicht“, die Achse zeigt Minuten."
+        },
+        {
           "id": "mara_word_lookup",
           "requirements": [
             "/LF110/",
@@ -304,6 +319,14 @@
             "/LF320/"
           ],
           "assert": "Mit eingeschalteten Aussprache-Hinweisen bekommt ein gesprochener Satz mit mara_long_vowel oder mara_geminate höchstens einen Hinweis zur Moren-Länge (Wort, gemeint und gehört), ohne Schweregrad und nicht als Fehler gezählt; ein einzelnes Wort und getippte Züge bekommen keinen."
+        },
+        {
+          "id": "mara_remembers",
+          "requirements": [
+            "/LF123/",
+            "/LF711/"
+          ],
+          "assert": "Nach dem Gespräch mit Tanaka merkt sich Tanaka nur Wörter aus Maras eigenen Zeilen (höchstens 10, mit Datum); das nächste Gespräch sagt dem Tutor das neueste und nennt es unter der Eröffnung; „Was verlässt das Gerät?“ nennt die Stichworte bei einem Cloud-Tutor und bei einem lokalen nichts; ein gelöschtes Stichwort (oder alle) kommt in keinem späteren Gespräch vor."
         }
       ]
     },

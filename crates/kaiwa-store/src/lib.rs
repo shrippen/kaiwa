@@ -30,8 +30,9 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
 /// The export format: 2 tutor preset (migration 3), 3 monthly costs (V-04), 4 journal and
-/// text talk ids (ADR-010). Only the current format is read (no release yet).
-pub const EXPORT_SCHEMA: &str = "kaiwa-export/4";
+/// text talk ids (ADR-010), 5 what the characters remember (/LF123/). Only the current
+/// format is read (no release yet).
+pub const EXPORT_SCHEMA: &str = "kaiwa-export/5";
 
 /// The device state of a month's costs is `cost.<year>-<month>`; the export keeps the months.
 pub const COST_STATE_PREFIX: &str = "cost.";
@@ -735,6 +736,7 @@ impl Store {
 mod cards;
 mod days;
 mod events;
+mod memory;
 mod migrations;
 mod shared;
 mod talks;

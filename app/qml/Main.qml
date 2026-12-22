@@ -92,6 +92,10 @@ Kirigami.ApplicationWindow {
     // The page is made here, under an item: the stack would make it under a plain object, and
     // Qt warns that the graphical object is not in the scene. It is gone with the pop (`done`).
     function pushTalk(props) {
+        // Whichever page started it: a talk holds the voice, the start page's cards do not.
+        if (startLoader.item) {
+            startLoader.item.release()
+        }
         pageStack.push(talkPage.createObject(pageStack, props))
     }
 
@@ -187,6 +191,7 @@ Kirigami.ApplicationWindow {
             }
 
             Loader {
+                id: startLoader
                 active: stack.idle || tabs.currentIndex === 0
                 asynchronous: tabs.currentIndex !== 0
                 sourceComponent: StartPage {

@@ -92,9 +92,15 @@ fn state_text(
 }
 
 /// "What leaves the device?" (/LF711/): the tutor, recognition and voice from
-/// `kaiwa_ai::privacy`, then the sync when a place is set up.
+/// `kaiwa_ai::privacy`, what the characters remember, then the sync when a place is set up.
 pub fn privacy(b: &Backend, lang: Lang) -> Value {
     let mut rows = kaiwa_ai::privacy::flows(b.tutor_env(), lang.code());
+    // The characters' keywords go to the tutor: its row's neighbour (/LF123/).
+    if let Some(tutor) = rows.get(1).cloned()
+        && let Ok(memory) = crate::memory::flow(b, &tutor, lang)
+    {
+        rows.insert(2, memory);
+    }
     rows.extend(sync_flow(b, lang));
     serde_json::to_value(rows).unwrap_or_default()
 }
@@ -270,7 +276,7 @@ mod tests {
         // A blank address sets no place, and the row goes.
         b.set_setting("syncUrl", " ", T0).unwrap();
         assert_eq!(sync_view(&b, Lang::En)["kind"], "none");
-        assert_eq!(privacy(&b, Lang::De).as_array().unwrap().len(), 3);
+        assert_eq!(privacy(&b, Lang::De).as_array().unwrap().len(), 4);
     }
 
     #[test]
