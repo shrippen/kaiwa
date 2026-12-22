@@ -2,7 +2,7 @@
 
 So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF118/, /LF119/). Beschlossen vom Eigentümer am 22.12.2026.
 
-**Stand:** Das ist das Soll. Die App zeigt flache Ortsbilder und noch keine Gesichter; der Umbau läuft. Die beiden Bilder unten sind Entwürfe, keine Screenshots. Wo dieses Konzept über das Lastenheft hinausgeht (Stil „flach“, Farben, SVG als Format, Größe des Ortsbilds), ändert der PR das Lastenheft, der es baut.
+**Stand:** Im Gespräch zeigt die App alle zwölf Orte und alle Figuren so (ADR-011). Auf dem Lernpfad stehen noch die flachen Ortsbilder. Die beiden Bilder unten sind Entwürfe, keine Screenshots.
 
 ## Leitsatz
 

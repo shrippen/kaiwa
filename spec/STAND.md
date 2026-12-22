@@ -21,7 +21,8 @@ Wo Kaiwa steht, was offen ist und was die Arbeit bisher gelehrt hat. Für die n�
 
 ## Entscheidung vom 2026-12-22
 
-- **Figuren und Orte als Pixelbilder** im Stil „Ladenlicht“ statt flacher SVG (ersetzt D-5 a und F-5 a, sobald gebaut): Konzept in [GESTALTUNG.md](GESTALTUNG.md).
+- **Figuren und Orte als Pixelbilder** im Stil „Ladenlicht“ statt flacher SVG (ersetzt D-5 a und im Gespräch F-5 a): Konzept in [GESTALTUNG.md](GESTALTUNG.md), gebaut nach ADR-011.
+- **Gesprächskopf „Variante B“:** das ganze Ortsbild links, Titel, Name und Ziele rechts; schmal steht das Bild oben über die ganze Breite.
 
 ## Entscheidung vom 2026-12-21
 

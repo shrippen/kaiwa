@@ -8,10 +8,10 @@ Die Pixelporträts wurden in QML-JavaScript gezeichnet. Gemessen kostete ein Bil
 
 ## Entscheidung
 
-- Die Engine `app/src/pixel` (ohne Qt, ohne Dateien, ohne Uhr) zeichnet RGBA; ein Bild braucht unter 1 ms.
+- Die Engine `app/src/pixel` (ohne Qt, ohne Dateien, ohne Uhr) zeichnet RGBA; ein Bild braucht im Mittel unter 2 ms.
 - `app/src/pixelview.rs` stellt sie als QML-Elemente `PixelStage` (Ort mit Figur) und `PixelHead` (Figur allein) bereit. Die Takte gibt QML vor; ohne Bewegung läuft kein Timer.
 - Das Zeichnen übernimmt die kleine C++-Basisklasse `app/src/pixelitem.h`: Qt übergibt beim Malen einen rohen Zeiger, den Rust nur mit eigenem `unsafe` nutzen könnte.
-- Ein noch nicht gezeichneter Ort behält das lebende Gesicht und das flache Ortsbild.
+- Kennt die Engine einen Ort nicht, steht nur das lebende Gesicht da.
 
 ## Folgen
 
