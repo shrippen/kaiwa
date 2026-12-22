@@ -56,6 +56,11 @@ pub(in crate::pixel) fn clock_face(
 /// The beckoning shop cat sitting at `(x, y)`. Jumps and says hello when the secret `cat`
 /// is poked.
 pub(in crate::pixel) fn cat(c: &mut Canvas, scene: &Scene, x: f64, y: f64) {
+    cat_of(c, scene, [x, y], Mat::Cat);
+}
+
+/// Like [`cat`], with fur of another colour.
+pub(in crate::pixel) fn cat_of(c: &mut Canvas, scene: &Scene, [x, y]: [f64; 2], mat: Mat) {
     let t = scene.t;
     let e = scene.since("cat");
     let jump = if e < 0.9 {
@@ -75,15 +80,15 @@ pub(in crate::pixel) fn cat(c: &mut Canvas, scene: &Scene, x: f64, y: f64) {
     let blink = t % 4.3 < 0.16 || (e > 1.0 && e < 2.2);
     let look = (scene.gaze_x * 1.4).clamp(-1.0, 1.0);
 
-    cat_tail(c, scene, x, y_now);
-    cat_body(c, x, y_now, breath, look, t);
+    cat_tail(c, scene, [x, y_now], mat);
+    cat_body(c, [x, y_now], mat, [breath, look, t]);
     cat_face(c, x, y_now, blink, look);
     if e < 1.8 {
         c.say("にゃ！", x + 7.0, y_now - 31.0);
     }
 }
 
-fn cat_tail(c: &mut Canvas, scene: &Scene, x: f64, y: f64) {
+fn cat_tail(c: &mut Canvas, scene: &Scene, [x, y]: [f64; 2], mat: Mat) {
     let mut p = (x - 5.0, y - 1.0);
     let mut a = 2.7;
     let mut tail = vec![p.0, p.1];
@@ -92,11 +97,11 @@ fn cat_tail(c: &mut Canvas, scene: &Scene, x: f64, y: f64) {
         p = (p.0 + f64::cos(a) * 2.6, p.1 + f64::sin(a) * -2.6);
         tail.extend([p.0, p.1]);
     }
-    c.stroke(&tail, 1.8, paint(Mat::Cat, 0.45).on(9), &flat);
+    c.stroke(&tail, 1.8, paint(mat, 0.45).on(9), &flat);
 }
 
-fn cat_body(c: &mut Canvas, x: f64, y: f64, br: f64, look: f64, t: f64) {
-    let fur = |light| paint(Mat::Cat, light).on(9);
+fn cat_body(c: &mut Canvas, [x, y]: [f64; 2], mat: Mat, [br, look, t]: [f64; 3]) {
+    let fur = |light| paint(mat, light).on(9);
     #[rustfmt::skip]
     let body = [[
         x - 6.0, y, x - 5.5, y - 7.0 - br, x - 1.0, y - 11.0 - br, x + 3.4, y - 9.0, x + 4.4, y,
@@ -275,6 +280,12 @@ pub(in crate::pixel) fn pane(c: &mut Canvas, [x, y, w, h]: [f64; 4], seed: f64) 
         }
         i += 1.0;
     }
+}
+
+/// A round thing of radius `r`, lit from the upper left.
+pub(in crate::pixel) fn ball(c: &mut Canvas, [x, y, r]: [f64; 3], mat: Mat, light: f64) {
+    let lit = move |u: f64, v: f64| light + (y - v) / r * 0.1 - (u - x) / r * 0.06;
+    c.oval([x, y, r, r], paint(mat, lit), &flat);
 }
 
 /// A rice bowl or cup standing on `(x, y)`, `k` times as large as 8 dots wide.

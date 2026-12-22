@@ -79,10 +79,12 @@
 pub(super) mod cafe;
 pub(super) mod klassenzimmer;
 pub(super) mod konbini;
+pub(super) mod matsuri;
 pub(super) mod props;
 pub(super) mod restaurant;
 pub(super) mod strasse;
 pub(super) mod unterkunft;
+pub(super) mod zuhause;
 
 use super::canvas::{Canvas, Shade, Sheet, flat, paint};
 use super::crowd::{Crowd, Folk};

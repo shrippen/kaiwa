@@ -106,6 +106,8 @@ impl PlaceId {
         match self {
             PlaceId::Klassenzimmer => Some(&places::klassenzimmer::KLASSENZIMMER),
             PlaceId::Konbini => Some(&places::konbini::KONBINI),
+            PlaceId::Matsuri => Some(&places::matsuri::MATSURI),
+            PlaceId::Zuhause => Some(&places::zuhause::ZUHAUSE),
             PlaceId::Cafe => Some(&places::cafe::CAFE),
             PlaceId::Unterkunft => Some(&places::unterkunft::UNTERKUNFT),
             PlaceId::Restaurant => Some(&places::restaurant::RESTAURANT),

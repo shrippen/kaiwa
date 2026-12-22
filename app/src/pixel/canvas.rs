@@ -258,6 +258,11 @@ impl Canvas {
         self.dots.light[k] = (f64::from(self.dots.light[k]) + by) as f32;
     }
 
+    /// Sets how warm the light on a dot is, up to 3.
+    pub(super) fn warm(&mut self, k: usize, warmth: u8) {
+        self.dots.warmth[k] = warmth.min(WARMEST);
+    }
+
     /// Replaces a dot completely.
     pub(super) fn stamp<S: Shade>(&mut self, k: usize, p: Paint<S>, x: f64, y: f64) {
         let mat = self.id(p.mat);

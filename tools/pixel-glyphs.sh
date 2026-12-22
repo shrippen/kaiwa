@@ -16,6 +16,8 @@ PAIRS="$PAIRS,"'["ゆ",7],["ゆ",12],["だがしや",10],["氷",8],["〒",7],["�
 PAIRS="$PAIRS,"'["ドリンク",7],["ピンポン",9],["にゃん",9]'
 # the inn: bamboo, raccoon dog, scroll
 PAIRS="$PAIRS,"'["コン",9],["ポン",9],["花",8],["月",8]'
+# the festival: its stalls and the drum
+PAIRS="$PAIRS,"'["たこやき",9],["わたあめ",10],["お面",10],["ドン",9]'
 CSS='https://fonts.googleapis.com/css2?family=DotGothic16'
 
 root=$(cd "$(dirname "$0")/.." && pwd)
