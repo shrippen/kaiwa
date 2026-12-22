@@ -293,9 +293,6 @@ fn retention() -> Result<Option<String>> {
         .then(|| format!("transcripts {turns_before} → {turns_after}")))
 }
 
-/// /LF605/: with gamification off nothing shows XP, the streak or the goal meter: the views
-/// carry no streak note, a short talk ends without XP, and in the QML every XP, streak and
-/// meter display sits behind the gamification setting.
 /// /LF607/: the start page offers a sentence with its meaning and the character who waits,
 /// the same all day, and with gamification off too.
 fn day_sentence() -> Result<Option<String>> {
@@ -323,6 +320,9 @@ fn day_sentence() -> Result<Option<String>> {
     Ok((off["cards"] != first["cards"]).then(|| "the cards depend on gamification".into()))
 }
 
+/// /LF605/: with gamification off nothing shows XP, the streak or the goal meter: the views
+/// carry no streak note, a short talk ends without XP, and in the QML every XP, streak and
+/// meter display sits behind the gamification setting.
 fn gamification_off(root: &Path) -> Result<Option<String>> {
     let b = demo("gamification", Lang::De)?;
     let mut p = b.profile()?;
