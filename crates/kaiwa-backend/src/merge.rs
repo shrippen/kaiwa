@@ -169,14 +169,18 @@ fn base_of(events: &[Stored]) -> Option<&str> {
 
 /// Folds the journal again from its start, inside the caller's transaction; this device's
 /// own settings stay. An event that fails now (a correction a later talk overtook) is left
-/// out, as each event is applied in its own savepoint.
+/// out, as each event is applied in its own savepoint. The start is not: without it nothing
+/// of the profile is left, so its failure is the merge's, and the merge is undone.
 fn refold(b: &Backend) -> Result<(), JournalError> {
     let device = b.store.profile()?;
     b.store.clear_folded()?;
     for e in b.store.events()? {
-        let _ = b
+        let applied = b
             .store
             .batch(|_| journal::apply(b, &e.id, &e.event, e.at, Pass::Fold));
+        if matches!(e.event, Event::Base { .. }) {
+            applied?;
+        }
     }
     b.store.update_profile(|p| keep_device(p, &device))?;
     Ok(())
@@ -230,6 +234,26 @@ mod tests {
 
     fn export(b: &Backend) -> Value {
         b.store.export(T0).unwrap()
+    }
+
+    /// A start the fold cannot load must not pass as a merge that emptied the profile.
+    #[test]
+    fn a_journal_start_that_does_not_load_is_an_error_and_changes_nothing() {
+        let a = first("badbase-a");
+        let mut journal = a.journal().unwrap();
+        journal[0]["body"]["state"]
+            .as_object_mut()
+            .unwrap()
+            .remove("memory");
+        let b = empty("badbase-b");
+        let before = export_but_device(&b);
+
+        assert!(matches!(
+            b.merge(&journal, T0),
+            Err(MergeError::NotSaved(_))
+        ));
+        assert_eq!(export_but_device(&b), before);
+        assert!(b.store.events().unwrap().is_empty());
     }
 
     #[test]

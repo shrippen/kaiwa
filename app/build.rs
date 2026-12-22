@@ -12,6 +12,7 @@ fn main() {
         "qml/PathPage.qml",
         "qml/PathLevel.qml",
         "qml/ReviewPage.qml",
+        "qml/WordsPage.qml",
         "qml/ProfilePage.qml",
         "qml/SkillRows.qml",
         "qml/MistakeCharts.qml",
@@ -24,6 +25,8 @@ fn main() {
         "qml/Choice.qml",
         "qml/MainTabs.qml",
         "qml/NoticeLine.qml",
+        "qml/LineNotes.qml",
+        "qml/SettingsMemory.qml",
         "qml/CloseGate.qml",
         "qml/SpareLine.qml",
         "qml/SpeechMissingLine.qml",
@@ -40,5 +43,7 @@ fn main() {
     .file("src/conversation.rs")
     .file("src/hearing.rs")
     .file("src/mic.rs")
+    .file("src/wordbook.rs")
+    .file("src/memory.rs")
     .build();
 }

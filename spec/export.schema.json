@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://git.arianw.de/shrippen/Kaiwa/spec/export.schema.json",
-  "title": "Kaiwa profile export (kaiwa-export/4)",
+  "title": "Kaiwa profile export (kaiwa-export/5)",
   "description": "Everything Kaiwa keeps about one profile (Lastenheft /LF710/, /LD010/-/LD060/). Audio is never part of it.",
   "type": "object",
-  "required": ["schema", "exported_at", "profile", "learning", "sessions", "items", "days", "pauses", "disputes", "costs", "events"],
+  "required": ["schema", "exported_at", "profile", "learning", "sessions", "items", "days", "pauses", "disputes", "memory", "costs", "events"],
   "additionalProperties": false,
   "$defs": {
     "moment": {
@@ -16,7 +16,7 @@
     "day": { "type": "integer", "description": "Local days since 1970-01-01." }
   },
   "properties": {
-    "schema": { "const": "kaiwa-export/4" },
+    "schema": { "const": "kaiwa-export/5" },
     "exported_at": { "$ref": "#/$defs/moment" },
     "profile": {
       "type": "object",
@@ -125,6 +125,22 @@
     "disputes": {
       "type": "array",
       "items": { "type": "object", "required": ["at", "scenario", "learner", "original", "better", "explanation"] }
+    },
+    "memory": {
+      "description": "What the characters remember (/LF123/): keywords the learner said, at most 10 per character, oldest first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["character", "keyword", "reading", "day", "talk"],
+        "additionalProperties": false,
+        "properties": {
+          "character": { "type": "string", "description": "The scenario's name for the character." },
+          "keyword": { "type": "string" },
+          "reading": { "type": "string" },
+          "day": { "$ref": "#/$defs/day", "description": "The day of the talk it comes from." },
+          "talk": { "type": "string", "description": "That talk's id." }
+        }
+      }
     }
   }
 }

@@ -62,7 +62,7 @@ const TOO_NARROW: u32 = 400;
 /// Tall enough that a page shows all of itself.
 const HEIGHT: &str = "1500";
 
-const VIEWS: &[&str] = &["start", "path", "review", "profile", "settings"];
+const VIEWS: &[&str] = &["start", "path", "review", "words", "profile", "settings"];
 const TALK: &[&str] = &[
     "--view",
     "talk",

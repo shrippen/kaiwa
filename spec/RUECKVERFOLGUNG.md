@@ -9,7 +9,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
 |---|---|---|---|---|---|
 | Muss | 53 | 19 | 5 | 3 | 0 |
-| Soll | 14 | 7 | 9 | 0 | 0 |
+| Soll | 16 | 7 | 7 | 0 | 0 |
 | Kann | 4 | 0 | 1 | 1 | 0 |
 
 | ID | Prio | Anforderung | Code | Stand | Prüfregeln |
@@ -38,7 +38,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF120/ | M | Tippen statt Sprechen (Kana-IME oder Rōmaji mit Umwandlung). | app, backend, core | geprüft | 1 von 1 automatisch grün: `jonas_typed_marked` |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_resume` |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). | core | Code | 0 von 2 automatisch grün: `hinnerk_german_word_help`, `mara_codeswitch` |
-| /LF123/ | S | Figuren erinnern sich: Eine Figur greift ein Stichwort aus einem … | – | offen | – |
+| /LF123/ | S | Figuren erinnern sich: Eine Figur greift ein Stichwort aus einem … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_remembers` |
 | /LF124/ | S | Ein erreichtes Ziel im Gespräch wird sichtbar bestätigt: Es pulsiert … | – | offen | – |
 | /LF200/ | M | Einstufung per Gespräch (5–8 min) mit steigender Schwierigkeit. | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_ceiling`, `selin_profile_split` |
 | /LF201/ | M | Das Lernermodell führt getrennte Fähigkeiten: Hörverstehen (Tempo … | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_ceiling`, `selin_profile_split` |
@@ -88,12 +88,12 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF608/ | S | Rückblick am Ende eines Gesprächs: die eigenen Sätze, die ohne Hilfe … | – | offen | – |
 | /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_surprise` |
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_progress`, `mara_week_chart` |
-| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | – | offen | – |
+| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_words` |
 | /LF612/ | K | Wochenrückblick: Montags zeigt die Startseite eine Karte „Letzte … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_week_review` |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_no_pressure` |
 | /LF700/ | K | Sync zwischen Geräten über eine Ende-zu-Ende-verschlüsselte Datei auf … | app, backend, sync | geprüft | 1 von 1 automatisch grün: `jonas_sync` |
 | /LF710/ | M | Export aller eigenen Daten (Profil, Verlauf, Wiederholung) als offene … | app, backend, store, sync | geprüft | 3 von 3 automatisch grün: `lena_delete`, `lena_export`, `lena_import` |
-| /LF711/ | M | Die Ansicht „Was verlässt das Gerät?“ zeigt je Baustein (STT, LLM … | ai, app, backend | geprüft | 2 von 2 automatisch grün: `lena_transparency`, `selin_win_mixed` |
+| /LF711/ | M | Die Ansicht „Was verlässt das Gerät?“ zeigt je Baustein (STT, LLM … | ai, app, backend | geprüft | 3 von 3 automatisch grün: `lena_transparency`, `mara_remembers`, `selin_win_mixed` |
 | /LF712/ | M | Aufnahmen werden standardmäßig nicht gespeichert. | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `lena_default_no_audio`, `lena_retention` |
 | /LF713/ | M | API-Schlüssel liegen im System-Schlüsselbund (KWallet, Secret … | ai, app, backend, store | geprüft | 1 von 2 automatisch grün: `hinnerk_own_profile`, `selin_win_keys` |
 | /LF714/ | S | Kostenbremse für Cloud-Anbieter: geschätzte Kosten pro Sitzung und … | ai, app, backend, core, store | geprüft | 2 von 2 automatisch grün: `jonas_cost_limit`, `lena_import` |

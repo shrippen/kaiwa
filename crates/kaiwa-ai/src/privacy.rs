@@ -86,9 +86,9 @@ pub fn flows(env: impl Fn(&str) -> Option<String>, lang: &str) -> Vec<Flow> {
             place: place(cloud),
             sends: if cloud {
                 if de {
-                    "Text: das Gespräch dieses Szenarios, ohne Audio, ohne Profil".into()
+                    "Text: das Gespräch dieses Szenarios und Stichworte aus früheren Gesprächen mit dieser Figur, ohne Audio".into()
                 } else {
-                    "Text: this scenario's conversation, no audio, no profile".into()
+                    "Text: this scenario's conversation and keywords from earlier talks with this character, no audio".into()
                 }
             } else {
                 nothing.into()
@@ -137,6 +137,7 @@ mod tests {
         let f = flows(env(&[("KAIWA_PROVIDER", "anthropic")]), "de");
         assert!(!f[0].cloud && f[1].cloud && !f[2].cloud);
         assert!(f[1].sends.starts_with("Text") && f[1].sends.contains("ohne Audio"));
+        assert!(f[1].sends.contains("Stichworte"), "{:?}", f[1].sends);
         let f = flows(
             env(&[
                 ("KAIWA_PROVIDER", "custom"),

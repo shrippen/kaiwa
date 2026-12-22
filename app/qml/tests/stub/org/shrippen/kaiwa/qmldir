@@ -1,4 +1,6 @@
 module org.shrippen.kaiwa
 Conversation 1.0 Conversation.qml
 MicTest 1.0 MicTest.qml
+Wordbook 1.0 Wordbook.qml
+CharacterMemory 1.0 CharacterMemory.qml
 Hearing 1.0 Hearing.qml

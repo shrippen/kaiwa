@@ -9,11 +9,12 @@ import "lang.js" as Lang
 // (/LF110/), end of a spoken turn (/LF101/), the microphone and its test (/LF104/), mora hints (/LF320/), gamification (/LF605/),
 // pause mode (/LF602/),
 // reminder (/LF620/: at most one a day, off by default), style and language; the tutor and
-// its key (Q-15, /LF713/); what leaves the device (/LF711/); export and deletion of all data
+// its key (Q-15, /LF713/); what leaves the device (/LF711/); what the characters remember
+// (/LF123/); export and deletion of all data
 // (/LF710/); sync between devices (/LF700/).
 // Laid out as in Kontra (design A, owner 16.11.2026): a sticky header with a tab per tile
 // over the scrolling tiles; each category is a KanteSettingGroup. The big tiles live in
-// SettingsSpeech, SettingsTutor, SettingsModels and SettingsSync.
+// SettingsSpeech, SettingsTutor, SettingsModels, SettingsMemory and SettingsSync.
 Item {
     id: page
     required property var kaiwa
@@ -33,7 +34,8 @@ Item {
     // The tiles in order: the sticky header's tabs.
     readonly property var titles: [
         t("Profil", "Profile"), t("Üben", "Practice"), t("Sprechen", "Speaking"), t("Aussehen", "Look"),
-        t("Tutor", "Tutor"), t("Was verlässt das Gerät?", "What leaves the device?"), t("Modelle", "Models"),
+        t("Tutor", "Tutor"), t("Was verlässt das Gerät?", "What leaves the device?"),
+        t("Was sich die Figuren merken", "What the characters remember"), t("Modelle", "Models"),
         t("Deine Daten", "Your data"), t("Abgleich", "Sync"), t("Über Kaiwa", "About Kaiwa")
     ]
 
@@ -249,17 +251,24 @@ Item {
                 }
             }
 
+            // What the characters remember (/LF123/).
+            SettingsMemory {
+                id: memoryGroup
+                host: page
+                title: page.titles[6]
+            }
+
             SettingsModels {
                 id: modelsGroup
                 host: page
-                title: page.titles[6]
+                title: page.titles[7]
             }
 
             // Data (/LF710/, /LF712/).
             KanteSettingGroup {
                 id: dataGroup
                 Layout.fillWidth: true
-                title: page.titles[7]
+                title: page.titles[8]
                 countText: page.counted(count)
 
                 SettingRow {
@@ -322,7 +331,7 @@ Item {
             SettingsSync {
                 id: syncGroup
                 host: page
-                title: page.titles[8]
+                title: page.titles[9]
             }
 
             // About (/LD050/): version, licence and the sources of the dictionary, each with its
@@ -330,7 +339,7 @@ Item {
             KanteSettingGroup {
                 id: aboutGroup
                 Layout.fillWidth: true
-                title: page.titles[9]
+                title: page.titles[10]
 
                 Text {
                     Layout.fillWidth: true
@@ -367,7 +376,7 @@ Item {
         sideMargin: page.side
         model: page.titles
         targets: [profileGroup, practiceGroup, speechGroup, lookGroup, tutorGroup, privacyGroup,
-                  modelsGroup, dataGroup, syncGroup, aboutGroup]
+                  memoryGroup, modelsGroup, dataGroup, syncGroup, aboutGroup]
     }
 
     function addProfile() {
