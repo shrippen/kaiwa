@@ -8,7 +8,7 @@
 //! the recording's number /LF712/) goes through [`Log::turn_of`].
 
 use kaiwa_core::Lang;
-use kaiwa_core::{Input, TurnOutcome, feedback, session::SessionState};
+use kaiwa_core::{Input, Session, TurnOutcome, feedback, session::SessionState};
 use serde_json::{Value, json};
 
 use crate::{lookup, summary};
@@ -42,6 +42,28 @@ impl Log {
         Self {
             entries: vec![json!({ "who": "character", "markup": opening })],
         }
+    }
+
+    /// A new talk of `session`: its opening, with the note of what the character remembers.
+    pub fn started(session: &Session, lang: Lang) -> Self {
+        Self::opened(session.opening()).with_memory(session, lang)
+    }
+
+    /// The log of a continued talk of `session`, as [`Log::restored`] with the same note.
+    pub fn resumed(session: &Session, lang: Lang) -> Self {
+        let log = Self::restored(&session.scenario.opening, &session.snapshot(), lang);
+        log.with_memory(session, lang)
+    }
+
+    /// The opening line carries what the character was told to take up (/LF123/): the page
+    /// writes "remembers: Kaffee (talk of 18.12.)" under it.
+    fn with_memory(mut self, session: &Session, lang: Lang) -> Self {
+        if let Some(note) = crate::memory::note(session.memories(), lang)
+            && let Some(first) = self.entries.first_mut()
+        {
+            first["memory"] = note;
+        }
+        self
     }
 
     /// The log of a continued talk: the opening, then each turn with its corrections and the

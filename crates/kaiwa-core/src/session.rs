@@ -11,9 +11,11 @@ use serde::{Deserialize, Serialize};
 use crate::difficulty::{Difficulty, Live};
 use crate::feedback::{Amount, Shown, cross_check, visible};
 use crate::learner::{Evidence, Skill};
+use crate::memory::{self, Memory};
 use crate::progress::{SessionXp, XP_GOAL, XpReason, talk_secs, turn_counts, turn_xp};
 use crate::prompts::{analysis_system, reply_system};
 use crate::scenario::{Goal, Register, Scenario};
+pub use crate::stats::Stats;
 use crate::{Lang, plain};
 
 /// How the learner gave the turn. Typed turns do not count as speaking (/LF120/).
@@ -128,38 +130,6 @@ pub struct Summary {
     pub typed_turns: usize,
     pub helps_used: u32,
     pub xp: SessionXp,
-}
-
-/// What the learning model takes from a session (/LF210/, /LF212/).
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-pub struct Stats {
-    pub turns: u32,
-    pub understood: u32,
-    /// Understood without a listening aid or help on that line.
-    pub understood_unaided: u32,
-    pub goals_met: u32,
-    /// Reached without asking for help on that goal.
-    pub goals_unaided: u32,
-    pub helps: u32,
-    pub aids: u32,
-    pub typed_turns: u32,
-    /// Corrections of severity unnatural or above, per kind (not misrecognised, not disputed).
-    pub mistakes: BTreeMap<String, u32>,
-    pub register_mistakes: u32,
-    pub eased: u32,
-    /// Turns without a counted mistake.
-    pub clean_turns: u32,
-}
-
-impl Stats {
-    /// Share of the session that went well: understood lines and goals reached without help.
-    pub fn success(&self) -> f64 {
-        let n = self.turns + self.goals_met;
-        if n == 0 {
-            return 0.0;
-        }
-        f64::from(self.understood_unaided + self.goals_unaided) / f64::from(n)
-    }
 }
 
 /// Everything needed to continue a session later (/LF121/).
@@ -293,6 +263,9 @@ pub struct Session {
     learner_level: Option<f64>,
     /// Set by the caller, not part of the saved state (a placement stage is not saved).
     coaching: Coaching,
+    /// What the character remembers of the learner (/LF123/), newest first; set by the
+    /// caller from the profile, not part of the saved state.
+    memories: Vec<Memory>,
 }
 
 impl Session {
@@ -327,20 +300,23 @@ impl Session {
             spent_secs: 0,
             learner_level: None,
             coaching: Coaching::default(),
+            memories: Vec::new(),
         }
     }
 
     /// What the character is told for its next reply: role, register, the difficulty in
     /// words, the level, the unit's grammar and the goals ([`crate::prompts::reply_system`]).
     pub fn reply_instructions(&self) -> String {
-        reply_system(
+        let mut system = reply_system(
             &self.scenario,
             self.lang,
             &self.difficulty,
             &self.grammar,
             self.unit_jlpt.as_deref(),
             self.learner_level,
-        )
+        );
+        system.push_str(&memory::prompt(&self.memories));
+        system
     }
 
     /// Adds time the learner spent in this talk (the caller has the clock).
@@ -377,6 +353,18 @@ impl Session {
     pub fn with_learner_level(mut self, level: f64) -> Self {
         self.learner_level = Some(level);
         self
+    }
+
+    /// What the character remembers of the learner, newest first (/LF123/): the tutor is
+    /// told, and may pick the first up.
+    pub fn with_memories(mut self, memories: Vec<Memory>) -> Self {
+        self.memories = memories;
+        self
+    }
+
+    /// What the character was told it remembers, newest first.
+    pub fn memories(&self) -> &[Memory] {
+        &self.memories
     }
 
     /// Whether the session steps in by itself ([`Coaching`]).
@@ -418,6 +406,7 @@ impl Session {
             spent_secs: st.spent_secs,
             learner_level: None,
             coaching: Coaching::default(),
+            memories: Vec::new(),
         }
     }
 

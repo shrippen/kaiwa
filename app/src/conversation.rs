@@ -665,8 +665,7 @@ impl qobject::Conversation {
             Err(e) => return self.cannot_open(&e, lang),
         };
         self.as_mut().say_all_failed(&opened.failed);
-        let session = opened.talk.session();
-        let log = Log::restored(&session.scenario.opening, &session.snapshot(), lang);
+        let log = Log::resumed(opened.talk.session(), lang);
         self.begin(opened.talk, log, lang);
     }
 
@@ -701,7 +700,7 @@ impl qobject::Conversation {
             None => return,
         };
         self.as_mut().say_all_failed(&opened.failed);
-        let log = Log::opened(opened.talk.session().opening());
+        let log = Log::started(opened.talk.session(), lang);
         self.begin(opened.talk, log, lang);
     }
 

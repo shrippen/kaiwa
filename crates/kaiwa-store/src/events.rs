@@ -173,7 +173,7 @@ impl Store {
     pub fn clear_folded(&self) -> Result<()> {
         self.db.execute_batch(&format!(
             "DELETE FROM learning; DELETE FROM sessions; DELETE FROM items; DELETE FROM days;
-             DELETE FROM pauses; DELETE FROM disputes;
+             DELETE FROM pauses; DELETE FROM disputes; DELETE FROM memory;
              DELETE FROM settings WHERE key IN ('profile', 'state.{REVIEWED}', 'state.{REENTERED}')
                 OR key LIKE 'state.{COST_STATE_PREFIX}%';"
         ))?;
