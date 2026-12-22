@@ -3,19 +3,26 @@
 //!
 //! ```text
 //!   Stage::new(place, who, time)
-//!     step(dt, cue)  ->  face rig, swinging things, drifting leaves
-//!     draw(clock)    ->  still part + living part + figure + front  ->  RGBA 240 x 120
+//!     step(dt, cue)  ->  events, face rig, swinging things, drifting leaves, crowd
+//!     draw(clock)    ->  still part + living part + figure + front + bubbles
+//!                        ->  RGBA 240 x 120
 //! ```
 //!
 //! Every dot first holds a material, a light and an owner ([`canvas`]); the time of day
-//! ([`look`]) gives it its colour at the end.
+//! ([`look`]) gives it its colour at the end. Depth comes from a camera ([`space`]), the
+//! people around from [`crowd`]. How to write a place: [`places`].
 //!
 //! [`canvas`]: self::canvas
 //! [`look`]: self::look
+//! [`space`]: self::space
+//! [`crowd`]: self::crowd
+//! [`places`]: self::places
 
 mod actor;
 mod canvas;
 mod cast;
+mod crowd;
+mod director;
 mod dress;
 mod face;
 mod figure;
@@ -29,6 +36,7 @@ mod places;
 mod portrait;
 mod rig;
 mod scene;
+mod space;
 mod stage;
 #[cfg(test)]
 mod tests;
@@ -44,15 +52,18 @@ pub(crate) const PORTRAIT: i32 = 96;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum PlaceId {
+    Zuhause,
+    Bahnhof,
+    Klinik,
+    Buero,
+    Klassenzimmer,
+    Strasse,
+    Laden,
+    Cafe,
+    Unterkunft,
+    Restaurant,
+    Matsuri,
     Konbini,
-}
-
-impl PlaceId {
-    fn get(self) -> &'static places::Place {
-        match self {
-            PlaceId::Konbini => &places::konbini::KONBINI,
-        }
-    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -61,6 +72,43 @@ pub(crate) enum TimeOfDay {
     Day,
     Evening,
     Night,
+}
+
+const PLACE_NAMES: [(&str, PlaceId, TimeOfDay); 12] = [
+    ("zuhause", PlaceId::Zuhause, TimeOfDay::Morning),
+    ("bahnhof", PlaceId::Bahnhof, TimeOfDay::Morning),
+    ("klinik", PlaceId::Klinik, TimeOfDay::Morning),
+    ("buero", PlaceId::Buero, TimeOfDay::Day),
+    ("klassenzimmer", PlaceId::Klassenzimmer, TimeOfDay::Day),
+    ("strasse", PlaceId::Strasse, TimeOfDay::Day),
+    ("laden", PlaceId::Laden, TimeOfDay::Day),
+    ("cafe", PlaceId::Cafe, TimeOfDay::Day),
+    ("unterkunft", PlaceId::Unterkunft, TimeOfDay::Evening),
+    ("restaurant", PlaceId::Restaurant, TimeOfDay::Evening),
+    ("matsuri", PlaceId::Matsuri, TimeOfDay::Night),
+    ("konbini", PlaceId::Konbini, TimeOfDay::Night),
+];
+
+impl PlaceId {
+    /// The place a scenario names, e.g. `"konbini"`.
+    pub(crate) fn from_name(name: &str) -> Option<PlaceId> {
+        PLACE_NAMES.iter().find(|p| p.0 == name).map(|p| p.1)
+    }
+
+    /// The time of day the place belongs to.
+    pub(crate) fn time(self) -> TimeOfDay {
+        let found = PLACE_NAMES.iter().find(|p| p.1 == self);
+        found.map_or(TimeOfDay::Day, |p| p.2)
+    }
+
+    // `None` until the place is drawn.
+    fn get(self) -> Option<&'static places::Place> {
+        match self {
+            PlaceId::Klassenzimmer => Some(&places::klassenzimmer::KLASSENZIMMER),
+            PlaceId::Konbini => Some(&places::konbini::KONBINI),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -98,6 +146,25 @@ pub(crate) enum Viseme {
 }
 
 impl Viseme {
+    /// The mouth of somebody chatting in the background at time `t`, with pauses.
+    fn murmur(t: f64) -> Mouth {
+        const SOUNDS: [Viseme; 5] = [Viseme::A, Viseme::I, Viseme::U, Viseme::E, Viseme::O];
+        let p = t * 5.2;
+        let syllable = p.floor();
+        let sound = SOUNDS[(math::hash(syllable) * 5.0).floor() as usize];
+        let energy = if t % 26.0 > 4.0 {
+            0.0
+        } else {
+            ((p - syllable) * std::f64::consts::PI).sin() * 0.9
+        };
+        let full = sound.mouth(1.0);
+        Mouth {
+            amp: energy,
+            open: full.open * energy,
+            ..full
+        }
+    }
+
     /// The mouth for this sound spoken with `energy` 0..1.
     pub(crate) fn mouth(self, energy: f64) -> Mouth {
         let (open, wide, round) = match self {

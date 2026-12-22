@@ -1,11 +1,15 @@
-//! Draws a person: hair behind, body and clothes, head, face, hair in front.
+//! Draws a person: hair behind, body and clothes, head, face, hair in front. The bust in
+//! front of a place, or a whole body of the crowd.
 //!
 //! The figure is laid out in head units around (200, 184) and scaled onto the canvas; what
 //! sits deeper in the head moves more when it turns.
 
+mod body;
+
 use super::actor::Actor;
 use super::canvas::{Canvas, flat, paint};
 use super::cast::{Extra, HairStyle, Person};
+use super::crowd::{Facing, Folk, Layer};
 use super::face;
 use super::hair::{self, Hair};
 use super::look::Mat;
@@ -159,8 +163,17 @@ struct Figure<'a> {
     flip: f64,
 }
 
-/// Draws `actor` at `spot`; `t` drives glints and pokes.
+/// Draws `actor` at `spot` from the chest up; `t` drives glints and pokes.
 pub(super) fn draw(c: &mut Canvas, actor: &Actor, spot: Spot, t: f64) {
+    paint_figure(c, actor, spot, t, None);
+}
+
+/// Draws `actor` with the whole body `folk` asks for.
+pub(super) fn draw_whole(c: &mut Canvas, actor: &Actor, spot: Spot, t: f64, folk: &Folk) {
+    paint_figure(c, actor, spot, t, Some(folk));
+}
+
+fn paint_figure(c: &mut Canvas, actor: &Actor, spot: Spot, t: f64, folk: Option<&Folk>) {
     let person = &actor.person;
     let lag = actor.lag.x.clamp(-9.0, 9.0);
     let figure = Figure {
@@ -172,24 +185,41 @@ pub(super) fn draw(c: &mut Canvas, actor: &Actor, spot: Spot, t: f64) {
 
     let pony = person.style == HairStyle::Pony;
     let band = pony.then(|| figure.ponytail(c, actor));
-    figure.torso(c);
+    match folk {
+        Some(folk) => figure.whole_body(c, folk),
+        None => figure.torso(c),
+    }
     figure.hair_behind(c, actor);
     if let Some(band) = band {
         figure.hair_tie(c, actor, band);
     }
     figure.neck(c);
-    figure.clothes(c, actor.cloth.x);
-    super::dress::draw(c, person, &figure.pose, actor.tag.x);
+    let back = folk.is_some_and(|f| f.facing == Facing::Away);
+    if !back {
+        figure.clothes(c, actor.cloth.x);
+        super::dress::draw(c, person, &figure.pose, actor.tag.x);
+    }
     figure.head(c, actor);
-
-    let accessories = outfit::accessories(person);
-    face::draw(c, actor, &figure.pose, t);
-    figure.under_hair(c, &accessories);
-    figure.hair_in_front(c, actor);
-    figure.over_hair(c, actor, &accessories);
+    if back {
+        figure.nape(c, actor);
+    } else {
+        figure.face_and_hair(c, actor, t);
+    }
+    if let Some(folk) = folk {
+        figure.arms(c, folk, Layer::Front);
+    }
 }
 
 impl Figure<'_> {
+    fn face_and_hair(&self, c: &mut Canvas, actor: &Actor, t: f64) {
+        let person = self.person;
+        let accessories = outfit::accessories(person);
+        face::draw(c, actor, &self.pose, t);
+        self.under_hair(c, &accessories);
+        self.hair_in_front(c, actor);
+        self.over_hair(c, actor, &accessories);
+    }
+
     // A chain of links that swings after the head. Returns where it is tied.
     fn ponytail(&self, c: &mut Canvas, actor: &Actor) -> (f64, f64) {
         const WIDTHS: [f64; 7] = [9.0, 17.0, 21.0, 20.0, 14.0, 7.0, 1.0];
@@ -235,25 +265,27 @@ impl Figure<'_> {
         tail(60.0, -64.0)
     }
 
+    // Folds and the light falling over the shoulders.
+    fn cloth_light(&self, x: f64, y: f64) -> f64 {
+        let pose = &self.pose;
+        let a = (x - pose.ox) / pose.u - 200.0;
+        let b = (y - pose.oy) / pose.u;
+        let mut l =
+            0.56 + SIDE_LIGHT * a / 130.0 * 0.24 - ((b - 330.0) / 110.0).clamp(0.0, 1.0) * 0.1;
+        let fold = (a * 0.085 + b * 0.03 + 1.0).sin();
+        if fold > 0.86 && a.abs() > 34.0 {
+            l -= 0.2;
+        }
+        if fold < -0.93 && b > 300.0 {
+            l += 0.12;
+        }
+        l
+    }
+
     fn torso(&self, c: &mut Canvas) {
         let (p, pose) = (self.person, &self.pose);
         let shirt = Mat::Own(p.shirt);
-
-        // Folds and the light falling over the shoulders.
-        let light = |x: f64, y: f64| {
-            let a = (x - pose.ox) / pose.u - 200.0;
-            let b = (y - pose.oy) / pose.u;
-            let mut l =
-                0.56 + SIDE_LIGHT * a / 130.0 * 0.24 - ((b - 330.0) / 110.0).clamp(0.0, 1.0) * 0.1;
-            let fold = (a * 0.085 + b * 0.03 + 1.0).sin();
-            if fold > 0.86 && a.abs() > 34.0 {
-                l -= 0.2;
-            }
-            if fold < -0.93 && b > 300.0 {
-                l += 0.12;
-            }
-            l
-        };
+        let light = |x, y| self.cloth_light(x, y);
         let body = |x, y| pose.body(x, y);
         let outline = path::parse(&bust(p));
         c.fill(

@@ -1,5 +1,7 @@
 //! The face: blush, eyes, brows, nose, mouth, glasses and age.
 
+mod small;
+
 use super::actor::Actor;
 use super::canvas::{Canvas, paint};
 use super::cast::{Extra, Person};
@@ -15,6 +17,8 @@ const DELIGHT_S: f64 = 2.4;
 // Resting size of the mouth, and the wider one of a laugh.
 const MOUTH: [f64; 2] = [13.0, 19.0];
 const LAUGH: [f64; 2] = [17.0, 24.0];
+// Figures smaller than this get a face of few dots.
+const SMALL_SCALE: f64 = 0.62;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Reaction {
@@ -43,6 +47,37 @@ struct FaceDraw<'a> {
     reaction: Reaction,
 }
 
+// Where a column of an eye is, -1..1 across, and where its lids are.
+struct Column {
+    u: f64,
+    // Positive towards the outer corner.
+    uo: f64,
+    top: f64,
+    bottom: f64,
+}
+
+impl Column {
+    // The lashes above and the rim below, at height `v` of an eye `eh` dots high.
+    fn line(&self, v: f64, eh: i32, man: bool) -> Option<(Mat, f64)> {
+        let Column { u, uo, top, bottom } = *self;
+        let px = 2.0 / f64::from(eh);
+        let lash = match eh {
+            10.. => 2.0,
+            7..=9 => 1.6,
+            _ => 1.0,
+        };
+
+        let under = eh > 8 && uo > 0.1 && u.abs() < 0.86;
+        if under && v >= bottom && v < bottom + px {
+            return Some((Mat::Eye, 0.3));
+        }
+        let above = u.abs() < 1.18 && v <= top && v > top - px * lash;
+        // Women's lashes wing out at the outer corner.
+        let wing = !man && uo > 0.92 && uo < 1.3 && (v - (top + 0.02)).abs() < px * 0.9;
+        (above || wing).then_some((Mat::Ink, 0.5))
+    }
+}
+
 pub(super) fn draw(c: &mut Canvas, actor: &Actor, pose: &Pose, t: f64) {
     let face = FaceDraw {
         actor,
@@ -50,6 +85,10 @@ pub(super) fn draw(c: &mut Canvas, actor: &Actor, pose: &Pose, t: f64) {
         reaction: Reaction::at(t - actor.poked),
     };
     face.blush(c);
+    if pose.k < SMALL_SCALE {
+        face.small(c);
+        return;
+    }
     let eye = face.eye_size();
     for q in [-1.0, 1.0] {
         face.eye(c, q, eye);
@@ -133,46 +172,38 @@ impl FaceDraw<'_> {
     }
 
     fn open_eye(&self, c: &mut Canvas, q: f64, [x0, y0, ew, eh]: [i32; 4], lids: (f64, f64)) {
-        let face_owner = self.pose.owner(Part::Face);
-        let (rig, man) = (&self.actor.rig, self.person().face.man);
         let (open, squint) = lids;
-        let px = 2.0 / f64::from(eh);
-        let lash = if eh > 9 {
-            2.0
-        } else if eh > 6 {
-            1.6
-        } else {
-            1.0
-        };
-
         for i in -2..ew + 2 {
             let u = (f64::from(i) + 0.5) / f64::from(ew) * 2.0 - 1.0;
-            // Positive towards the outer corner.
             let uo = u * q;
             let top = -(1.02 - 0.42 * (uo - 0.12).powf(2.0) - 0.3 * u.abs().powf(4.0)) * open
                 + (1.0 - open) * 0.55;
             let bottom = (0.92 - 0.4 * u * u) * (1.0 - squint * 0.5);
-            for j in -3..eh + 2 {
-                let v = (f64::from(j) + 0.5) / f64::from(eh) * 2.0 - 1.0;
-                let mut put = |mat, light| c.dot(x0 + i, y0 + j, paint(mat, light).on(face_owner));
+            let column = Column { u, uo, top, bottom };
+            self.eye_column(c, [x0 + i, y0], eh, column);
+        }
+    }
 
-                if u.abs() < 1.02 && v > top && v < bottom {
-                    let iu = (u - rig.gx * 0.3) / if man { 0.56 } else { 0.66 };
-                    let iv = (v - rig.gy * 0.22 - 0.04) / 0.98;
-                    let shaded = v < top + px * 1.6;
-                    let (mat, light) = eyeball(iu, iv, shaded, eh);
-                    put(mat, light);
-                }
-                if u.abs() < 1.18 && v <= top && v > top - px * lash {
-                    put(Mat::Ink, 0.5);
-                }
-                if !man && uo > 0.92 && uo < 1.3 && (v - (top + 0.02)).abs() < px * 0.9 {
-                    put(Mat::Ink, 0.5);
-                }
-                let under = eh > 8 && uo > 0.1 && u.abs() < 0.86;
-                if under && v >= bottom && v < bottom + px {
-                    put(Mat::Eye, 0.3);
-                }
+    // One column of an open eye: white and iris between the lids, lashes around.
+    fn eye_column(&self, c: &mut Canvas, [x, y0]: [i32; 2], eh: i32, column: Column) {
+        let face_owner = self.pose.owner(Part::Face);
+        let (rig, man) = (&self.actor.rig, self.person().face.man);
+        let Column { u, top, bottom, .. } = column;
+        let px = 2.0 / f64::from(eh);
+
+        for j in -3..eh + 2 {
+            let v = (f64::from(j) + 0.5) / f64::from(eh) * 2.0 - 1.0;
+            let mut put = |mat, light| c.dot(x, y0 + j, paint(mat, light).on(face_owner));
+
+            if u.abs() < 1.02 && v > top && v < bottom {
+                let iu = (u - rig.gx * 0.3) / if man { 0.56 } else { 0.66 };
+                let iv = (v - rig.gy * 0.22 - 0.04) / 0.98;
+                let shaded = v < top + px * 1.6;
+                let (mat, light) = eyeball(iu, iv, shaded, eh);
+                put(mat, light);
+            }
+            if let Some((mat, light)) = column.line(v, eh, man) {
+                put(mat, light);
             }
         }
     }

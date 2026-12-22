@@ -1,28 +1,130 @@
-//! The places. Each is one file that paints its still part once, the living part every
-//! frame, and says where its secrets are.
+//! The places. Each is one file with a [`Place`]: a table of functions the stage calls.
+//!
+//! ```text
+//!   new      still(canvas)            what never moves; returns sheets to keep
+//!   step     events -> wind -> springs -> tick(scene) -> people(scene)
+//!   draw     still + live(canvas, scene, crowd) + person in front + over + bubbles
+//! ```
+//!
+//! Coordinates are dots of the 240 x 120 stage; the person in front covers about
+//! `x 34..86`. Paint with [`Canvas`] or the short helpers here; [`Camera`] adds depth
+//! ([`space`]), [`Folk`] the people around ([`crowd`]), [`props`] the things places
+//! share. A place with depth:
+//!
+//! ```text
+//! // Vanishing point, back wall; seen off the middle and from above.
+//! const CAM: Camera = Camera::new([122.0, 6.0], [62.0, 188.0], [-14.0, 78.0])
+//!     .center([126.0, 3.0])
+//!     .eye(42.0);
+//!
+//! pub(in crate::pixel) const DOJO: Place = Place {
+//!     host: "okada",                       // an id of the cast
+//!     secrets: &[Secret::new("bell", [100.0, 10.0, 16.0, 16.0])],
+//!     camera: CAM,                         // `.turned(0.3)`: two-point perspective
+//!     events: &[Event::new("cart", 8.0)],
+//!     people: |scene| vec![Folk {
+//!         stance: Stance::Sitting(26.0),
+//!         ..Folk::new("pupil", "yui", [120.0, 0.8])
+//!     }],
+//!     live: |c, scene, crowd| {
+//!         let mut list = DrawList::default();
+//!         list.add(CAM.depth(120.0, 0.8), |c| {
+//!             CAM.floor_shadow(c, 120.0, 0.8, 9.0, 0.2);
+//!             crowd.draw(c, "pupil");
+//!         });
+//!         let t = scene.event("cart");     // seconds since it started, -1 if not
+//!         if t >= 0.0 {
+//!             list.add(CAM.depth(70.0 + t * 12.0, 0.6), |c| { .. });
+//!         }
+//!         list.paint(c);
+//!     },
+//!     ..PLAIN
+//! };
+//! ```
+//!
+//! Then name it in `PlaceId::get`, its letters in `tools/pixel-glyphs.sh`.
+//!
+//! - **Sheets** ([`Canvas::sheet`]) are pictures of their own, transparent where nothing
+//!   is painted: for walls at an angle ([`Surface::Sheet`]) or a train
+//!   ([`Canvas::paste`]). `still` returns the ones to keep, `scene.sheets` has them.
+//! - **Masks**: [`Canvas::through`] with `on_sky`, `inside` or an own test draws behind a
+//!   window. [`Canvas::placed`] moves and scales a thing.
+//! - **Walls**: [`Camera::wall`] draws in the back wall's coordinates wherever the
+//!   camera shows it, [`Camera::hang`] a flat moving thing along a wall.
+//! - **Grounded things**: in a place measured in tenths of a metre, [`Camera::met`] gives
+//!   the `z` of a distance and [`Camera::foot`] stands a thing on the floor with its
+//!   shadow, so nothing floats.
+//! - **Events** are what is large: at most one runs, 26 to 52 s apart, none while the
+//!   person speaks. Small movements may repeat with `scene.t`; pokes
+//!   (`scene.since(id)`) react at once.
+//! - **Own motion**: `tick` drives `scene.springs.own` and `scene.own`, once per step.
+//! - **Bubbles**: [`Canvas::say`] queues one over everything.
+//!
+//! [`Camera`]: super::space::Camera
+//! [`space`]: super::space
+//! [`Camera::wall`]: super::space::Camera::wall
+//! [`Camera::met`]: super::space::Camera::met
+//! [`Camera::foot`]: super::space::Camera::foot
+//! [`Camera::hang`]: super::space::Camera::hang
+//! [`Surface::Sheet`]: super::space::Surface::Sheet
+//! [`Folk`]: super::crowd::Folk
+//! [`crowd`]: super::crowd
+//! [`Canvas`]: super::canvas::Canvas
+//! [`Canvas::sheet`]: super::canvas::Canvas::sheet
+//! [`Canvas::paste`]: super::canvas::Canvas::paste
+//! [`Canvas::through`]: super::canvas::Canvas::through
+//! [`Canvas::placed`]: super::canvas::Canvas::placed
+//! [`Canvas::say`]: super::canvas::Canvas::say
 
+pub(super) mod klassenzimmer;
 pub(super) mod konbini;
+pub(super) mod props;
 
-use super::canvas::{Canvas, Shade, flat, paint};
+use super::canvas::{Canvas, Shade, Sheet, flat, paint};
+use super::crowd::{Crowd, Folk};
+use super::director::Event;
 use super::look::Mat;
 use super::math::hash;
 use super::scene::Scene;
+use super::space::Camera;
 use super::{STAGE_W, Secret};
 
-/// A place as the stage uses it.
+/// A place as the stage uses it. Take what a place does not have from [`PLAIN`].
 pub(super) struct Place {
     /// The person who works here.
     pub(super) host: &'static str,
     pub(super) secrets: &'static [Secret],
-    /// Wind at a time, what cloth and hair move with.
-    pub(super) wind: fn(f64) -> f64,
-    /// Everything that never moves.
-    pub(super) still: fn(&mut Canvas),
-    /// What moves behind the figure.
-    pub(super) live: fn(&mut Canvas, &Scene),
-    /// What moves in front of it.
+    /// Where the crowd is seen from.
+    pub(super) camera: Camera,
+    /// The large things that happen now and then, in turns.
+    pub(super) events: &'static [Event],
+    /// Wind now, what cloth and hair move with.
+    pub(super) wind: fn(&Scene) -> f64,
+    /// Everything that never moves; returns the sheets the other functions need.
+    pub(super) still: fn(&mut Canvas) -> Vec<Sheet>,
+    /// Who else is there now, and how.
+    pub(super) people: fn(&Scene) -> Vec<Folk>,
+    /// Motion of the place's own, after a step of `dt` seconds.
+    pub(super) tick: fn(&mut Scene, f64),
+    /// What moves behind the person in front.
+    pub(super) live: fn(&mut Canvas, &Scene, &Crowd),
+    /// What moves in front of the person.
     pub(super) over: Option<fn(&mut Canvas, &Scene)>,
 }
+
+/// A place without anything, head on.
+pub(super) const PLAIN: Place = Place {
+    host: "kasse",
+    secrets: &[],
+    camera: Camera::new([120.0, 48.0], [40.0, 200.0], [8.0, 90.0]),
+    events: &[],
+    wind: |_| 0.0,
+    still: |_| Vec::new(),
+    people: |_| Vec::new(),
+    tick: |_, _| {},
+    live: |_, _, _| {},
+    over: None,
+};
 
 pub(super) const GOODS: [Mat; 10] = [
     Mat::Red,
@@ -188,18 +290,4 @@ pub(super) fn leaves(c: &mut Canvas, scene: &Scene, mat: Mat, n: usize) {
         let (dx, dy) = if f > 0.0 { (1.0, 0.0) } else { (0.0, 1.0) };
         point(c, p[0] + dx, p[1] + dy, mat, 0.4);
     }
-}
-
-/// A speech bubble.
-pub(super) fn say(c: &mut Canvas, text: &str, x: f64, y: f64) {
-    const SIZE: f64 = 9.0;
-    let w = SIZE * text.chars().count() as f64 + 5.0;
-    for bubble in [
-        [x + 1.0, y, w - 2.0, SIZE + 6.0],
-        [x, y + 1.0, w, SIZE + 4.0],
-        [x + 2.0, y + SIZE + 6.0, 3.0, 1.5],
-    ] {
-        c.rect(bubble, paint(Mat::White, 0.9).on(30));
-    }
-    c.text(text, x + 3.0, y + 2.4, SIZE, paint(Mat::Ink, 0.5));
 }

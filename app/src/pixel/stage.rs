@@ -3,6 +3,8 @@
 use super::actor::Actor;
 use super::canvas::{Canvas, FIGURE, Layers, paint};
 use super::cast::Person;
+use super::crowd::Crowd;
+use super::director::Voice;
 use super::figure::{self, Spot};
 use super::look::{Light, Mat};
 use super::places::Place;
@@ -27,25 +29,31 @@ pub(crate) struct Stage {
     // The still part of the place, painted once.
     still: Layers,
     actor: Actor,
+    crowd: Crowd,
     scene: Scene,
     reveal: Reveal,
     rgba: Vec<u8>,
 }
 
 impl Stage {
-    /// `who` overrides the person who works at the place; `None` for an unknown id.
+    /// `who` overrides the person who works at the place; `None` for an unknown id or a
+    /// place that is not drawn yet.
     pub(crate) fn new(place: PlaceId, who: Option<&str>, time: TimeOfDay) -> Option<Self> {
-        let place = place.get();
+        let place = place.get()?;
         let person = Person::find(who.unwrap_or(place.host))?;
         let mut canvas = Canvas::new(STAGE_W, STAGE_H, Light::of(time));
-        (place.still)(&mut canvas);
+        let mut scene = Scene::default();
+        scene.sheets = (place.still)(&mut canvas);
         let still = canvas.save();
+        let mut crowd = Crowd::new(&place.camera);
+        crowd.gather((place.people)(&scene), scene.t, scene.wind);
         Some(Self {
             place,
             canvas,
             still,
             actor: Actor::new(person, SEED),
-            scene: Scene::default(),
+            crowd,
+            scene,
             reveal: Reveal::Off,
             rgba: vec![0; (STAGE_W * STAGE_H * 4) as usize],
         })
@@ -71,15 +79,26 @@ impl Stage {
             self.scene.t += dt;
         }
         self.scene.wind = if moving {
-            (self.place.wind)(self.scene.t)
+            (self.place.wind)(&self.scene)
         } else {
             0.0
         };
         let pose = (cue.mood, cue.mouth, cue.motion);
         self.actor.step(dt, self.scene.wind, pose, head);
+        self.scene.hop = self.actor.hop.x;
         if moving {
+            let voice = if cue.mouth.amp > 0.0 {
+                Voice::Speaking
+            } else {
+                Voice::Quiet
+            };
+            let t = self.scene.t;
+            self.scene.director.step(self.place.events, t, dt, voice);
             self.scene.swing(dt);
+            (self.place.tick)(&mut self.scene, dt);
         }
+        let people = (self.place.people)(&self.scene);
+        self.crowd.gather(people, self.scene.t, self.scene.wind);
     }
 
     /// The picture at this moment, RGBA, [`STAGE_W`] x [`STAGE_H`]. `clock` is what the
@@ -88,11 +107,12 @@ impl Stage {
         self.scene.clock = clock;
         let c = &mut self.canvas;
         c.restore(&self.still);
-        (self.place.live)(c, &self.scene);
+        (self.place.live)(c, &self.scene, &self.crowd);
         figure::draw(c, &self.actor, FRONT_SPOT, self.actor.rig.t);
         if let Some(over) = self.place.over {
             over(c, &self.scene);
         }
+        c.bubbles();
         if self.reveal == Reveal::On {
             marks(c, self.place.secrets, self.scene.t);
         }

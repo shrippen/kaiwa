@@ -7,7 +7,7 @@ use super::{Mood, Motion, Mouth};
 
 const TAIL_LINKS: usize = 6;
 // Long ago, so that nothing of a poke shows.
-const NEVER: f64 = -9.0;
+const NEVER: f64 = -99.0;
 // Upward speed of the hop when poked.
 const HOP_KICK: f64 = -150.0;
 
@@ -92,6 +92,11 @@ impl Actor {
             up = link.x * 1.55 + acc * 0.3;
         }
         self.hop.to(0.0, dt, 190.0, 11.0);
+    }
+
+    /// Makes the face delighted as if poked at `since`, without the hop; `None` calms it.
+    pub(super) fn delight(&mut self, since: Option<f64>) {
+        self.poked = since.unwrap_or(NEVER);
     }
 
     pub(super) fn poke(&mut self) {

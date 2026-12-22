@@ -3,10 +3,12 @@
 //! new sums from the failure message.
 
 use super::actor::Actor;
-use super::canvas::{Canvas, paint};
+use super::canvas::{Canvas, on_sky, paint};
 use super::cast::Person;
+use super::director::{Director, Event, Voice};
 use super::figure::{self, Spot};
 use super::look::{Light, Mat};
+use super::space::{Camera, DrawList};
 use super::*;
 
 const DT: f64 = 1.0 / 30.0;
@@ -15,7 +17,7 @@ const CLOCK: Clock = Clock {
     minute: 8,
     second: 36,
 };
-const PLACES: [PlaceId; 1] = [PlaceId::Konbini];
+const PLACES: [PlaceId; 2] = [PlaceId::Klassenzimmer, PlaceId::Konbini];
 const TIMES: [TimeOfDay; 4] = [
     TimeOfDay::Morning,
     TimeOfDay::Day,
@@ -159,7 +161,7 @@ fn poking_changes_the_picture() {
 fn a_long_visit_has_all_its_letters() {
     for place in PLACES {
         let mut s = stage(place, TimeOfDay::Night);
-        for second in 0..40 {
+        for second in 0..100 {
             if second % 7 == 0 {
                 for secret in s.secrets() {
                     s.poke(secret.id);
@@ -202,12 +204,133 @@ fn without_motion_nothing_changes() {
     }
 }
 
-const PLACE_SUMS: [u64; 4] = [
-    0x22c8_79dd_1985_3659,
-    0x4d09_7d83_e6ed_3531,
-    0x7e78_8b69_f256_e0a9,
-    0xb59d_d9a9_4794_3e54,
+#[test]
+fn places_go_by_the_names_of_the_scenarios() {
+    let names = [
+        "zuhause",
+        "bahnhof",
+        "klinik",
+        "buero",
+        "klassenzimmer",
+        "strasse",
+        "laden",
+        "cafe",
+        "unterkunft",
+        "restaurant",
+        "matsuri",
+        "konbini",
+    ];
+    for name in names {
+        assert!(PlaceId::from_name(name).is_some(), "{name}");
+    }
+    assert_eq!(PlaceId::from_name("mond"), None);
+    assert_eq!(PlaceId::Klinik.time(), TimeOfDay::Morning);
+    assert_eq!(PlaceId::Matsuri.time(), TimeOfDay::Night);
+
+    // Not drawn yet.
+    assert!(Stage::new(PlaceId::Matsuri, None, TimeOfDay::Night).is_none());
+}
+
+fn blank() -> Canvas {
+    Canvas::new(STAGE_W, STAGE_H, Light::of(TimeOfDay::Day))
+}
+
+// The dot at `(x, y)`.
+fn at(x: usize, y: usize) -> usize {
+    y * STAGE_W as usize + x
+}
+
+#[test]
+fn nearer_things_cover_farther_ones() {
+    let mut c = blank();
+    let mut list = DrawList::default();
+    // Added nearest first: the order in the list must not matter.
+    for (z, mat) in [(0.5, Mat::Red), (1.0, Mat::Green), (0.7, Mat::Blue)] {
+        let x = z * 20.0;
+        list.add(z, move |c| c.rect([x, 0.0, 30.0, 10.0], paint(mat, 0.5)));
+    }
+    list.paint(&mut c);
+
+    assert!(c.is(at(15, 5), Mat::Red), "the nearest is on top");
+    assert!(
+        c.is(at(42, 5), Mat::Blue),
+        "the middle one covers the far one"
+    );
+    assert!(c.is(at(46, 5), Mat::Green));
+}
+
+#[test]
+fn a_turned_camera_sees_depth_across_the_room() {
+    let head_on = Camera::new([120.0, 48.0], [40.0, 200.0], [8.0, 90.0]);
+    assert_eq!(head_on.depth(30.0, 0.5), 0.5);
+    assert_eq!(head_on.project([140.0, 90.0, 0.5]), (160.0, 132.0));
+
+    let turned = head_on.turned(0.4);
+    assert!(turned.depth(200.0, 0.5) > turned.depth(40.0, 0.5));
+    assert!(turned.project([120.0, 48.0, 1.0]).0 < 120.0);
+
+    // The vanishing point may sit off the middle.
+    let aside = head_on.center([60.0, 30.0]);
+    assert_eq!(aside.project([120.0, 48.0, 1.0]), (60.0, 30.0));
+}
+
+// Steps the director for `seconds` and returns the scene times events started at.
+fn starts(d: &mut Director, t: &mut f64, seconds: f64, voice: Voice) -> Vec<f64> {
+    const EVENTS: [Event; 2] = [Event::new("a", 5.0), Event::new("b", 3.0)];
+    let mut found = Vec::new();
+    for _ in 0..(seconds / DT) as u32 {
+        *t += DT;
+        d.step(&EVENTS, *t, DT, voice);
+        let running: Vec<f64> = EVENTS.iter().map(|e| d.on(e.name, *t)).collect();
+        assert!(running.iter().filter(|&&s| s >= 0.0).count() <= 1);
+        if running.contains(&0.0) {
+            found.push(*t);
+        }
+    }
+    found
+}
+
+#[test]
+fn large_events_are_seldom_and_wait_for_silence() {
+    let (mut director, mut t) = (Director::default(), 0.0);
+    assert!(starts(&mut director, &mut t, 60.0, Voice::Speaking).is_empty());
+
+    let found = starts(&mut director, &mut t, 300.0, Voice::Quiet);
+    assert!(found.len() > 4, "{found:?}");
+    assert!(found[0] >= 64.9, "a hush after speaking: {found:?}");
+    for pair in found.windows(2) {
+        assert!(pair[1] - pair[0] > 26.0, "{found:?}");
+    }
+}
+
+#[test]
+fn masks_and_bubbles_keep_their_place() {
+    let mut c = blank();
+    c.rect([0.0, 0.0, 240.0, 120.0], paint(Mat::Wall, 0.5));
+    c.rect([0.0, 0.0, 120.0, 60.0], paint(Mat::Sky, 0.5));
+    c.through(on_sky, |c| {
+        c.rect([100.0, 40.0, 40.0, 40.0], paint(Mat::Red, 0.5));
+    });
+    assert!(c.is(at(110, 50), Mat::Red));
+    assert!(!c.is(at(130, 50), Mat::Red), "only onto the sky");
+
+    // Said in the middle of a placed thing, shown right of the person in front.
+    c.placed([0.0, 0.0], [10.0, 0.0], 1.0, |c| c.say("にゃ！", 0.0, 20.0));
+    assert!(!c.is(at(95, 24), Mat::White), "not before its turn");
+    c.bubbles();
+    assert!(c.is(at(89, 24), Mat::White));
+}
+
+const PLACE_SUMS: [u64; 8] = [
+    0x0cc8_0fc1_229f_18fa,
+    0xfe85_0956_18f7_27ff,
+    0x8c37_2d73_74da_7dc9,
+    0x1756_1c6a_4ecb_cae7,
+    0x34a9_4cba_6ed4_2268,
+    0x001f_ead2_c9f6_3042,
+    0xb402_6f86_a7fa_5449,
+    0xd956_baf1_a8d7_a472,
 ];
-const POKE_SUMS: [u64; 1] = [0x906e_6d00_66dd_b974];
+const POKE_SUMS: [u64; 2] = [0xfb7f_34d7_aba0_481c, 0xe262_b8d7_48dd_efa4];
 const FACES_SUM: u64 = 0x5fdd_4676_7e79_748b;
-const CROWD_SUM: u64 = 0xe0a3_fa6a_827a_d092;
+const CROWD_SUM: u64 = 0x7c67_b2e3_edfb_ab14;

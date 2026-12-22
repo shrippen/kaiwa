@@ -1,7 +1,15 @@
 //! The dot canvas: every dot holds a material, a light, an owner and a warmth. The shapes
 //! write these; [`Canvas::finish`] turns them into colour.
 //!
-//! Coordinates are units of the 240 x 120 stage, one unit per dot.
+//! Coordinates are units of the 240 x 120 stage, one unit per dot, unless a shape is drawn
+//! [`Canvas::placed`].
+
+mod bubble;
+mod sheet;
+
+pub(in crate::pixel) use sheet::{Sheet, inside, on_sky};
+
+use bubble::Bubble;
 
 use super::glyphs::GLYPHS;
 use super::look::{CELLS, LIGHTS, Light, Mat, Table};
@@ -11,6 +19,8 @@ use super::math::{dots, round};
 pub(super) const FIGURE: u8 = 20;
 const RIM_DEPTH: usize = 2;
 const WARMEST: u8 = 3;
+// Material id of a dot nothing was painted on, only found in sheets.
+const CLEAR: u8 = u8::MAX;
 
 /// The light of a shape: one value, or by position.
 pub(super) trait Shade {
@@ -81,6 +91,56 @@ pub(super) struct Layers {
     warmth: Vec<u8>,
 }
 
+impl Layers {
+    // Reuses the buffers, unlike the derived `clone_from`.
+    fn copy_from(&mut self, other: &Layers) {
+        self.mat.clone_from(&other.mat);
+        self.light.clone_from(&other.light);
+        self.owner.clone_from(&other.owner);
+        self.warmth.clone_from(&other.warmth);
+    }
+
+    fn copy_dot(&mut self, k: usize, other: &Layers) {
+        self.mat[k] = other.mat[k];
+        self.light[k] = other.light[k];
+        self.owner[k] = other.owner[k];
+        self.warmth[k] = other.warmth[k];
+    }
+}
+
+// Where coordinates end up: scaled by `k`, then moved.
+#[derive(Clone, Copy)]
+struct View {
+    k: f64,
+    x: f64,
+    y: f64,
+}
+
+impl View {
+    const STAGE: View = View {
+        k: 1.0,
+        x: 0.0,
+        y: 0.0,
+    };
+
+    fn x(self, x: f64) -> f64 {
+        x * self.k + self.x
+    }
+
+    fn y(self, y: f64) -> f64 {
+        y * self.k + self.y
+    }
+
+    fn point(self, (x, y): (f64, f64)) -> (f64, f64) {
+        (self.x(x), self.y(y))
+    }
+
+    // The coordinates of a position on the canvas.
+    fn back(self, x: f64, y: f64) -> (f64, f64) {
+        ((x - self.x) / self.k, (y - self.y) / self.k)
+    }
+}
+
 pub(super) struct Canvas {
     w: i32,
     h: i32,
@@ -89,6 +149,11 @@ pub(super) struct Canvas {
     // Material ids as stored in `dots`, with their colours.
     mats: Vec<Mat>,
     tables: Vec<Table>,
+    view: View,
+    // Speech bubbles waiting to be drawn over everything.
+    said: Vec<Bubble>,
+    // Buffers of [`Canvas::through`], kept to not allocate every frame.
+    spare: Vec<Layers>,
 }
 
 impl Canvas {
@@ -107,7 +172,35 @@ impl Canvas {
             light,
             mats: Vec::new(),
             tables: Vec::new(),
+            view: View::STAGE,
+            said: Vec::new(),
+            spare: Vec::new(),
         }
+    }
+
+    /// Draws with the point `anchor` at `to` and everything `k` times as large. Example:
+    /// a shelf drawn once, put on a wall further back. Calls nest.
+    pub(super) fn placed(
+        &mut self,
+        anchor: [f64; 2],
+        to: [f64; 2],
+        k: f64,
+        draw: impl FnOnce(&mut Canvas),
+    ) {
+        let outer = self.view;
+        self.view = View {
+            k: outer.k * k,
+            x: outer.x(to[0] - anchor[0] * k),
+            y: outer.y(to[1] - anchor[1] * k),
+        };
+        draw(self);
+        self.view = outer;
+    }
+
+    /// The stage dot coordinates of a position, and how large one unit is there. For
+    /// what sets single dots, which [`Canvas::placed`] does not move by itself.
+    pub(super) fn viewed(&self, at: (f64, f64)) -> ((f64, f64), f64) {
+        (self.view.point(at), self.view.k)
     }
 
     pub(super) fn light(&self) -> &'static Light {
@@ -119,7 +212,7 @@ impl Canvas {
     }
 
     pub(super) fn restore(&mut self, saved: &Layers) {
-        self.dots.clone_from(saved);
+        self.dots.copy_from(saved);
     }
 
     fn id(&mut self, mat: Mat) -> u8 {
@@ -150,6 +243,11 @@ impl Canvas {
         self.dots.owner[k]
     }
 
+    /// Gives a dot to a part without repainting it.
+    pub(super) fn own(&mut self, k: usize, owner: u8) {
+        self.dots.owner[k] = owner;
+    }
+
     /// Changes what a dot is made of; owner and warmth stay.
     pub(super) fn recast(&mut self, k: usize, mat: Mat, light: f64) {
         self.dots.mat[k] = self.id(mat);
@@ -168,15 +266,18 @@ impl Canvas {
 
     /// The dots of the area `[x0, y0, x1, y1]`, row by row.
     pub(super) fn cells(&self, [x0, y0, x1, y1]: [f64; 4]) -> impl Iterator<Item = Cell> + use<> {
-        let w = self.w;
-        let columns = dots(x0).max(0)..dots(x1).min(w);
-        (dots(y0).max(0)..dots(y1).min(self.h)).flat_map(move |j| {
-            columns.clone().map(move |i| Cell {
-                k: (j * w + i) as usize,
-                x: f64::from(i) + 0.5,
-                y: f64::from(j) + 0.5,
-                i,
-                j,
+        let (w, view) = (self.w, self.view);
+        let columns = dots(view.x(x0)).max(0)..dots(view.x(x1)).min(w);
+        (dots(view.y(y0)).max(0)..dots(view.y(y1)).min(self.h)).flat_map(move |j| {
+            columns.clone().map(move |i| {
+                let (x, y) = view.back(f64::from(i) + 0.5, f64::from(j) + 0.5);
+                Cell {
+                    k: (j * w + i) as usize,
+                    x,
+                    y,
+                    i,
+                    j,
+                }
             })
         })
     }
@@ -184,20 +285,22 @@ impl Canvas {
     /// A rectangle `[x, y, width, height]`, at least one dot wide. Without an owner it
     /// clears the one below.
     pub(super) fn rect<S: Shade>(&mut self, [x, y, w, h]: [f64; 4], p: Paint<S>) {
-        let (x0, y0) = (dots(x).max(0), dots(y).max(0));
-        let x1 = self.w.min((dots(x) + 1).max(dots(x + w)));
-        let y1 = self.h.min((dots(y) + 1).max(dots(y + h)));
+        let view = self.view;
+        let (left, top) = (dots(view.x(x)), dots(view.y(y)));
+        let x1 = self.w.min((left + 1).max(dots(view.x(x + w))));
+        let y1 = self.h.min((top + 1).max(dots(view.y(y + h))));
         let mat = self.id(p.mat);
-        for j in y0..y1 {
-            for i in x0..x1 {
-                let light = p.light.at(f64::from(i), f64::from(j));
+        for j in top.max(0)..y1 {
+            for i in left.max(0)..x1 {
+                let (u, v) = view.back(f64::from(i), f64::from(j));
+                let light = p.light.at(u, v);
                 let k = (j * self.w + i) as usize;
                 self.set(k, mat, light, Some(p.owner.unwrap_or(0)));
             }
         }
     }
 
-    /// One dot by its column and row.
+    /// One dot by its column and row, not placed.
     pub(super) fn dot(&mut self, i: i32, j: i32, p: Paint<f64>) {
         if i < 0 || j < 0 || i >= self.w || j >= self.h {
             return;
@@ -209,7 +312,7 @@ impl Canvas {
 
     /// The dot at a position.
     pub(super) fn point(&mut self, x: f64, y: f64, p: Paint<f64>) {
-        self.dot(dots(x), dots(y), p);
+        self.dot(dots(self.view.x(x)), dots(self.view.y(y)), p);
     }
 
     /// Fills outlines by non-zero winding.
@@ -237,7 +340,9 @@ impl Canvas {
         warp: Warp,
         mut visit: impl FnMut(&mut Self, Cell),
     ) {
-        let (edges, top, bottom) = edges(lines, warp);
+        let view = self.view;
+        let placed = |x, y| view.point(warp(x, y));
+        let (edges, top, bottom) = edges(lines, &placed);
         let mut crossings: Vec<(f64, i32)> = Vec::new();
         for j in (top.floor().max(0.0) as i32)..self.h.min(bottom.ceil() as i32) {
             let y = f64::from(j) + 0.5;
@@ -258,7 +363,7 @@ impl Canvas {
                 }
                 for i in dots(pair[0].0).max(0)..dots(pair[1].0).min(self.w) {
                     let k = (j * self.w + i) as usize;
-                    let x = f64::from(i) + 0.5;
+                    let (x, y) = view.back(f64::from(i) + 0.5, y);
                     visit(self, Cell { k, x, y, i, j });
                 }
             }
@@ -298,11 +403,12 @@ impl Canvas {
         warp: Warp,
         mut visit: impl FnMut(&mut Self, usize),
     ) {
-        let thick = dots(width).max(1);
+        let view = self.view;
+        let thick = dots(width * view.k).max(1);
         let half = (thick - 1) / 2;
-        let mut from = warp(points[0], points[1]);
+        let mut from = view.point(warp(points[0], points[1]));
         for point in points.chunks_exact(2).skip(1) {
-            let to = warp(point[0], point[1]);
+            let to = view.point(warp(point[0], point[1]));
             let (dx, dy) = (to.0 - from.0, to.1 - from.1);
             let steps = (dx.abs().max(dy.abs()).ceil() as i32).max(1);
             for q in 0..=steps {
@@ -326,15 +432,16 @@ impl Canvas {
     /// Letters as dots; `size` in units. Only what `tools/pixel-glyphs.sh` has made.
     pub(super) fn text(&mut self, text: &str, x: f64, y: f64, size: f64, p: Paint<f64>) {
         const SMALLEST: f64 = 7.0;
-        let px = round(size).max(SMALLEST) as u32;
+        let px = round(size * self.view.k).max(SMALLEST) as u32;
         let glyph = GLYPHS.iter().find(|g| g.0 == text && g.1 == px);
         debug_assert!(glyph.is_some(), "no glyphs for {text} at {px}");
         let Some((_, _, mask)) = glyph else {
             return;
         };
 
+        let (left, top) = (dots(self.view.x(x)), dots(self.view.y(y)));
         for d in mask.chunks_exact(2) {
-            self.dot(dots(x) + i32::from(d[0]), dots(y) + i32::from(d[1]), p);
+            self.dot(left + i32::from(d[0]), top + i32::from(d[1]), p);
         }
     }
 
@@ -349,6 +456,16 @@ impl Canvas {
             let warmth = round(v * 3.0).min(f64::from(WARMEST)) as u8;
             self.dots.warmth[cell.k] = self.dots.warmth[cell.k].max(warmth);
         }
+    }
+
+    /// Sunlight on the floor: lighter and warm inside an outline.
+    pub(super) fn sunlight(&mut self, outline: &[f64]) {
+        const BRIGHTER: f64 = 0.2;
+        const WARMTH: u8 = 2;
+        self.scan(&[outline], &flat, |canvas, cell| {
+            canvas.brighten(cell.k, BRIGHTER);
+            canvas.dots.warmth[cell.k] = WARMTH;
+        });
     }
 
     // Light on the right edge of the figure.

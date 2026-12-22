@@ -7,7 +7,9 @@
 set -euo pipefail
 
 # text and size in dots, as the places draw them
-PAIRS='["会",7],["会",15],["お",9],["で",9],["ん",9],["にゃ！",9]'
+PAIRS='["会",7],["会",17],["お",9],["で",9],["ん",9],["にゃ！",9],["ATM",8],["キンコン",9],["ラーメン",7]'
+# the classroom's chalk, letter by letter
+PAIRS="$PAIRS,"'["よ",13],["く",13],["で",13],["き",13],["ま",13],["し",13],["た",13],["あ",13],["い",13],["う",13],["え",13],["お",13]'
 CSS='https://fonts.googleapis.com/css2?family=DotGothic16'
 
 root=$(cd "$(dirname "$0")/.." && pwd)

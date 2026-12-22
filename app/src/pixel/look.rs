@@ -49,41 +49,53 @@ pub(super) enum Mat {
     Own(Hex),
 }
 
+// The colour of every material without one of its own.
+const BASES: &[(Mat, Hex)] = &[
+    (Mat::Ink, 0x141312),
+    (Mat::Skin, 0xf3d3a2),
+    (Mat::White, 0xfbf1c7),
+    (Mat::Paper, 0xfbf1c7),
+    (Mat::EyeCat, 0xfbf1c7),
+    (Mat::Cloud, 0xfbf1c7),
+    (Mat::Moon, 0xfbf1c7),
+    (Mat::Sky, 0xfbf1c7),
+    (Mat::Eye, 0x5a3a22),
+    (Mat::Lip, 0xc8453a),
+    (Mat::Mouth, 0x8c2a26),
+    (Mat::Tongue, 0xe8806e),
+    (Mat::Blush, 0xf08a6a),
+    (Mat::Wall, 0x5a504a),
+    (Mat::Wood, 0x8a5a2c),
+    (Mat::Wood2, 0x5c3a20),
+    (Mat::Lit, 0xfbe3a0),
+    (Mat::Glass, 0x7fb0a4),
+    (Mat::Metal, 0xa89984),
+    (Mat::Dark, 0x32302f),
+    (Mat::Road, 0x4a4b4c),
+    (Mat::House, 0x22363c),
+    (Mat::Win, 0xfabd2f),
+    (Mat::Yellow, 0xfabd2f),
+    (Mat::Green, 0xb8bb26),
+    (Mat::Leaf, 0x689d6a),
+    (Mat::Orange, 0xfe8019),
+    (Mat::Red, 0xfb4934),
+    (Mat::RedD, 0x9d0006),
+    (Mat::Cyan, 0x5ccfc4),
+    (Mat::Teal, 0x3f9a94),
+    (Mat::Blue, 0x458588),
+    (Mat::Navy, 0x1c4f63),
+    (Mat::Purple, 0xd3869b),
+    (Mat::Cream, 0xebdbb2),
+    (Mat::Cat, 0xd9893a),
+];
+
 impl Mat {
     fn base(self) -> Hex {
-        match self {
-            Mat::Ink => 0x141312,
-            Mat::Skin => 0xf3d3a2,
-            Mat::White | Mat::Paper | Mat::EyeCat | Mat::Cloud | Mat::Moon | Mat::Sky => 0xfbf1c7,
-            Mat::Eye => 0x5a3a22,
-            Mat::Lip => 0xc8453a,
-            Mat::Mouth => 0x8c2a26,
-            Mat::Tongue => 0xe8806e,
-            Mat::Blush => 0xf08a6a,
-            Mat::Wall => 0x5a504a,
-            Mat::Wood => 0x8a5a2c,
-            Mat::Wood2 => 0x5c3a20,
-            Mat::Lit => 0xfbe3a0,
-            Mat::Glass => 0x7fb0a4,
-            Mat::Metal => 0xa89984,
-            Mat::Dark => 0x32302f,
-            Mat::Road => 0x4a4b4c,
-            Mat::House => 0x22363c,
-            Mat::Win | Mat::Yellow => 0xfabd2f,
-            Mat::Green => 0xb8bb26,
-            Mat::Leaf => 0x689d6a,
-            Mat::Orange => 0xfe8019,
-            Mat::Red => 0xfb4934,
-            Mat::RedD => 0x9d0006,
-            Mat::Cyan => 0x5ccfc4,
-            Mat::Teal => 0x3f9a94,
-            Mat::Blue => 0x458588,
-            Mat::Navy => 0x1c4f63,
-            Mat::Purple => 0xd3869b,
-            Mat::Cream => 0xebdbb2,
-            Mat::Cat => 0xd9893a,
-            Mat::Own(hex) => hex,
+        if let Mat::Own(hex) = self {
+            return hex;
         }
+        let found = BASES.iter().find(|(m, _)| *m == self);
+        found.map_or(0, |(_, hex)| *hex)
     }
 }
 
@@ -98,6 +110,8 @@ pub(super) struct Light {
     pub(super) dim: f64,
     /// Light on the figure's edge.
     pub(super) rim: f64,
+    /// How far sunlight from a window runs aside on its way down: a low sun further.
+    pub(super) slant: f64,
     shadow: Hex,
     highlight: Hex,
     glow: Hex,
@@ -198,6 +212,7 @@ static MORNING: Light = Light {
     stars: false,
     dim: 0.0,
     rim: 0.34,
+    slant: 0.8,
     shadow: 0x3a3358,
     highlight: 0xfff1cf,
     glow: 0xffb45a,
@@ -224,6 +239,7 @@ static DAY: Light = Light {
     stars: false,
     dim: 0.0,
     rim: 0.2,
+    slant: 0.35,
     shadow: 0x2c4a5c,
     highlight: 0xfffbe6,
     glow: 0xfff0b8,
@@ -250,6 +266,7 @@ static EVENING: Light = Light {
     stars: false,
     dim: 0.06,
     rim: 0.46,
+    slant: 0.35,
     shadow: 0x0c1420,
     highlight: 0xffeeb0,
     glow: 0xfe9a2f,
@@ -271,6 +288,7 @@ static NIGHT: Light = Light {
     stars: true,
     dim: 0.17,
     rim: 0.5,
+    slant: 0.35,
     shadow: 0x0c1420,
     highlight: 0xffeeb0,
     glow: 0xfe9a2f,

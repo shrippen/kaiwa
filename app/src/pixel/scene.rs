@@ -1,12 +1,17 @@
-//! What moves in a place: time, wind, what swings, what drifts, and what has been poked.
+//! What moves in a place: time, wind, what swings, what drifts, what has been poked and
+//! which event runs.
 
 use super::Clock;
+use super::canvas::Sheet;
+use super::director::Director;
 use super::math::{Spring, hash};
 
 const DRIFTERS: usize = 12;
 // Long ago, so that nothing of a poke shows.
-const NEVER: f64 = -9.0;
+const NEVER: f64 = -99.0;
 const CAT_LINKS: usize = 5;
+// Springs and counters a place drives itself.
+const OWN: usize = 4;
 
 /// Everything that swings.
 #[derive(Default)]
@@ -14,6 +19,13 @@ pub(super) struct Springs {
     pub(super) cloth: Spring,
     pub(super) wire: Spring,
     pub(super) cat_tail: [Spring; CAT_LINKS],
+    /// A board hanging from two rods.
+    pub(super) sign: Spring,
+    pub(super) bell: Spring,
+    /// Two hanging lamps.
+    pub(super) lamp: [Spring; 2],
+    /// For the place's `tick`.
+    pub(super) own: [Spring; OWN],
 }
 
 #[derive(Default)]
@@ -23,8 +35,15 @@ pub(super) struct Scene {
     pub(super) wind: f64,
     /// Where an animal looks, -1 left to 1 right.
     pub(super) gaze_x: f64,
+    /// How far the person in front is up in a hop, negative upwards.
+    pub(super) hop: f64,
     pub(super) clock: Clock,
     pub(super) springs: Springs,
+    /// For the place's `tick`: angles of what turns, and the like.
+    pub(super) own: [f64; OWN],
+    /// What the place's `still` painted to keep.
+    pub(super) sheets: Vec<Sheet>,
+    pub(super) director: Director,
     /// Positions of what the wind carries; none before the first step.
     pub(super) drift: [Option<[f64; 2]>; DRIFTERS],
     pokes: Vec<(&'static str, f64)>,
@@ -42,12 +61,29 @@ impl Scene {
         self.t - poked.map_or(NEVER, |p| p.1)
     }
 
+    /// Seconds since the place's event `name` started, or -1 while it is not running.
+    pub(super) fn event(&self, name: &str) -> f64 {
+        self.director.on(name, self.t)
+    }
+
+    /// How many events have started, to vary one from the next.
+    #[allow(dead_code)]
+    pub(super) fn turn(&self) -> usize {
+        self.director.turn()
+    }
+
     /// Lets everything swing and drift for `dt` seconds after `t` has advanced.
     pub(super) fn swing(&mut self, dt: f64) {
         let (t, w) = (self.t, self.wind);
         let s = &mut self.springs;
         s.cloth.to(w, dt, 24.0, 2.4);
         s.wire.to(w * 1.3, dt, 14.0, 1.2);
+        s.sign.to(w * 2.4, dt, 30.0, 1.5);
+        s.bell.to((t * 2.6).sin() * 0.6, dt, 90.0, 3.0);
+        for (i, lamp) in s.lamp.iter_mut().enumerate() {
+            let out_of_step = if i == 0 { -0.2 } else { 0.2 };
+            lamp.to(w * 5.0 + out_of_step, dt, 9.0 - i as f64, 0.7);
+        }
 
         let mut u = (t * 1.4).sin() * 0.13;
         for link in &mut s.cat_tail {
