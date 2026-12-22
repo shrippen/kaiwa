@@ -11,6 +11,7 @@
 //!   system time in the local time zone.
 
 pub mod cost;
+pub mod daily;
 #[cfg(any(test, feature = "demo"))]
 mod demo;
 #[cfg(feature = "speech")]
