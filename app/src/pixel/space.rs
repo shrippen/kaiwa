@@ -67,7 +67,6 @@ impl Camera {
     }
 
     /// The nearest `z` a side wall's or floor's picture still grows to.
-    #[allow(dead_code)]
     pub(super) const fn near(self, near: f64) -> Self {
         Self { near, ..self }
     }

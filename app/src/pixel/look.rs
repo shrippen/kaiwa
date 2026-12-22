@@ -46,6 +46,10 @@ pub(super) enum Mat {
     Cat,
     Sky,
     Moon,
+    /// The white of a train.
+    Body,
+    /// The glass of a display.
+    Screen,
     Own(Hex),
 }
 
@@ -87,6 +91,8 @@ const BASES: &[(Mat, Hex)] = &[
     (Mat::Purple, 0xd3869b),
     (Mat::Cream, 0xebdbb2),
     (Mat::Cat, 0xd9893a),
+    (Mat::Body, 0xebdbb2),
+    (Mat::Screen, 0x142a24),
 ];
 
 impl Mat {

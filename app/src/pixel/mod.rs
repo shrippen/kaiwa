@@ -104,7 +104,11 @@ impl PlaceId {
     // `None` until the place is drawn.
     fn get(self) -> Option<&'static places::Place> {
         match self {
+            PlaceId::Klinik => Some(&places::klinik::KLINIK),
+            PlaceId::Bahnhof => Some(&places::bahnhof::BAHNHOF),
+            PlaceId::Buero => Some(&places::buero::BUERO),
             PlaceId::Klassenzimmer => Some(&places::klassenzimmer::KLASSENZIMMER),
+            PlaceId::Laden => Some(&places::laden::LADEN),
             PlaceId::Konbini => Some(&places::konbini::KONBINI),
             _ => None,
         }

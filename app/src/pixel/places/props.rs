@@ -55,6 +55,11 @@ pub(in crate::pixel) fn clock_face(
 /// The beckoning shop cat sitting at `(x, y)`. Jumps and says hello when the secret `cat`
 /// is poked.
 pub(in crate::pixel) fn cat(c: &mut Canvas, scene: &Scene, x: f64, y: f64) {
+    cat_with_coat(c, scene, [x, y], Mat::Cat);
+}
+
+/// [`cat`] with fur of another colour.
+pub(in crate::pixel) fn cat_with_coat(c: &mut Canvas, scene: &Scene, [x, y]: [f64; 2], coat: Mat) {
     let t = scene.t;
     let e = scene.since("cat");
     let jump = if e < 0.9 {
@@ -74,15 +79,15 @@ pub(in crate::pixel) fn cat(c: &mut Canvas, scene: &Scene, x: f64, y: f64) {
     let blink = t % 4.3 < 0.16 || (e > 1.0 && e < 2.2);
     let look = (scene.gaze_x * 1.4).clamp(-1.0, 1.0);
 
-    cat_tail(c, scene, x, y_now);
-    cat_body(c, x, y_now, breath, look, t);
+    cat_tail(c, scene, [x, y_now], coat);
+    cat_body(c, [x, y_now], breath, look, t, coat);
     cat_face(c, x, y_now, blink, look);
     if e < 1.8 {
         c.say("にゃ！", x + 7.0, y_now - 31.0);
     }
 }
 
-fn cat_tail(c: &mut Canvas, scene: &Scene, x: f64, y: f64) {
+fn cat_tail(c: &mut Canvas, scene: &Scene, [x, y]: [f64; 2], coat: Mat) {
     let mut p = (x - 5.0, y - 1.0);
     let mut a = 2.7;
     let mut tail = vec![p.0, p.1];
@@ -91,11 +96,11 @@ fn cat_tail(c: &mut Canvas, scene: &Scene, x: f64, y: f64) {
         p = (p.0 + f64::cos(a) * 2.6, p.1 + f64::sin(a) * -2.6);
         tail.extend([p.0, p.1]);
     }
-    c.stroke(&tail, 1.8, paint(Mat::Cat, 0.45).on(9), &flat);
+    c.stroke(&tail, 1.8, paint(coat, 0.45).on(9), &flat);
 }
 
-fn cat_body(c: &mut Canvas, x: f64, y: f64, br: f64, look: f64, t: f64) {
-    let fur = |light| paint(Mat::Cat, light).on(9);
+fn cat_body(c: &mut Canvas, [x, y]: [f64; 2], br: f64, look: f64, t: f64, coat: Mat) {
+    let fur = |light| paint(coat, light).on(9);
     #[rustfmt::skip]
     let body = [[
         x - 6.0, y, x - 5.5, y - 7.0 - br, x - 1.0, y - 11.0 - br, x + 3.4, y - 9.0, x + 4.4, y,

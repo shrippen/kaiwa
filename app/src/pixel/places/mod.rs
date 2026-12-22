@@ -76,8 +76,12 @@
 //! [`Canvas::placed`]: super::canvas::Canvas::placed
 //! [`Canvas::say`]: super::canvas::Canvas::say
 
+pub(super) mod bahnhof;
+pub(super) mod buero;
 pub(super) mod klassenzimmer;
+pub(super) mod klinik;
 pub(super) mod konbini;
+pub(super) mod laden;
 pub(super) mod props;
 
 use super::canvas::{Canvas, Shade, Sheet, flat, paint};
