@@ -91,9 +91,11 @@ pub fn cards(
     let Some(next) = next.and_then(|id| st.scenarios.get(&id)) else {
         return Ok(cards);
     };
-    let name = next.name.clone();
-    let mut waiting = line(next, lang);
-    waiting["name"] = json!(name.unwrap_or_else(|| lang.pick("Figur", "Character").into()));
+    // Name, role, face and place of who waits, with their line.
+    let mut waiting = crate::face::figure_view(next, lang);
+    for (key, value) in line(next, lang).as_object().into_iter().flatten() {
+        waiting[key] = value.clone();
+    }
     cards["sentence"] = sentence(st, next, now, lang)?;
     cards["waiting"] = waiting;
     Ok(cards)
@@ -125,6 +127,18 @@ mod tests {
         assert_eq!(s["markup"], w["markup"]);
         assert!(!s["meaning"].as_str().unwrap().is_empty(), "{s}");
         assert!(w["name"].as_str().unwrap().contains('·'), "{w}");
+    }
+
+    /// The start page draws who waits in its place (/LF607/).
+    #[test]
+    fn the_waiting_character_has_face_place_and_role() {
+        let b = crate::TempBackend::new("daily-figure", false).unwrap();
+        let w = cards(&b, &course(&b), crate::now(), Lang::En, false).unwrap()["waiting"].clone();
+        let next = &b.scenarios["n5-01-aisatsu"];
+        assert_eq!(w["face"].as_str(), next.face.as_deref(), "{w}");
+        assert_eq!(w["place"].as_str(), next.place.as_deref(), "{w}");
+        let role = next.role.as_ref().unwrap().get(Lang::En);
+        assert_eq!(w["role"], role, "{w}");
     }
 
     #[test]
