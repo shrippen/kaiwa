@@ -1,20 +1,20 @@
 //! The learning path view (/LF600/): the content of the path page as JSON.
 
 use kaiwa_core::Lang;
-use kaiwa_core::curriculum::{NodeState, UnitNode};
+use kaiwa_core::curriculum::{NodeState, ScenarioNode, UnitNode};
 use serde_json::{Value, json};
 
 use crate::Backend;
 use crate::views::scenario_title;
 
-/// Locked units a level shows before the rest folds into one button.
-const LOCKED_SHOWN: usize = 3;
-
 /// The learning path (/LF600/): one group per unit with its scenarios, state, due reviews and
 /// the unit titles that lock it, in one section per level („N5 · A1“, Q-03).
-/// `[{ "level", "units": [{ "id", "number", "title", "canDo", "state", "scenarios", "due",
-/// "note", "open", "review", "showCanDo", "showScenarios", "folded" }], "foldedCount",
-/// "foldedNames" }]`. `open` is what a click does: `{"scenario": id}`, `{"review": unit}` or
+/// `[{ "level", "header", "progress", "units": [{ "id", "number", "title", "canDo", "state",
+/// "scenarios", "due", "badge", "place", "note", "open", "review", "showCanDo",
+/// "showScenarios", "folded" }], "foldedCount", "foldedNames" }]`. `header` is „N5 · A1 ·
+/// 2 von 16 Einheiten“ and `progress` the done share 0..1 for its bar; every locked unit is
+/// `folded` (one line „+ 6 gesperrt“ that opens, /LF600/); `badge` is „2 fällig“ or empty and
+/// `place` the image name of the scenario to do next (/LF119/); scenarios carry their `place`. `open` is what a click does: `{"scenario": id}`, `{"review": unit}` or
 /// null; scenarios carry their `label` and button `emphasis`; `review` is a button of its own
 /// with its label. `note` is the line after the title:
 /// the due reviews of a done unit, „Als nächstes“, or what unlocks a locked one; `canDo` is a
@@ -27,13 +27,11 @@ pub fn path(st: &Backend) -> anyhow::Result<Value> {
     let today = crate::now().day();
     let units = st.curriculum.path(&learning.course, lang);
     let mut levels: Vec<Value> = Vec::new();
-    let mut locked_seen = 0;
     let mut folded: Vec<String> = Vec::new();
     for unit in &units {
         let level = unit.level.clone().unwrap_or_default();
         if levels.last().is_none_or(|l| l["level"] != level.as_str()) {
-            close_level(levels.last_mut(), &mut folded);
-            locked_seen = 0;
+            close_level(levels.last_mut(), &mut folded, lang);
             levels
                 .push(json!({ "level": level, "units": [], "foldedCount": 0, "foldedNames": "" }));
         }
@@ -43,25 +41,32 @@ pub fn path(st: &Backend) -> anyhow::Result<Value> {
             .count();
         let mut node = unit_group(st, &units, unit, due, lang);
         if unit.state == NodeState::Locked {
-            locked_seen += 1;
-            if locked_seen > LOCKED_SHOWN {
-                node["folded"] = json!(true);
-                folded.push(unit.title.clone());
-            }
+            node["folded"] = json!(true);
+            folded.push(unit.title.clone());
         }
         if let Some(list) = levels.last_mut().and_then(|l| l["units"].as_array_mut()) {
             list.push(node);
         }
     }
-    close_level(levels.last_mut(), &mut folded);
+    close_level(levels.last_mut(), &mut folded, lang);
     Ok(Value::Array(levels))
 }
 
-/// Writes what folded into the level just ended, and starts the next count.
-fn close_level(level: Option<&mut Value>, folded: &mut Vec<String>) {
+/// Writes what folded into the level just ended and its progress, and starts the next count.
+fn close_level(level: Option<&mut Value>, folded: &mut Vec<String>, lang: Lang) {
     let Some(level) = level else {
         return;
     };
+    let units = level["units"].as_array().map_or(&[][..], Vec::as_slice);
+    let total = units.len();
+    let done = units.iter().filter(|u| u["state"] == "done").count();
+    let (of, word) = lang.pick(("von", "Einheiten"), ("of", "units"));
+    let progress = format!("{done} {of} {total} {word}");
+    level["header"] = match level["level"].as_str() {
+        Some("") | None => json!(progress),
+        Some(name) => json!(format!("{name} · {progress}")),
+    };
+    level["progress"] = json!(done as f64 / total.max(1) as f64);
     level["foldedCount"] = json!(folded.len());
     level["foldedNames"] = json!(folded.join(", "));
     folded.clear();
@@ -102,6 +107,7 @@ fn unit_group(st: &Backend, units: &[UnitNode], unit: &UnitNode, due: usize, lan
         _ => String::new(),
     };
     let open = click(unit, done && due > 0);
+    let place = next_scenario(unit).and_then(|s| place_of(st, &s.id));
     json!({
         "id": unit.id,
         "number": unit.id.to_uppercase(),
@@ -113,6 +119,8 @@ fn unit_group(st: &Backend, units: &[UnitNode], unit: &UnitNode, due: usize, lan
         "showScenarios": !locked,
         "review": review,
         "due": due,
+        "badge": due_badge(due, lang),
+        "place": place,
         "open": open,
         "note": note,
         "folded": false,
@@ -132,7 +140,7 @@ fn scenario_buttons(st: &Backend, unit: &UnitNode, lang: Lang) -> Vec<Value> {
                 NodeState::Current => (title, "primary"),
                 _ => (title, "normal"),
             };
-            json!({ "id": sc.id, "label": label, "emphasis": emphasis })
+            json!({ "id": sc.id, "label": label, "emphasis": emphasis, "place": place_of(st, &sc.id) })
         })
         .collect()
 }
@@ -146,12 +154,28 @@ fn click(unit: &UnitNode, review: bool) -> Value {
     if review {
         return json!({ "review": unit.id });
     }
-    let first = unit
-        .scenarios
+    next_scenario(unit).map_or(Value::Null, |s| json!({ "scenario": s.id }))
+}
+
+/// „2 fällig“ for the unit's card; empty where nothing is due.
+fn due_badge(due: usize, lang: Lang) -> String {
+    if due == 0 {
+        return String::new();
+    }
+    lang.pick(format!("{due} fällig"), format!("{due} due"))
+}
+
+/// The scenario still to do (all done: the first, to play it again).
+fn next_scenario(unit: &UnitNode) -> Option<&ScenarioNode> {
+    unit.scenarios
         .iter()
         .find(|s| s.state != NodeState::Done)
-        .or(unit.scenarios.first());
-    first.map_or(Value::Null, |s| json!({ "scenario": s.id }))
+        .or(unit.scenarios.first())
+}
+
+/// The image name of the scenario's place (/LF119/), from the scenario's data.
+fn place_of(st: &Backend, id: &str) -> Option<String> {
+    st.scenarios.get(id).and_then(|s| s.place.clone())
 }
 
 /// What unlocks a locked unit, by the names the path shows: „nach An der Konbini (N5-04)“;
@@ -375,13 +399,13 @@ mod tests {
             )
         );
 
-        // At most three locked units of a level show; the rest folds, named.
+        // Every locked unit of a level folds into one line, named.
         let levels = path(&b).unwrap();
         for level in levels.as_array().unwrap() {
             let units = level["units"].as_array().unwrap();
             let locked: Vec<&Value> = units.iter().filter(|u| u["state"] == "locked").collect();
             let folded = locked.iter().filter(|u| u["folded"] == true).count();
-            assert_eq!(folded, locked.len().saturating_sub(3), "{level}");
+            assert_eq!(folded, locked.len(), "{level}");
             assert_eq!(level["foldedCount"], folded);
             let names: Vec<&str> = locked
                 .iter()
@@ -397,5 +421,74 @@ mod tests {
                 .iter()
                 .any(|l| l["foldedCount"].as_u64() > Some(0))
         );
+    }
+
+    #[test]
+    fn a_level_counts_its_done_units_for_the_header_and_bar() {
+        let b = crate::TempBackend::new("path-header", false).unwrap();
+        let first = b.curriculum.units[0].clone();
+        let mut l = b.store.learning().unwrap();
+        l.course.scenarios_done.extend(first.scenarios.clone());
+        b.store.set_learning(&l).unwrap();
+        let levels = path(&b).unwrap();
+        let level = &levels[0];
+        let total = level["units"].as_array().unwrap().len();
+        assert_eq!(
+            level["header"],
+            format!("N5 · A1 · 1 von {total} Einheiten")
+        );
+        let share = level["progress"].as_f64().unwrap();
+        assert!((share - 1.0 / total as f64).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_unit_has_a_due_badge_and_the_place_of_its_next_talk() {
+        let b = crate::TempBackend::new("path-place", false).unwrap();
+        let units = path_units(&b);
+        let current = units.iter().find(|u| u["state"] == "current").unwrap();
+        assert_eq!(current["badge"], "");
+        let id = current["open"]["scenario"].as_str().unwrap();
+        assert_eq!(current["place"], b.scenarios[id].place.clone().unwrap());
+        assert!(
+            current["scenarios"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|s| s["place"].is_string())
+        );
+
+        let first = b.curriculum.units[0].clone();
+        let mut l = b.store.learning().unwrap();
+        l.course.scenarios_done.extend(first.scenarios.clone());
+        b.store.set_learning(&l).unwrap();
+        for text in ["はじめまして", "おはよう"] {
+            let mut item = kaiwa_core::srs::Item::new(
+                text,
+                kaiwa_core::srs::ItemKind::Phrase,
+                kaiwa_core::srs::Source::NewWord,
+                crate::now(),
+            );
+            item.unit = Some(first.id.clone());
+            item.due = crate::now().day();
+            b.store.put_item(&item).unwrap();
+        }
+        assert_eq!(path_units(&b)[0]["badge"], "2 fällig");
+    }
+
+    /// /LF119/: every scenario names a place whose image is in the app's assets.
+    #[test]
+    fn every_scenario_has_an_existing_place_image() {
+        let b = crate::TempBackend::new("path-images", false).unwrap();
+        let assets =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/assets/places");
+        assert!(!b.scenarios.is_empty());
+        for (id, sc) in &b.scenarios {
+            let place = sc
+                .place
+                .as_deref()
+                .unwrap_or_else(|| panic!("{id}: no place"));
+            let file = assets.join(format!("{place}.svg"));
+            assert!(file.exists(), "{id}: no image {}", file.display());
+        }
     }
 }

@@ -1,0 +1,16 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/kaiwa">
+  <file>places/bahnhof.svg</file>
+  <file>places/buero.svg</file>
+  <file>places/cafe.svg</file>
+  <file>places/klassenzimmer.svg</file>
+  <file>places/klinik.svg</file>
+  <file>places/konbini.svg</file>
+  <file>places/laden.svg</file>
+  <file>places/matsuri.svg</file>
+  <file>places/restaurant.svg</file>
+  <file>places/strasse.svg</file>
+  <file>places/unterkunft.svg</file>
+  <file>places/zuhause.svg</file>
+</qresource>
+</RCC>

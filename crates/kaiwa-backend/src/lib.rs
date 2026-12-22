@@ -32,6 +32,7 @@ pub mod profiles;
 pub mod recordings;
 pub mod reminder;
 mod review;
+mod round;
 #[cfg(feature = "sim")]
 pub mod seed;
 pub mod settings;
@@ -334,6 +335,8 @@ pub struct Backend {
     spare: bool,
     /// Sync secrets of a profile without a keyring home, for this run only (`sync.rs`).
     sync_secrets: Mutex<BTreeMap<&'static str, String>>,
+    /// Today's review round (`round.rs`).
+    round: Mutex<round::Round>,
 }
 
 impl Backend {
@@ -456,6 +459,7 @@ impl Backend {
             troubles: Mutex::new(Vec::new()),
             spare: false,
             sync_secrets: Mutex::default(),
+            round: Mutex::default(),
         })
     }
 }

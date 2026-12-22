@@ -23,10 +23,11 @@ import "."
  * from `stepText` and `stateNames`, an app sets its translations once.
  *
  * `reached` (default none) lists steps that are done whatever their place, for goals met in any
- * order: such a step looks done and is heard as done, the current step keeps its marks. `celebrate(index, text, author)`
- * pulses one step once (a halo in the positive colour; nothing moves with `KanteStyle.animate`
- * off) and shows `text` in a small card under the steps for `cheerTime` ms, over the author's
- * name when given. A screen reader hears the card once, when it appears.
+ * order: such a step looks done and is heard as done (a current one "aktuell, erledigt"), the
+ * current step keeps its marks. `celebrate(index, text, author)` pulses one step once (a halo in
+ * the positive colour; no pulse with `KanteStyle.animate` off) and shows `text` for `cheerTime`
+ * ms in a small card over what lies under the steps, over the author's name when given. The
+ * card takes no room: nothing moves. A screen reader hears it once, when it appears.
  *
  * Narrower than all labels need (a width set by a layout, e.g. half a laptop screen): only
  * the current step keeps its label, the others show their sign (Kante 1.39, `compact`).
@@ -104,7 +105,7 @@ Item {
     readonly property alias count: repeater.count
 
     implicitWidth: fullWidth
-    implicitHeight: row.implicitHeight + (bubble.visible ? bubble.height + KanteStyle.unit(8) : 0)
+    implicitHeight: row.implicitHeight
 
     Accessible.role: Accessible.List
 
@@ -133,6 +134,8 @@ Item {
                 required property int index
                 required property var modelData
                 objectName: "step" + index
+                // The pulsing step's halo stays above its neighbours.
+                z: steps._pulse === index ? 1 : 0
                 readonly property bool passed: index < steps.current
                 readonly property bool skippedStep: passed && (steps.skipped || []).indexOf(index) >= 0
                 readonly property bool reachedStep: (steps.reached || []).indexOf(index) >= 0
@@ -165,7 +168,7 @@ Item {
                 Accessible.role: steps.clickable ? Accessible.Button : Accessible.ListItem
                 Accessible.onPressAction: choose()
                 Accessible.name: steps.stepText.arg(index + 1).arg(steps.model ? steps.model.length : 0) + ": " + modelData
-                                 + ", " + (failed && now ? stateWord("current") + ", " : "") + stateWord(stateKey)
+                                 + ", " + (now && stateKey !== "current" ? stateWord("current") + ", " : "") + stateWord(stateKey)
 
                 Rectangle { anchors.fill: parent; color: KanteStyle.cardColor }
                 Connections {
@@ -278,9 +281,10 @@ Item {
         }
     }
 
-    // The text of `celebrate`, under the steps.
+    // The text of `celebrate`, laid over what is under the steps.
     Item {
         id: bubble
+        z: 100
         visible: cheerText.text.length > 0
         y: row.implicitHeight + KanteStyle.unit(8)
         width: Math.min(Math.max(cheerText.implicitWidth, authorText.implicitWidth) + KanteStyle.unit(32),

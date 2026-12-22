@@ -18,6 +18,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "theo_ui_en" => ui_en(root),
         "lena_retention" => retention(),
         "hinnerk_gamification_off" => gamification_off(root),
+        "mara_review_round" => crate::round::review_round(),
         "hinnerk_a11y_names" => a11y_names(root),
         "hinnerk_targets" => targets(root),
         "theo_keyboard" => keyboard(root),

@@ -48,6 +48,9 @@ pub struct Scenario {
     pub id: String,
     /// The curriculum unit it belongs to, by its id (`n5-04`), or `frei` for free talk.
     pub unit: String,
+    /// Where it plays, by the name of its image (`konbini`, `bahnhof`; /LF119/).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<String>,
     /// The character's name as the conversation shows it, e.g. "田中 · Tanaka".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
