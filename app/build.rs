@@ -6,6 +6,8 @@ fn main() {
         "qml/ConversationPage.qml",
         "qml/StartPage.qml",
         "qml/StartCards.qml",
+        "qml/StartWeek.qml",
+        "qml/StartSurprise.qml",
         "qml/WeekChart.qml",
         "qml/PathPage.qml",
         "qml/PathLevel.qml",

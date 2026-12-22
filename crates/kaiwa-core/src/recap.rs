@@ -1,0 +1,125 @@
+//! The rules of two offers on the start page: the Monday review of last week (/LF612/) and
+//! the surprise talk (/LF609/). The backend gathers the figures; what counts is decided here.
+
+use std::collections::BTreeMap;
+
+use crate::clock::Day;
+use crate::scenario::Register;
+
+/// Monday is weekday 0 (`Day::weekday`).
+const MONDAY: u32 = 0;
+const WEEK_DAYS: i64 = 7;
+
+/// The kind of mistake that fell most from the week before to the week of the review: the
+/// biggest drop, ties by name. `None` when none fell.
+pub fn fell_most(before: &BTreeMap<String, u32>, week: &BTreeMap<String, u32>) -> Option<String> {
+    before
+        .iter()
+        .filter_map(|(kind, was)| {
+            let now = week.get(kind).copied().unwrap_or(0);
+            was.checked_sub(now)
+                .filter(|drop| *drop > 0)
+                .map(|drop| (drop, kind))
+        })
+        .max_by(|(a, ka), (b, kb)| a.cmp(b).then(kb.cmp(ka)))
+        .map(|(_, kind)| kind.clone())
+}
+
+/// The character that came up most among `names`, one per talk; ties go to the first name
+/// in alphabetical order. `None` without a talk.
+pub fn favourite(names: &[String]) -> Option<&str> {
+    let mut count: BTreeMap<&str, usize> = BTreeMap::new();
+    for n in names {
+        *count.entry(n).or_default() += 1;
+    }
+    // `max_by_key` keeps the last maximum; reversed, the alphabetically first wins.
+    count
+        .into_iter()
+        .rev()
+        .max_by_key(|(_, n)| *n)
+        .map(|(name, _)| name)
+}
+
+/// The character's line of praise, in the register they speak.
+pub fn praise(register: Register) -> &'static str {
+    match register {
+        Register::Casual => "がんばったね！",
+        Register::Polite | Register::Keigo => "よくがんばりましたね。",
+    }
+}
+
+/// The week the Monday review covers, as (first day, day after the last), when `today` is a
+/// Monday: the Monday of last week up to this Monday.
+pub fn last_week(today: Day) -> Option<(Day, Day)> {
+    (today.weekday() == MONDAY).then(|| (today.plus(-WEEK_DAYS), today))
+}
+
+/// Whether the review shows on `today`: on a Monday, unless it was hidden that Monday.
+pub fn review_open(today: Day, hidden: Option<Day>) -> bool {
+    today.weekday() == MONDAY && hidden != Some(today)
+}
+
+/// The scenario the day's surprise talks on: one of the `done` ones (sorted), by the day.
+/// `None` without one.
+pub fn surprise_pick(done: &[String], today: Day) -> Option<&str> {
+    let n = i64::try_from(done.len()).ok().filter(|n| *n > 0)?;
+    let at = usize::try_from(today.0.rem_euclid(n)).ok()?;
+    done.get(at).map(String::as_str)
+}
+
+/// Whether the surprise is on offer: not used today and the daily goal still open.
+pub fn surprise_open(today: Day, used: Option<Day>, goal_met: bool) -> bool {
+    used != Some(today) && !goal_met
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn kinds(v: &[(&str, u32)]) -> BTreeMap<String, u32> {
+        v.iter().map(|(k, n)| (k.to_string(), *n)).collect()
+    }
+
+    #[test]
+    fn the_biggest_drop_wins_and_a_rise_never() {
+        let before = kinds(&[("particle", 5), ("counter", 3), ("polite", 1)]);
+        let week = kinds(&[("particle", 4), ("counter", 0), ("polite", 4)]);
+        assert_eq!(fell_most(&before, &week).as_deref(), Some("counter"));
+        let worse = kinds(&[("particle", 6)]);
+        assert_eq!(fell_most(&kinds(&[("particle", 5)]), &worse), None);
+        assert_eq!(fell_most(&kinds(&[]), &kinds(&[("particle", 1)])), None);
+    }
+
+    #[test]
+    fn the_favourite_is_the_most_frequent_then_the_first_by_name() {
+        let n = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(favourite(&n(&["b", "a", "b"])), Some("b"));
+        assert_eq!(favourite(&n(&["b", "a"])), Some("a"));
+        assert_eq!(favourite(&n(&[])), None);
+    }
+
+    #[test]
+    fn the_review_is_a_mondays_until_hidden() {
+        let monday = Day(4);
+        assert_eq!(monday.weekday(), MONDAY);
+        assert!(review_open(monday, None));
+        assert!(review_open(monday, Some(monday.plus(-7))));
+        assert!(!review_open(monday, Some(monday)));
+        assert!(!review_open(monday.plus(1), None));
+        assert_eq!(last_week(monday), Some((monday.plus(-7), monday)));
+        assert_eq!(last_week(monday.plus(3)), None);
+    }
+
+    #[test]
+    fn the_surprise_picks_by_the_day_and_needs_an_open_goal() {
+        let done = vec!["a".to_string(), "b".to_string()];
+        let day = Day(10);
+        assert_ne!(surprise_pick(&done, day), surprise_pick(&done, day.plus(1)));
+        assert_eq!(surprise_pick(&done, day), surprise_pick(&done, day.plus(2)));
+        assert_eq!(surprise_pick(&[], day), None);
+        assert!(surprise_open(day, None, false));
+        assert!(!surprise_open(day, Some(day), false));
+        assert!(surprise_open(day, Some(day.plus(-1)), false));
+        assert!(!surprise_open(day, None, true));
+    }
+}

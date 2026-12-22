@@ -10,7 +10,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 |---|---|---|---|---|---|
 | Muss | 53 | 19 | 5 | 3 | 0 |
 | Soll | 14 | 7 | 9 | 0 | 0 |
-| Kann | 2 | 0 | 2 | 1 | 0 |
+| Kann | 4 | 0 | 1 | 1 | 0 |
 
 | ID | Prio | Anforderung | Code | Stand | Prüfregeln |
 |---|---|---|---|---|---|
@@ -86,9 +86,10 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF606/ | M | Es gibt keine Herzen, Leben oder Sperren nach Fehlern. | core | geprüft | 1 von 1 automatisch grün: `hinnerk_no_hearts` |
 | /LF607/ | S | Satz des Tages auf der Startseite: ein Satz aus der nächsten Einheit … | app, backend | geprüft | 1 von 1 automatisch grün: `mara_day_sentence` |
 | /LF608/ | S | Rückblick am Ende eines Gesprächs: die eigenen Sätze, die ohne Hilfe … | – | offen | – |
-| /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | – | offen | – |
+| /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_surprise` |
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_progress`, `mara_week_chart` |
 | /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | – | offen | – |
+| /LF612/ | K | Wochenrückblick: Montags zeigt die Startseite eine Karte „Letzte … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_week_review` |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_no_pressure` |
 | /LF700/ | K | Sync zwischen Geräten über eine Ende-zu-Ende-verschlüsselte Datei auf … | app, backend, sync | geprüft | 1 von 1 automatisch grün: `jonas_sync` |
 | /LF710/ | M | Export aller eigenen Daten (Profil, Verlauf, Wiederholung) als offene … | app, backend, store, sync | geprüft | 3 von 3 automatisch grün: `lena_delete`, `lena_export`, `lena_import` |

@@ -8,7 +8,8 @@ import "lang.js" as Lang
 // on the path, the reviews that are due (/LF230/, /LF231/) and free talk on the left; the daily
 // goal, the streak and XP (/LF601/, /LF602/, without them when gamification is off, /LF605/)
 // and the week's minutes on the right. Below the review: the sentence of the day and the
-// character who waits (/LF607/). In a compact window the columns stack.
+// character who waits (/LF607/). On Mondays last week on top (/LF612/), and once a day the
+// surprise talk (/LF609/). In a compact window the columns stack.
 QQC2.ScrollView {
     id: page
     required property var kaiwa
@@ -33,6 +34,15 @@ QQC2.ScrollView {
             Layout.leftMargin: KanteStyle.unit(18)
             text: page.today.name ? page.t("Hallo, " + page.today.name, "Hello, " + page.today.name) : page.t("Heute", "Today")
             pageTitle: true
+        }
+
+        // Last week, on Mondays (/LF612/).
+        StartWeek {
+            Layout.fillWidth: true
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.rightMargin: KanteStyle.unit(18)
+            kaiwa: page.kaiwa
+            info: page.today.cards ? page.today.cards.weekReview || undefined : undefined
         }
 
         // Without a tutor there are no conversations (Q-15): the way to set one up comes first.
@@ -139,6 +149,14 @@ QQC2.ScrollView {
                             onClicked: page.talk(page.today.next.id, false)
                         }
                     }
+                }
+
+                // The surprise talk (/LF609/): a short talk, started like the others.
+                StartSurprise {
+                    Layout.fillWidth: true
+                    kaiwa: page.kaiwa
+                    info: page.today.cards ? page.today.cards.surprise || undefined : undefined
+                    onAnswered: talk => page.talk(talk, false)
                 }
 
                 // Reviews (/LF230/); after a break a short refresher (/LF231/).

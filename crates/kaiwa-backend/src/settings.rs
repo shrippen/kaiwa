@@ -6,7 +6,7 @@
 use kaiwa_core::Event;
 use kaiwa_core::Lang;
 use kaiwa_core::choices::{COST_STEPS, GOAL_STEPS, KEEP_STEPS, REMINDER_STEPS, UNLOAD_STEPS};
-use kaiwa_core::clock::Moment;
+use kaiwa_core::clock::{Day, Moment};
 use kaiwa_core::learner::Skill;
 use kaiwa_core::progress::DailyGoal;
 use kaiwa_store::{Profile, Script, SyncPlace};
@@ -126,6 +126,18 @@ fn apply_rest(p: &mut Profile, key: Key, value: &str) {
     }
 }
 
+/// The day an offer of the start page was used up (/LF612/, /LF609/): `value` is its number.
+/// Whether `key` is one of the two.
+fn set_offer_day(p: &mut Profile, key: Key, value: &str) -> bool {
+    let day = value.parse().ok().map(Day);
+    match key {
+        Key::WeekHidden => p.week_hidden = day.or(p.week_hidden),
+        Key::SurpriseUsed => p.surprise_used = day.or(p.surprise_used),
+        _ => return false,
+    }
+    true
+}
+
 /// The place to sync with: a folder or a WebDAV folder; whether `key` is one of the place's.
 /// The fields may come in any order: a user name alone makes a WebDAV place without address,
 /// and a blank field ends only a place of its own kind.
@@ -241,7 +253,10 @@ impl Backend {
         let p = self
             .store
             .update_profile(|p| {
-                if !apply_look(p, key, value) && !set_sync(p, key, value.trim()) {
+                if !apply_look(p, key, value)
+                    && !set_sync(p, key, value.trim())
+                    && !set_offer_day(p, key, value)
+                {
                     apply_rest(p, key, value);
                 }
             })
