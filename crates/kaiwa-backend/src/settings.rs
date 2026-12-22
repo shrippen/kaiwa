@@ -9,7 +9,7 @@ use kaiwa_core::choices::{COST_STEPS, GOAL_STEPS, KEEP_STEPS, REMINDER_STEPS, UN
 use kaiwa_core::clock::{Day, Moment};
 use kaiwa_core::learner::Skill;
 use kaiwa_core::progress::DailyGoal;
-use kaiwa_store::{FaceLook, Profile, Script, SyncPlace};
+use kaiwa_store::{Profile, Script, SyncPlace};
 use serde_json::json;
 
 use crate::Backend;
@@ -74,7 +74,6 @@ fn apply_look(p: &mut Profile, key: Key, value: &str) -> bool {
         Key::HandsFree => p.hands_free = on(value),
         Key::Script => p.script = script_of(value),
         Key::Style => p.style = value.parse().unwrap_or(0).min(STYLE_MAX),
-        Key::FaceLook => p.face_look = FaceLook::parse(value).unwrap_or(p.face_look),
         Key::UiLang => p.ui_lang = Lang::of(value),
         Key::Name => p.name = value.to_string(),
         Key::TextScale => {
@@ -185,8 +184,8 @@ impl From<JournalError> for SettingError {
 }
 
 impl Backend {
-    /// Changes one setting: goal, gamification, feedback, script, endPause, style, faceLook,
-    /// uiLang, reminder, unloadAfter, costLimit, moraHints, handsFree, textScale, keepRecordings,
+    /// Changes one setting: goal, gamification, feedback, script, endPause, style, uiLang,
+    /// reminder, unloadAfter, costLimit, moraHints, handsFree, textScale, keepRecordings,
     /// name, tutorProvider (a preset id), tutorModel, tutorBase, microphone.
     pub fn set_setting(&self, key: &str, value: &str, now: Moment) -> Result<(), SettingError> {
         let Some(k) = Key::parse(key) else {
@@ -487,9 +486,6 @@ mod tests {
     fn switches_are_on_only_for_true() {
         let b = backend("switch");
         assert!(set(&b, "gamification", "true").gamification);
-        assert_eq!(set(&b, "faceLook", "neon").face_look, FaceLook::Neon);
-        assert_eq!(set(&b, "faceLook", "comic").face_look, FaceLook::Neon);
-        assert_eq!(set(&b, "faceLook", "pixel").face_look, FaceLook::Pixel);
         assert!(!set(&b, "gamification", "1").gamification);
         assert!(set(&b, "moraHints", "true").mora_hints);
         assert!(!set(&b, "moraHints", "false").mora_hints);

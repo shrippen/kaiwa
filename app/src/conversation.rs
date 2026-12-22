@@ -56,8 +56,6 @@ pub mod qobject {
         #[qproperty(QString, scenario)]
         /// The character as the page draws it (/LF118/): JSON `{ name, role, face }`.
         #[qproperty(QString, figure)]
-        /// How the faces are drawn (/LF118/): "pixel" or "neon".
-        #[qproperty(QString, face_look, cxx_name = "faceLook")]
         /// The character's mouth while it speaks (/LF118/): JSON `{ amp, open, wide, round }`,
         /// "" when silent.
         #[qproperty(QString, mouth)]
@@ -272,7 +270,6 @@ pub struct ConversationRust {
     speech_ready: bool,
     scenario: QString,
     figure: QString,
-    face_look: QString,
     mouth: QString,
     recorded: QString,
     placing: bool,
@@ -459,14 +456,12 @@ impl qobject::Conversation {
         let opening = (log.len() == 1).then(|| session.opening().to_string());
         let mut failed = Vec::new();
         let read = state().profile();
-        let own = read.map(|p| (p.louder, p.clear, p.hands_free, p.face_look.as_str()));
-        let (louder, clear, hands_free, face_look) = or_default(own, &mut failed);
+        let sound = or_default(read.map(|p| (p.louder, p.clear, p.hands_free)), &mut failed);
         self.as_mut().say_all_unsaved(&failed);
         self.as_mut().say_troubles();
-        self.as_mut().set_louder(louder);
-        self.as_mut().set_clear(clear);
-        self.as_mut().set_hands_free(hands_free);
-        self.as_mut().set_face_look(QString::from(face_look));
+        self.as_mut().set_louder(sound.0);
+        self.as_mut().set_clear(sound.1);
+        self.as_mut().set_hands_free(sound.2);
         {
             let mut rust = self.as_mut().rust_mut();
             rust.talk = Some(Arc::new(Mutex::new(talk)));

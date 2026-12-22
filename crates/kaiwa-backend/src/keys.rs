@@ -36,7 +36,6 @@ keys! {
     Script => "script",
     EndPause => "endPause",
     Style => "style",
-    FaceLook => "faceLook",
     UiLang => "uiLang",
     Reminder => "reminder",
     UnloadAfter => "unloadAfter",

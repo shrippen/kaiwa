@@ -1,7 +1,7 @@
 //! /LF118/: every scenario has a character with face and role, one face stands for one name,
-//! the character is thoughtful while the tutor answers, and the look of the faces is a kept
-//! setting. When a reply is happy is tried by the tests of `kaiwa_backend::log`; that the app
-//! draws each face in both looks and moves its mouth by the QML tests (see [`crate::qml`]).
+//! and the character is thoughtful while the tutor answers. When a reply is happy is tried by
+//! the tests of `kaiwa_backend::log`; that the app draws each face and moves its mouth by the
+//! QML tests (see [`crate::qml`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -9,7 +9,6 @@ use std::path::Path;
 use anyhow::Result;
 use kaiwa_backend::face::figure_view;
 use kaiwa_backend::log::Log;
-use kaiwa_backend::{TempBackend, views};
 use kaiwa_core::{Input, Lang, Scenario};
 
 use crate::run::Outcome;
@@ -43,10 +42,7 @@ fn faces(root: &Path) -> Result<Option<String>> {
             return Ok(Some(format!("{face} stands for more than one name")));
         }
     }
-    match mood_follows_talk() {
-        Some(why) => Ok(Some(why)),
-        None => look_is_kept(),
-    }
+    Ok(mood_follows_talk())
 }
 
 /// The first line of a talk is neutral, thoughtful while a turn waits, neutral again when the
@@ -69,23 +65,4 @@ fn mood_follows_talk() -> Option<String> {
         return Some("the character keeps thinking after a failed turn".into());
     }
     None
-}
-
-/// A new profile has the pixel portrait; the neon line, once chosen, stays.
-fn look_is_kept() -> Result<Option<String>> {
-    let b = TempBackend::new("sim-faces", false)?;
-    let look = |b: &TempBackend| -> Result<String> {
-        let view = views::profile(b)?;
-        Ok(view["faceLook"].as_str().unwrap_or_default().to_string())
-    };
-    if look(&b)? != "pixel" {
-        return Ok(Some(
-            "a new profile does not start with the pixel portrait".into(),
-        ));
-    }
-    let set = |value: &str| b.set_setting("faceLook", value, kaiwa_backend::now());
-    if set("neon").is_err() || set("comic").is_err() || look(&b)? != "neon" {
-        return Ok(Some("the chosen look is not kept".into()));
-    }
-    Ok(None)
 }

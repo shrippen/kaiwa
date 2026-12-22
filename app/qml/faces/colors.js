@@ -34,12 +34,6 @@ function alpha(color, opacity) {
     return "rgba(" + channels(color).join(",") + "," + opacity + ")"
 }
 
-// Perceived brightness 0..1: a dark line would vanish on the neon ground.
-function luminance(color) {
-    const v = channels(color)
-    return (v[0] * 0.3 + v[1] * 0.59 + v[2] * 0.11) / 255
-}
-
 // Hair colours of the cast.
 var hair = {
     black: mix(tokens.bg0, tokens.blueFaded, 0.12),
@@ -50,14 +44,14 @@ var hair = {
     slate: mix(tokens.bg2, tokens.fg3, 0.4)
 }
 
-// A character's own colour: the line in the neon look, the ground behind the pixel portrait.
+// A character's own colour: the accent on clothes and meter, and the ground behind.
 var accents = {
-    yellow: { neon: tokens.yellowBright, ground: tokens.yellowFaded },
-    blue: { neon: mix(tokens.blueNeutral, tokens.cyanBright, 0.3), ground: tokens.blueFaded },
-    aqua: { neon: tokens.aquaBright, ground: tokens.aquaFaded },
-    cyan: { neon: tokens.cyanBright, ground: tokens.cyanFaded },
-    purple: { neon: mix(tokens.purpleBright, tokens.purpleNeutral, 0.45), ground: tokens.purpleFaded },
-    red: { neon: tokens.redBright, ground: tokens.redFaded },
-    orange: { neon: tokens.orangeBright, ground: tokens.orangeFaded },
-    green: { neon: tokens.greenBright, ground: tokens.aquaFaded }
+    yellow: { accent: tokens.yellowBright, ground: tokens.yellowFaded },
+    blue: { accent: mix(tokens.blueNeutral, tokens.cyanBright, 0.3), ground: tokens.blueFaded },
+    aqua: { accent: tokens.aquaBright, ground: tokens.aquaFaded },
+    cyan: { accent: tokens.cyanBright, ground: tokens.cyanFaded },
+    purple: { accent: mix(tokens.purpleBright, tokens.purpleNeutral, 0.45), ground: tokens.purpleFaded },
+    red: { accent: tokens.redBright, ground: tokens.redFaded },
+    orange: { accent: tokens.orangeBright, ground: tokens.orangeFaded },
+    green: { accent: tokens.greenBright, ground: tokens.aquaFaded }
 }

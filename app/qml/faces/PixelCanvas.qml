@@ -1,7 +1,7 @@
 import QtQuick
 import "pixel.js" as Pixel
 
-// The "Pixelporträt" look of one face (/LF118/): three 50 x 50 layers. The portrait is the
+// The "Pixelporträt" of one face (/LF118/): three 50 x 50 layers. The portrait is the
 // slow one and is painted again only when the head moves a step, nods or blushes.
 Item {
     id: root

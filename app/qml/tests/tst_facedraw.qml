@@ -3,8 +3,8 @@ import QtTest
 import Kante
 import ".."
 
-// The drawn faces (/LF118/): both looks draw every character, two differ, mouth and mood
-// change the picture, and no timer runs where nothing may move. Run: tools/qml-tests.sh.
+// The drawn faces (/LF118/): every character is drawn, two differ, mouth and mood change the
+// picture, and no timer runs where nothing may move. Run: tools/qml-tests.sh.
 Item {
     id: root
     width: 200
@@ -50,11 +50,8 @@ Item {
             return dots.join()
         }
 
-        function test_every_character_draws_and_differs_from_the_one_before_data() {
-            return [{ tag: "pixel" }, { tag: "neon" }]
-        }
-        function test_every_character_draws_and_differs_from_the_one_before(data) {
-            const face = make({ look: data.tag })
+        function test_every_character_draws_and_differs_from_the_one_before() {
+            const face = make({})
             const ids = face.castIds()
             compare(ids.length, 38)
             let before = null
@@ -65,11 +62,8 @@ Item {
             }
         }
 
-        function test_the_mouth_opens_with_the_voice_data() {
-            return [{ tag: "pixel" }, { tag: "neon" }]
-        }
-        function test_the_mouth_opens_with_the_voice(data) {
-            const face = make({ look: data.tag, face: "tanaka-sensei" })
+        function test_the_mouth_opens_with_the_voice() {
+            const face = make({ face: "tanaka-sensei" })
             tryVerify(() => eyeRowColours(face) >= 4)
             const shut = mouthRegion(face)
             face.mouth = { amp: 0, open: 1, wide: 0.5, round: 0 }

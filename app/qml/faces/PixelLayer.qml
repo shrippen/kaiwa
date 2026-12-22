@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Window
 
-// One 50 x 50 layer of the pixel look, scaled to the face's size. The canvas is made 50 device
+// One 50 x 50 layer of the pixel portrait, scaled to the face's size. The canvas is made 50 device
 // pixels wide whatever the screen's scale, so a dot is a dot.
 Canvas {
     id: layer

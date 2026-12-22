@@ -41,7 +41,6 @@ ConversationTest {
             verify(t.find(i => i.text === "Lehrer" && i.visible) !== null, "no role")
             const face = t.faces()[0]
             compare(face.face, "tanaka-sensei")
-            compare(face.look, "pixel")
         }
 
         function test_2_the_face_follows_the_mood_of_the_line() {

@@ -1,12 +1,10 @@
 .pragma library
 .import "shapes.js" as Shapes
 
-// The hair styles. `shape(character, lag)` gives the parts both looks draw:
+// The hair styles. `shape(character, lag)` gives the parts of the portrait:
 //   back     behind the face          front    over it
 //   lines    strands on the front     shine    the light on it
 //   side     loose strands (bun)      tuft     [x, y, radius] of a bun or knot
-//   curls    [x, y, radius] circles whose union is the front
-//   outlined the neon look traces the back too
 // `lag` swings the loose ends behind a turning head.
 
 // Widths these three are drawn at; the styles that borrow their fringe keep them.
@@ -36,7 +34,6 @@ function short(w) {
 
 function bob(w, l) {
     return {
-        outlined: true,
         back: `M${-w - 12 + l * 0.3},66C${-w - 30},0 ${-w - 14},-104 2,-109C${w + 18},-104 ${w + 30},0 ${w + 12 + l * 0.3},66C${w + 2},82 ${w - 16},78 ${w - 22},64L${-w + 22},64C${-w + 16},78 ${-w - 2},82 ${-w - 12},66Z`,
         front: `M${-w - 7 + l * 0.4},44C${-w - 22},-22 ${-w - 6},-106 0,-110C${w + 8},-108 ${w + 22},-22 ${w + 7 + l * 0.4},44C${w - 2},22 ${w - 4},-6 ${w - 12},-26C36,-34 26,-52 24,-66C6,-42 -34,-32 ${-w + 12},-24C${-w + 4},-4 ${-w + 2},22 ${-w - 7},44Z`,
         lines: [`M24,-68C4,-46 -34,-37 ${-w + 10},-30`, `M22,-80C-6,-56 -42,-50 ${-w + 2},-32`, `M28,-68C32,-52 46,-38 ${w - 10},-32`, `M30,-84C44,-62 60,-52 ${w - 1},-26`, `M12,-98C-24,-84 -54,-66 ${-w - 4},-26`, `M34,-98C58,-82 72,-54 ${w + 5},-12`],
@@ -47,7 +44,7 @@ function bob(w, l) {
 // The bun's fringe over another back.
 function bunFront(l, back) {
     const q = bun(BUN_WIDTH, l)
-    return { outlined: true, front: q.front, lines: q.lines, shine: q.shine, back: back }
+    return { front: q.front, lines: q.lines, shine: q.shine, back: back }
 }
 
 function longBack(w, l) {
@@ -56,7 +53,6 @@ function longBack(w, l) {
 
 function fringe(w, l) {
     return {
-        outlined: true,
         back: bob(BOB_WIDTH, l).back,
         front: `M${-w - 7 + l * 0.4},48C${-w - 21},-24 ${-w - 6},-109 0,-111C${w + 6},-109 ${w + 21},-24 ${w + 7 + l * 0.4},48C${w - 1},24 ${w - 5},0 ${w - 7},-22C40,-15 -40,-15 ${-w + 7},-22C${-w + 5},0 ${-w + 1},24 ${-w - 7},48Z`,
         lines: ["M-4,-88L-8,-22", "M-26,-84L-36,-22", "M20,-86L24,-22", "M44,-74L50,-24", `M-52,-70L${-w + 10},-26`],
@@ -76,7 +72,6 @@ function hime(w, l) {
 
 function part(w, l) {
     return {
-        outlined: true,
         back: longBack(w, l),
         front: `M${-w - 6 + l * 0.4},70C${-w - 22},-20 ${-w - 8},-108 0,-110C${w + 8},-108 ${w + 22},-20 ${w + 6 + l * 0.4},70C${w - 2},30 ${w - 2},0 ${w - 14},-30C40,-52 14,-66 0,-88C-14,-66 -40,-52 ${-w + 14},-30C${-w + 2},0 ${-w + 2},30 ${-w - 6 + l * 0.4},70Z`,
         lines: [`M0,-90C-20,-66 -46,-50 ${-w + 6},-26`, `M0,-90C20,-66 46,-50 ${w - 6},-26`, `M-6,-100C-36,-80 -60,-60 ${-w - 3},-14`, `M6,-100C36,-80 60,-60 ${w + 3},-14`],
@@ -90,7 +85,6 @@ function pony(w, l) {
 
 function low(w) {
     return {
-        outlined: true,
         tuft: [w - 2, 58, 22],
         back: `M${-w - 4},20C${-w - 16},-86 -52,-111 2,-110C58,-111 ${w + 16},-86 ${w + 6},24L${w - 4},52L${-w + 8},44Z`,
         front: `M${-w - 4},26C${-w - 17},-70 -58,-112 0,-111C60,-112 ${w + 17},-70 ${w + 5},30C${w - 2},8 ${w - 6},-16 ${w - 18},-36C36,-56 -8,-66 -28,-84C-34,-62 -50,-44 ${-w + 12},-28C${-w + 5},-8 ${-w + 2},8 ${-w - 4},26Z`,
@@ -151,7 +145,6 @@ function curly(w, l) {
     const front = Shapes.outline()
     curls.forEach(function (q) { front.circle(q[0], q[1], q[2]) })
     return {
-        curls: curls,
         back: `M${-w - 2},4C${-w - 6},-76 -50,-100 0,-100C50,-100 ${w + 6},-76 ${w + 2},4Z`,
         front: front,
         lines: ["M-52,-74Q-40,-84 -34,-70", "M-10,-92Q4,-100 8,-84", "M30,-86Q44,-90 44,-74", "M-70,-24Q-58,-34 -54,-20", "M62,-40Q74,-46 74,-30"],

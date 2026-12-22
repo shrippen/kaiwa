@@ -97,13 +97,6 @@ pub(super) const MIGRATIONS: &[&str] = &[
      UPDATE events
         SET body = json_set(body, '$.state.meanings', json('[]'), '$.state.schema', 'kaiwa-export/6')
         WHERE json_extract(body, '$.kind') = 'base';",
-    // 10: how the faces are drawn (/LF118/); pixel portrait unless chosen.
-    "UPDATE settings SET value = json_set(value, '$.face_look', 'pixel')
-     WHERE key = 'profile' AND json_type(value, '$.face_look') IS NULL;
-     -- The journal's start of a profile that syncs is an export of format 6: no face look.
-     UPDATE events
-        SET body = json_set(body, '$.state.profile.face_look', 'pixel', '$.state.schema', 'kaiwa-export/7')
-        WHERE json_extract(body, '$.kind') = 'base';",
 ];
 
 /// Migration 2: unit ids before → after (scenario ids carry the unit id as prefix). Frozen;

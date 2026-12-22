@@ -381,7 +381,8 @@ pub fn profile(st: &Backend) -> anyhow::Result<Value> {
         "feedbackLevel": (p.feedback_source == FeedbackSource::Level)
             .then(|| p.feedback.level_words(p.ui_lang)),
         "script": match p.script { Script::Furigana => 0, Script::Kana => 1, Script::Hidden => 2 },
-        "endPause": p.end_pause_secs, "pauseSteps": kaiwa_core::turn_end::PAUSE_STEPS,
+        "endPause": p.end_pause_secs,
+        "pauseSteps": kaiwa_core::turn_end::PAUSE_STEPS,
         "keepRecordings": p.keep_recordings_days, "keepSteps": kaiwa_core::choices::KEEP_STEPS,
         "spare": st.is_spare(),
         "style": p.style,
@@ -420,7 +421,6 @@ pub fn profile(st: &Backend) -> anyhow::Result<Value> {
         },
     });
     // Beside the rest: one key more is past what `json!` expands.
-    v["faceLook"] = p.face_look.as_str().into();
     v["sync"] = crate::sync_view::sync_view(st, p.ui_lang);
     Ok(v)
 }

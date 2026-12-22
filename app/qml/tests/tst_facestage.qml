@@ -1,15 +1,11 @@
 import QtQuick
 import QtTest
 import Kante
-import "tree.js" as Tree
 
-// The character large above the talk (/LF118/): it follows mood and voice, and the look chosen
-// in the settings calls through to the profile. Run: tools/qml-tests.sh.
+// The character large above the talk (/LF118/): it follows mood and voice.
+// Run: tools/qml-tests.sh.
 ConversationTest {
     id: t
-
-    PageWindow { id: pages }
-    Component { id: appObject; AppObject { } }
 
     function stageFace() {
         return t.find(i => i.objectName === "stageFace")
@@ -28,7 +24,6 @@ ConversationTest {
             t.conv.busy = false
             t.conv.talkState = KanteTalkButton.State.Ready
             t.conv.mouth = ""
-            t.conv.faceLook = "pixel"
             t.conv.placementAsk = false
         }
 
@@ -93,12 +88,6 @@ ConversationTest {
             verify(!place.visible, "no place")
         }
 
-        function test_it_takes_the_look_of_the_settings() {
-            compare(t.stageFace().look, "pixel")
-            t.conv.faceLook = "neon"
-            compare(t.stageFace().look, "neon")
-        }
-
         function test_no_face_or_a_placement_result_hides_it() {
             const face = t.stageFace()
             t.conv.placementAsk = true
@@ -106,16 +95,6 @@ ConversationTest {
             t.conv.placementAsk = false
             t.conv.figure = JSON.stringify({ name: "Figur", role: "", face: "" })
             tryVerify(() => !face.visible)
-        }
-
-        function test_the_setting_calls_through() {
-            const kaiwa = createTemporaryObject(appObject, t, { profile: JSON.stringify({ goal: {}, faceLook: "neon" }) })
-            const page = createTemporaryObject(pages.settings, t, { kaiwa: kaiwa, width: t.width, height: t.height })
-            const choice = Tree.find(page, i => i.objectName === "faceLook")
-            verify(choice !== null, "no choice")
-            compare(choice.currentIndex, 1)
-            choice.activated(0)
-            compare(kaiwa.last("setSetting"), ["faceLook", "pixel"])
         }
     }
 }

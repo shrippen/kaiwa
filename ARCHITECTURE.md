@@ -23,7 +23,7 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | `crates/kaiwa-backend` | The one interface a front end uses (ADR-008): the commands (start a talk, take a turn, finish, change a setting, listen, speak) and the content of every view as JSON. |
 | `app/src` | The Qt objects of the app: they pass what the learner does to the backend and show what it answers. |
 | `app/assets` | The images the app ships, each folder with its qrc (`places/`: one flat SVG per place of a scenario, /LF119/). Drawn here in Kante's colours. |
-| `app/qml/faces` | The characters' faces (/LF118/), drawn in code: cast, hair, clothes, rig and the two looks (pixel, neon), shown by `Face.qml`. The only QML with colours of its own: `colors.js`, Kante's palette values. |
+| `app/qml/faces` | The characters' faces (/LF118/), drawn in code: cast, hair, clothes, rig and the pixel portrait, shown by `Face.qml`. The only QML with colours of its own: `colors.js`, Kante's palette values. |
 | `app/qml` | The pages. `Kante/` is the vendored Kante copy (`tools/sync-kante.sh`), never edited here. |
 | `crates/kaiwad`, `plasmoid/` | From M4 (branch `later/plasmoid`): the D-Bus service that hosts the backend under Plasma, and the widget as its thin client. |
 | `crates/kaiwa-sim` | The QA driver: plays the personas in `qa/personas` against the same code the app uses. |

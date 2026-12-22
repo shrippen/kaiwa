@@ -29,7 +29,6 @@ QtObject {
     property string scenario: ""
     property string stage: ""
     property string figure: ""
-    property string faceLook: "pixel"
     property string mouth: ""
     property bool placing: false
     property bool placementAsk: false

@@ -4,7 +4,7 @@
 .import "hair.js" as Hair
 .import "outfit.js" as Outfit
 
-// Look 10, "Pixelporträt": a 50 x 50 picture in three layers, scaled up by the page.
+// The "Pixelporträt": a 50 x 50 picture in three layers, scaled up by the page.
 //   backdrop   the character's ground and the voice's level meter
 //   portrait   head, hair and clothes: the 400 x 400 shapes rasterised onto the grid without
 //              antialiasing, so only their own colours appear; the slow part, redrawn only when
@@ -46,7 +46,7 @@ function bands(c, h) {
 }
 
 function meter(c, rig, h) {
-    const color = Colors.alpha(h.neon, 0.55)
+    const color = Colors.alpha(h.accent, 0.55)
     for (let i = 0; i < BARS; i++) {
         const swing = Math.abs(Math.sin(i * 1.3 + Math.floor(rig.t * 11) * 0.9))
         const v = Math.round(rig.amp * (2 + 9 * swing) * Shapes.clamp((i - 6) / 8, 0, 1))
@@ -69,7 +69,6 @@ function backdrop(c, rig, h) {
 function steps(rig) {
     return {
         yaw: Math.round(rig.yaw * 13) / 13, lag: Math.round(rig.lag / 6) * 6,
-        pitch: 0, roll: 0, bob: 0, breath: 0,
         nod: nods(rig), up: rig.breath > 0.3 ? 1 : 0,
         blush: rig.blush > 0.6 ? 2 : rig.blush > 0.3 ? 1 : 0
     }
@@ -141,7 +140,7 @@ function headAndCheeks(c, h, s, t) {
         }
     })
     Shapes.atDepth(c, s, 0, function () {
-        const face = Shapes.faceOutline(h, 0)
+        const face = Shapes.faceOutline(h)
         Shapes.fill(c, face, h.skin)
         Shapes.inside(c, face, function () {
             Shapes.fill(c, "M44,-120C64,-30 38,40 50,120L160,120L160,-120Z", t.shade)
@@ -195,7 +194,7 @@ function topExtras(c, s, list) {
 function sketch(c, h, s, t, clothes, extras) {
     const hair = Hair.shape(h, s.lag)
     chest(c, h, s, t)
-    Shapes.onHead(c, s, 188 + s.nod * 8, function () {
+    Shapes.onHead(c, 188 + s.nod * 8, function () {
         backHair(c, h, s, t, hair)
         neckAndClothes(c, h, s, t, clothes)
         headAndCheeks(c, h, s, t)

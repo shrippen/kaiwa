@@ -33,11 +33,11 @@ var garments = {
     shirt: collar,
     tie: function (list, h) {
         collar(list, h)
-        area(list, "M-9,168L9,168L6,182L13,232L-13,232L-6,182Z", h.neon)
+        area(list, "M-9,168L9,168L6,182L13,232L-13,232L-6,182Z", h.accent)
     },
     bow: function (list, h) {
         collar(list, h)
-        area(list, "M0,176L-22,164L-22,190ZM0,176L22,164L22,190Z", h.neon)
+        area(list, "M0,176L-22,164L-22,190ZM0,176L22,164L22,190Z", h.accent)
     },
     polo: function (list, h) {
         area(list, "M-40,138L0,176L40,138L52,156L6,196L0,184L-6,196L-52,156Z", Colors.mix(h.shirt, Colors.tokens.fg0, 0.5))
@@ -49,15 +49,15 @@ var garments = {
     },
     kimono: function (list, h) {
         area(list, "M-46,132L8,212L16,194L-32,122ZM46,132L-10,218L-18,200L32,122Z", h.shirt2)
-        area(list, "M-60,146L4,232L10,214L-46,132ZM60,146L-6,236L-12,218L46,132Z", h.neon)
+        area(list, "M-60,146L4,232L10,214L-46,132ZM60,146L-6,236L-12,218L46,132Z", h.accent)
     },
     apron: function (list, h) {
         area(list, "M-34,138Q0,168 34,138L42,150Q0,186 -42,150Z", h.shirt2)
-        area(list, "M-52,150L-30,232L30,232L52,150L40,146L26,196L-26,196L-40,146Z", Colors.mix(h.neon, Colors.tokens.bgVoid, 0.15))
+        area(list, "M-52,150L-30,232L30,232L52,150L40,146L26,196L-26,196L-40,146Z", Colors.mix(h.accent, Colors.tokens.bgVoid, 0.15))
     },
     scarf: function (list, h) {
-        area(list, "M-34,136Q0,166 34,136L40,150Q0,186 -40,150Z", h.neon)
-        area(list, "M0,164L-20,204L-4,196L2,212L18,190Z", h.neon)
+        area(list, "M-34,136Q0,166 34,136L40,150Q0,186 -40,150Z", h.accent)
+        area(list, "M0,164L-20,204L-4,196L2,212L18,190Z", h.accent)
     }
 }
 
@@ -119,8 +119,8 @@ var trinkets = {
     }
 }
 
-// The looks treat these two on their own: the pixels draw the mustache dot by dot, the neon
-// look fills the beard faintly.
+// The portrait treats these two on their own: the mustache is drawn dot by dot, the beard lies
+// under the features.
 var MUSTACHE_DEPTH = 33
 var BEARD_DEPTH = 20
 

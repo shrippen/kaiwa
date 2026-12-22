@@ -87,7 +87,7 @@ function build(line, index) {
     return Object.assign({}, builds[head], {
         id: id, index: index, man: man, hairStyle: style,
         hair: Colors.hair[colour], blackHair: colour === "black", shine: shine(style, colour),
-        neon: Colors.accents[accent].neon, ground: Colors.accents[accent].ground,
+        accent: Colors.accents[accent].accent, ground: Colors.accents[accent].ground,
         shirt: c[shirt], shirt2: shirt === "fg0" ? c.cyanBright : c.fg0, clothes: clothes,
         extras: extras, old: extras.old === true, glasses: extras.gr === true || extras.gs === true,
         flip: index % 2 === 1, skin: skin(index, man), blush: c.redBright,

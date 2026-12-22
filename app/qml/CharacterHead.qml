@@ -13,8 +13,6 @@ RowLayout {
     property string figure: ""
     /** The line the head sits on: `{ who, mood }`. */
     property var entry: ({})
-    /** "pixel" or "neon", as chosen in the settings. */
-    property string look: "pixel"
     property string lang: "de"
 
     readonly property var who: figure.length > 0 ? JSON.parse(figure) : ({})
@@ -31,7 +29,6 @@ RowLayout {
         id: face
         face: head.who.face ?? ""
         mood: head.mood
-        look: head.look
         lang: head.lang
         implicitWidth: KanteStyle.unit(48)
     }

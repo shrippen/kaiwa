@@ -7,7 +7,7 @@ import "faces/cast.js" as Cast
 import "faces/rig.js" as Rig
 import "lang.js" as Lang
 
-// One character's face (/LF118/, D-5), drawn in one of two looks (faces/). `face` and `mood`
+// One character's face (/LF118/, D-5), drawn as a pixel portrait (faces/). `face` and `mood`
 // come from the backend (the scenario's face, the mood of the line); without a face nothing
 // is drawn. Screen readers skip the image: its users read name and `moodText` beside it.
 //
@@ -21,8 +21,6 @@ Item {
     property string face: ""
     /** "neutral", "happy" or "thinking". */
     property string mood: "neutral"
-    /** "pixel" or "neon". */
-    property string look: "pixel"
     property bool speaking: false
     /** The mouth of the voice now, each 0..1: { amp, open, wide, round }. */
     property var mouth: silent
@@ -62,11 +60,7 @@ Item {
         const rests = live && !(visible && moves && windowActive)
         return !rests && (mouth.amp > 0 || mouth.open > 0) ? mouth : silent
     }
-    function repaint() {
-        if (looks.item) {
-            looks.item.refresh()
-        }
-    }
+    function repaint() { portrait.refresh() }
     // Something changed: move there, or be there at once where nothing may move.
     function show() {
         if (!rig) {
@@ -113,19 +107,11 @@ Item {
 
     Accessible.ignored: true
 
-    Loader {
-        id: looks
+    PixelCanvas {
+        id: portrait
         anchors.fill: parent
-        sourceComponent: root.look === "neon" ? neonLook : pixelLook
-        onLoaded: root.repaint()
-    }
-    Component {
-        id: neonLook
-        NeonCanvas { rig: root.rig; character: root.character }
-    }
-    Component {
-        id: pixelLook
-        PixelCanvas { rig: root.rig; character: root.character }
+        rig: root.rig
+        character: root.character
     }
 
     Timer {

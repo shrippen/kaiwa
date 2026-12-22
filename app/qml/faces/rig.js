@@ -1,7 +1,7 @@
 .pragma library
 .import "shapes.js" as Shapes
 
-// The moving parts both looks read: one set of numbers for eyes, brows, mouth and head.
+// The moving parts of a face: one set of numbers for eyes, brows, mouth and head.
 // `step` eases them towards what mood and voice ask for; `pose` sets them there at once (a
 // still picture, or motion off). The rig schedules nothing itself: Face.qml calls `blink`.
 
@@ -17,9 +17,9 @@ var SILENT = { amp: 0, open: 0, wide: 0.5, round: 0 }
 
 // What a mood does to the face and the head: [value, how fast it gets there (1/s)].
 var MOODS = {
-    neutral: { smile: 0.32, squint: 0, blush: 0.35, knit: 0, browL: 0, browR: 0, yaw: 0, pitch: 0, roll: 0, gaze: null },
-    happy: { smile: 1, squint: 0.62, blush: 0.85, knit: 0, browL: 0.55, browR: 0.55, yaw: 0, pitch: -0.03, roll: -0.045, gaze: null },
-    thinking: { smile: 0.02, squint: 0.12, blush: 0.35, knit: 1, browL: 1, browR: -0.35, yaw: 0.2, pitch: -0.16, roll: 0.075, gaze: [0.75, -0.8] }
+    neutral: { smile: 0.32, squint: 0, blush: 0.35, knit: 0, browL: 0, browR: 0, yaw: 0, gaze: null },
+    happy: { smile: 1, squint: 0.62, blush: 0.85, knit: 0, browL: 0.55, browR: 0.55, yaw: 0, gaze: null },
+    thinking: { smile: 0.02, squint: 0.12, blush: 0.35, knit: 1, browL: 1, browR: -0.35, yaw: 0.2, gaze: [0.75, -0.8] }
 }
 
 // A small seeded generator: a face glances the same way in every run.
@@ -45,7 +45,7 @@ class Rig {
     // Everything at its target, the head unswayed, eyes open.
     pose(voice, mood) {
         const m = MOODS[mood] || MOODS.neutral
-        for (const key of ["smile", "squint", "blush", "knit", "browL", "browR", "yaw", "pitch", "roll"]) {
+        for (const key of ["smile", "squint", "blush", "knit", "browL", "browR", "yaw"]) {
             this[key] = m[key]
         }
         this.open = voice.open
@@ -57,7 +57,6 @@ class Rig {
         this.gy = m.gaze ? m.gaze[1] : 0
         this.lag = 0
         this.lagSpeed = 0
-        this.bob = 0
         this.breath = 0
         this.lid = 1
         this.blinkAge = -1
@@ -99,10 +98,7 @@ class Rig {
         const t = this.t
         const before = this.yaw
         this.ease("yaw", 0.09 * Math.sin(t * 0.55) + 0.05 * Math.sin(t * 1.27 + 1) + m.yaw + this.slow * 0.05 * Math.sin(t * 2.6), 5, dt)
-        this.ease("pitch", m.pitch + 0.035 * Math.sin(t * 0.8) + 0.16 * (this.amp - this.slow), 9, dt)
-        this.ease("roll", 0.022 * Math.sin(t * 0.47 + 2) + m.roll + this.slow * 0.03 * Math.sin(t * 1.9), 5, dt)
         this.breath = Math.sin(t * 1.5)
-        this.bob = -2.4 * this.slow
         // Loose hair swings behind the turning head like a damped spring.
         this.lagSpeed += ((before - this.yaw) * 340 - this.lag * 70 - this.lagSpeed * 7) * dt
         this.lag = Shapes.clamp(this.lag + this.lagSpeed * dt * 6, -7, 7)

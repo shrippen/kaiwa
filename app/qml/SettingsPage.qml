@@ -215,7 +215,6 @@ Item {
                         onActivated: function (i) { page.kaiwa.setSetting("style", String(i)) }
                     }
                 }
-                SettingsFaces { host: page }
                 SettingRow {
                     title: page.t("Sprache", "Language")
                     Choice {

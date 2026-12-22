@@ -33,7 +33,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF115/ | M | Es gibt Szenarien mit Rolle, Ort, Ziel und Erfolgsbedingung (z. B. … | core | Code | 0 von 1 automatisch grün: `jonas_follow_up` |
 | /LF116/ | S | Freies Gespräch zu einem gewählten Thema auf dem eigenen Niveau. | app, backend, core | geprüft | 1 von 1 automatisch grün: `theo_free_talk` |
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `selin_register_flag` |
-| /LF118/ | S | Jede Figur hat ein Gesicht in den Kante-Farben (kein Foto, kein … | app, backend, core, speech, store | geprüft | 1 von 1 automatisch grün: `mara_faces` |
+| /LF118/ | S | Jede Figur hat ein Gesicht in den Kante-Farben (kein Foto, kein … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `mara_faces` |
 | /LF119/ | K | Jeder Ort eines Szenarios hat ein kleines flaches Bild in den … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_path_way` |
 | /LF120/ | M | Tippen statt Sprechen (Kana-IME oder Rōmaji mit Umwandlung). | app, backend, core | geprüft | 2 von 2 automatisch grün: `jonas_typed_marked`, `mara_ptt` |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_resume` |

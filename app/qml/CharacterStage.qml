@@ -47,7 +47,6 @@ RowLayout {
         live: true
         face: stage.who.face ?? ""
         mood: stage.mood
-        look: stage.talk?.faceLook || "pixel"
         speaking: stage.speaking
         mouth: stage.speaking ? JSON.parse(stage.talk.mouth) : living.silent
         lang: stage.lang

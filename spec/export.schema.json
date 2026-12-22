@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://git.arianw.de/shrippen/Kaiwa/spec/export.schema.json",
-  "title": "Kaiwa profile export (kaiwa-export/7)",
+  "title": "Kaiwa profile export (kaiwa-export/6)",
   "description": "Everything Kaiwa keeps about one profile (Lastenheft /LF710/, /LD010/-/LD060/). Audio is never part of it.",
   "type": "object",
   "required": ["schema", "exported_at", "profile", "learning", "sessions", "items", "days", "pauses", "disputes", "memory", "meanings", "costs", "events"],
@@ -16,18 +16,17 @@
     "day": { "type": "integer", "description": "Local days since 1970-01-01." }
   },
   "properties": {
-    "schema": { "const": "kaiwa-export/7" },
+    "schema": { "const": "kaiwa-export/6" },
     "exported_at": { "$ref": "#/$defs/moment" },
     "profile": {
       "type": "object",
-      "required": ["name", "ui_lang", "daily_goal", "gamification", "feedback", "feedback_source", "script", "end_pause_secs", "keep_recordings_days", "style", "face_look", "placed", "reminder"],
+      "required": ["name", "ui_lang", "daily_goal", "gamification", "feedback", "feedback_source", "script", "end_pause_secs", "keep_recordings_days", "style", "placed", "reminder"],
       "properties": {
         "ui_lang": { "enum": ["de", "en"] },
         "feedback": { "enum": ["little", "normal", "much"] },
         "feedback_source": { "enum": ["default", "level", "chosen"] },
         "script": { "enum": ["furigana", "kana", "hidden"] },
         "gamification": { "type": "boolean" },
-        "face_look": { "enum": ["pixel", "neon"], "description": "How the characters' faces are drawn (/LF118/)." },
         "keep_recordings_days": { "type": ["integer", "null"], "minimum": 1 },
         "cost_limit_cents": { "type": ["integer", "null"], "minimum": 0 },
         "mora_hints": { "type": "boolean" },
