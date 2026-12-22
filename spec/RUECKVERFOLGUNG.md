@@ -9,8 +9,8 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
 |---|---|---|---|---|---|
 | Muss | 53 | 19 | 5 | 3 | 0 |
-| Soll | 14 | 7 | 9 | 0 | 0 |
-| Kann | 1 | 0 | 3 | 1 | 0 |
+| Soll | 13 | 7 | 10 | 0 | 0 |
+| Kann | 2 | 0 | 2 | 1 | 0 |
 
 | ID | Prio | Anforderung | Code | Stand | Prüfregeln |
 |---|---|---|---|---|---|
@@ -34,7 +34,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF116/ | S | Freies Gespräch zu einem gewählten Thema auf dem eigenen Niveau. | app, backend, core | geprüft | 1 von 1 automatisch grün: `theo_free_talk` |
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `selin_register_flag` |
 | /LF118/ | S | Jede Figur hat ein Gesicht (flache Zeichnung in den Kante-Farben … | – | offen | – |
-| /LF119/ | K | Jeder Ort eines Szenarios hat ein kleines flaches Bild in den … | – | offen | – |
+| /LF119/ | K | Jeder Ort eines Szenarios hat ein kleines flaches Bild in den … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_path_way` |
 | /LF120/ | M | Tippen statt Sprechen (Kana-IME oder Rōmaji mit Umwandlung). | app, backend, core | geprüft | 1 von 1 automatisch grün: `jonas_typed_marked` |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_resume` |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). | core | Code | 0 von 2 automatisch grün: `hinnerk_german_word_help`, `mara_codeswitch` |
@@ -73,21 +73,21 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF505/ | M | Push-to-Talk funktioniert im Plasmoid per Klick und per globalem … | – | offen | 0 von 1 automatisch grün: `mara_ptt_shortcut` |
 | /LF506/ | M | Das Plasmoid funktioniert ohne geöffnete App. | – | offen | 0 von 1 automatisch grün: `mara_plasmoid_fast` |
 | /LF507/ | S | Eine Plasmoid-Sitzung lässt sich in der App fortsetzen und umgekehrt. | backend, core | geprüft | 2 von 2 automatisch grün: `jonas_sync`, `mara_resume` |
-| /LF510/ | S | App und Plasmoid teilen Modelle, Profil und Mikrofon (ein Dienst … | app, backend | Code | – |
+| /LF510/ | S | App und Plasmoid teilen Modelle, Profil und Mikrofon (ein Dienst … | backend | Code | – |
 | /LF520/ | S | Erinnerungen über das Benachrichtigungssystem (KNotification), zur … | backend, store | Code | – |
 | /LF521/ | S | Globales Tastenkürzel für Push-to-Talk und „Kurzsitzung starten“ … | – | offen | 0 von 1 automatisch grün: `mara_ptt_shortcut` |
 | /LF522/ | K | KRunner-Plugin: Wort nachschlagen, vorsprechen lassen, in die … | – | offen | – |
-| /LF600/ | M | Lernpfad mit Einheiten, Szenarien und Wiederholungsknoten. | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_path` |
-| /LF601/ | M | Tagesziel in Minuten Sprechzeit, selbst wählbar (Standard 5 min). | app, core, store | geprüft | 2 von 2 automatisch grün: `mara_daily_goal`, `mara_week_chart` |
+| /LF600/ | M | Lernpfad mit Einheiten, Szenarien und Wiederholungsknoten. | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_path`, `mara_path_way` |
+| /LF601/ | M | Tagesziel in Minuten Sprechzeit, selbst wählbar (Standard 5 min). | app, core, store | geprüft | 1 von 1 automatisch grün: `mara_daily_goal` |
 | /LF602/ | M | Serie (Tage mit erreichtem Tagesziel), mit Freeze (zwei pro Monat … | app, backend, core, store | geprüft | 5 von 5 automatisch grün: `jonas_freeze`, `jonas_midnight`, `jonas_sick_pause`, `jonas_timezone`, `mara_comeback` |
 | /LF603/ | S | XP für Sprechzeit, erreichte Ziele und Wiederholungen. | app, backend, core | geprüft | 1 von 1 automatisch grün: `jonas_xp_fair` |
 | /LF604/ | S | Wochenrückblick: Sprechzeit, neue Wörter, Fortschritt pro Fähigkeit. | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_progress` |
 | /LF605/ | M | Gamification lässt sich ganz abschalten (keine XP, keine Serie, nur … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_gamification_off` |
 | /LF606/ | M | Es gibt keine Herzen, Leben oder Sperren nach Fehlern. | core | geprüft | 1 von 1 automatisch grün: `hinnerk_no_hearts` |
-| /LF607/ | S | Satz des Tages auf der Startseite: ein Satz aus der nächsten Einheit … | app, backend | geprüft | 1 von 1 automatisch grün: `mara_day_sentence` |
+| /LF607/ | S | Satz des Tages auf der Startseite: ein Satz aus der nächsten Einheit … | – | offen | – |
 | /LF608/ | S | Rückblick am Ende eines Gesprächs: die eigenen Sätze, die ohne Hilfe … | – | offen | – |
 | /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | – | offen | – |
-| /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_progress`, `mara_week_chart` |
+| /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_progress` |
 | /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | – | offen | – |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_no_pressure` |
 | /LF700/ | K | Sync zwischen Geräten über eine Ende-zu-Ende-verschlüsselte Datei auf … | app, backend, sync | geprüft | 1 von 1 automatisch grün: `jonas_sync` |
