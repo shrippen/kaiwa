@@ -103,7 +103,7 @@ fn everybody_looks_like_the_reference() {
     let faces: Vec<u8> = Person::ids()
         .flat_map(|who| portrait(who, TimeOfDay::Evening, cue).expect("a known id"))
         .collect();
-    assert_eq!(faces.len(), 38 * 96 * 96 * 4);
+    assert_eq!(faces.len(), 39 * 96 * 96 * 4);
     assert_eq!(sum(&faces), FACES_SUM, "{:#x}", sum(&faces));
 }
 
@@ -364,6 +364,46 @@ fn large_events_are_seldom_and_wait_for_silence() {
     }
 }
 
+// The steps at which an event begins or ends within the first minutes, with its name.
+fn changes(place: PlaceId) -> Vec<(u32, &'static str)> {
+    const STEPS: u32 = 150 * 30;
+    let mut s = stage(place, TimeOfDay::Night);
+    let mut found = Vec::new();
+    let mut before = None;
+    for step in 0..STEPS {
+        run(&mut s, 1, Cue::default());
+        let now = s.event();
+        if now != before {
+            found.extend(now.or(before).map(|name| (step, name)));
+        }
+        before = now;
+    }
+    found
+}
+
+// Nobody stands there from one frame to the next, or is gone: who comes, walks in.
+#[test]
+fn events_begin_and_end_softly() {
+    const JUMP: usize = 300;
+    let mut jumps = Vec::new();
+    for place in [PlaceId::Kleidung, PlaceId::Izakaya] {
+        let (mut s, mut done) = (stage(place, TimeOfDay::Night), 0);
+        for (step, name) in changes(place) {
+            run(&mut s, step - done, Cue::default());
+            let before = frame(&mut s);
+            run(&mut s, 1, Cue::default());
+            done = step + 1;
+            let after = frame(&mut s);
+            let dots = before.chunks(4).zip(after.chunks(4));
+            let changed = dots.filter(|(a, b)| a != b).count();
+            if changed > JUMP {
+                jumps.push((place, name, step, changed));
+            }
+        }
+    }
+    assert!(jumps.is_empty(), "{jumps:?}");
+}
+
 #[test]
 fn masks_and_bubbles_keep_their_place() {
     let mut c = blank();
@@ -456,5 +496,5 @@ const POKE_SUMS: [u64; 14] = [
     0xf58e_21d1_37ec_4c20,
     0x04b6_0215_424f_c7b5,
 ];
-const FACES_SUM: u64 = 0x5fdd_4676_7e79_748b;
+const FACES_SUM: u64 = 0xbac7_3391_c088_4069;
 const CROWD_SUM: u64 = 0x7c67_b2e3_edfb_ab14;

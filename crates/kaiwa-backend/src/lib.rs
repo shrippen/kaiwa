@@ -94,6 +94,7 @@ const SCENARIOS: &[&str] = &[
     include_str!("../../../data/scenarios/n5-10-yotei.json"),
     include_str!("../../../data/scenarios/n5-12-resutoran.json"),
     include_str!("../../../data/scenarios/n5-13-kaimono.json"),
+    include_str!("../../../data/scenarios/n5-13-yaoya.json"),
     include_str!("../../../data/scenarios/n5-14-kazoku.json"),
     include_str!("../../../data/scenarios/n5-16-kinou.json"),
     include_str!("../../../data/scenarios/n5-03-jugyou.json"),
@@ -174,6 +175,10 @@ const FIXTURES: &[(&str, &str)] = &[
     (
         "n5-13-kaimono",
         include_str!("../../../qa/fixtures/n5-13-kaimono.json"),
+    ),
+    (
+        "n5-13-yaoya",
+        include_str!("../../../qa/fixtures/n5-13-yaoya.json"),
     ),
     (
         "n5-14-kazoku",

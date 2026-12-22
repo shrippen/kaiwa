@@ -18,6 +18,7 @@ const DOOR: [f64; 4] = [91.0, 17.0, 131.0, 84.0];
 const STOOL_X: f64 = 128.0;
 const GUEST_Z: f64 = 0.92;
 const FLAME_S: f64 = 5.0;
+const GUEST_S: f64 = 12.0;
 const PI: f64 = std::f64::consts::PI;
 
 pub(in crate::pixel) const IZAKAYA: Place = Place {
@@ -30,7 +31,7 @@ pub(in crate::pixel) const IZAKAYA: Place = Place {
         Secret::new("who", [34.0, 12.0, 52.0, 60.0]),
     ],
     camera: CAM,
-    events: &[Event::new("flame", FLAME_S), Event::new("guest", 12.0)],
+    events: &[Event::new("flame", FLAME_S), Event::new("guest", GUEST_S)],
     wind: |scene| gust(scene.t, 10.0, 5.0, 2.0) * 0.4,
     still: house::still,
     people,
@@ -77,22 +78,25 @@ fn cook(scene: &Scene) -> Folk {
     sized(folk, &CAM, [188.0, 84.0, 0.7])
 }
 
-// Somebody comes in from the rain, `since` seconds ago.
+// Somebody comes in from the rain, `since` seconds ago, looks around and leaves again.
+// He starts and ends beside the door, where nobody sees him.
 fn newcomer(t: f64, since: f64) -> Folk {
     // Eyes to soles of a figure at scale 1.
     const FIGURE_HIGH: f64 = 752.0 * 0.3 - 192.0 * 0.3;
-    let way = (since / 4.0).clamp(0.0, 1.0);
+    const WALK_S: f64 = 4.0;
+    let way = (since.min(GUEST_S - since) / WALK_S).clamp(0.0, 1.0);
+    let leaves = since > GUEST_S - WALK_S;
     let stride = if way < 1.0 {
         (t * 4.0).sin() * 0.5
     } else {
         0.0
     };
     Folk {
-        screen: Some([96.0 + way * 8.0, 84.0, 44.0 / FIGURE_HIGH]),
+        screen: Some([78.0 + way * 26.0, 84.0, 44.0 / FIGURE_HIGH]),
         trousers: Some(Mat::Dark),
         stride,
-        look: [0.5, 0.3],
-        joy: delighted(since > 8.0),
+        look: [if leaves { -0.5 } else { 0.5 }, 0.3],
+        joy: delighted(since > 6.0),
         arms: [Arm::default(), Arm::front([104.0, 380.0, 60.0, 250.0])],
         ..Folk::new("g", "sato-ken", [0.0, 1.0])
     }

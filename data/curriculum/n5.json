@@ -459,7 +459,8 @@
         "さがす"
       ],
       "scenarios": [
-        "n5-13-kaimono"
+        "n5-13-kaimono",
+        "n5-13-yaoya"
       ],
       "requires": [
         "n5-04",

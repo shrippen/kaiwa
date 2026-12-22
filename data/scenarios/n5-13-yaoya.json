@@ -1,0 +1,76 @@
+{
+  "id": "n5-13-yaoya",
+  "unit": "n5-13",
+  "place": "laden",
+  "name": "石井 · Ishii",
+  "face": "ishii",
+  "role": {
+    "de": "Gemüsehändler",
+    "en": "Greengrocer"
+  },
+  "title": {
+    "de": "Beim Gemüsehändler",
+    "en": "At the greengrocer's"
+  },
+  "character": {
+    "de": "Herr Ishii, Gemüsehändler in einer Einkaufsstraße. Herzlich, spricht einfach in です/ます-Form, lobt sein Obst und Gemüse und fragt, wie viele es sein dürfen.",
+    "en": "Mr Ishii, a greengrocer in a shopping street. Warm, speaks simply in the です/ます form, praises his fruit and vegetables and asks how many it should be."
+  },
+  "register": "polite",
+  "voice": "jm_kumo",
+  "opening": "いらっしゃい！{今日|きょう}はトマトがおいしいですよ。",
+  "opening_translation": {
+    "de": "Willkommen! Heute sind die Tomaten lecker.",
+    "en": "Welcome! The tomatoes are tasty today."
+  },
+  "goals": [
+    {
+      "id": "sweet",
+      "text": {
+        "de": "Frag, ob es süße Tomaten gibt.",
+        "en": "Ask whether there are sweet tomatoes."
+      },
+      "help": {
+        "keyword": "甘い（あまい）",
+        "start": "甘いのは…",
+        "example": "甘いのはありますか。"
+      }
+    },
+    {
+      "id": "compare",
+      "text": {
+        "de": "Frag, welche billiger sind: die großen oder die kleinen.",
+        "en": "Ask which are cheaper: the big ones or the small ones."
+      },
+      "help": {
+        "keyword": "安い（やすい）",
+        "start": "大きいのと小さいのと、…",
+        "example": "大きいのと小さいのと、どっちが安いですか。"
+      }
+    },
+    {
+      "id": "choose",
+      "text": {
+        "de": "Sag, dass du die kleinen nimmst.",
+        "en": "Say that you will take the small ones."
+      },
+      "help": {
+        "keyword": "にします",
+        "start": "じゃあ、…",
+        "example": "小さいトマトにします。"
+      }
+    },
+    {
+      "id": "count",
+      "text": {
+        "de": "Sag, dass du auch drei Äpfel möchtest.",
+        "en": "Say that you would like three apples too."
+      },
+      "help": {
+        "keyword": "三つ（みっつ）",
+        "start": "りんごも…",
+        "example": "りんごも三つください。"
+      }
+    }
+  ]
+}

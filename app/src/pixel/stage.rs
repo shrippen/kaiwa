@@ -108,6 +108,13 @@ impl Stage {
         self.crowd.cast()
     }
 
+    // The large event running now.
+    #[cfg(test)]
+    pub(super) fn event(&self) -> Option<&'static str> {
+        let running = |e: &&super::director::Event| self.scene.event(e.name) >= 0.0;
+        self.place.events.iter().find(running).map(|e| e.name)
+    }
+
     pub(crate) fn secrets(&self) -> &'static [Secret] {
         self.place.secrets
     }
