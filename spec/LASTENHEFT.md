@@ -4,7 +4,7 @@
 |---|---|
 | Produkt | Kaiwa (会話), Arbeitstitel |
 | Auftraggeber | shrippen |
-| Stand | 2026-10-12, Version 0.3 (Entwurf, Entscheidungen der Fragenpakete eingearbeitet) |
+| Stand | 2026-12-21, Version 0.4 (Entwurf, Entscheidungen der Fragenpakete und der Skizzen eingearbeitet) |
 | Bezug | [Roadmap](../ROADMAP.md), [QA-Personas](../qa/personas/), [Rückverfolgung](RUECKVERFOLGUNG.md), [Stand](STAND.md) |
 
 Das Lastenheft beschreibt, **was** das Produkt leisten soll und **warum**. Das **Wie** steht im Pflichtenheft und in den ADRs (`spec/adr/`). Die Nummerierung folgt Balzert:

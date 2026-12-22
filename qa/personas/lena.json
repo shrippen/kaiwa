@@ -255,6 +255,13 @@
           "assert": "Im Leerlauf ohne geladene Modelle (frisches Profil, Fenster offen) braucht die App ≤ 150 MB PSS."
         },
         {
+          "id": "lena_app_start",
+          "requirements": [
+            "/LL020/"
+          ],
+          "assert": "Die Startseite steht höchstens 1,5 s nach dem Start im Fenster (erstes Bild, Software-Renderer, ohne Modelle); die Seiten der anderen Tabs werden erst danach gebaut."
+        },
+        {
           "id": "lena_models_unload",
           "requirements": [
             "/LL012/"

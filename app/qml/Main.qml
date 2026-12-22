@@ -78,6 +78,8 @@ Kirigami.ApplicationWindow {
         id: kaiwa
         Component.onCompleted: refresh()
     }
+    // For the pages built in a Loader: there the name `kaiwa` would be the page's own property.
+    readonly property var app: kaiwa
     readonly property var profile: kaiwa.profile.length > 0 ? JSON.parse(kaiwa.profile) : ({})
 
     readonly property int styleKind: arg("--kind", "") !== "" ? Number(arg("--kind", "0")) : (profile.style || 0)
@@ -162,23 +164,56 @@ Kirigami.ApplicationWindow {
             NoticeLine { width: parent.width; kaiwa: kaiwa; wanted: tabs.currentIndex < root.views.indexOf("profile") }
         }
 
+        // The page of the tab shown is built first, the others after the first frame: the start
+        // does not wait for five pages (/LL020/). A page stays built once it was shown.
         StackLayout {
+            id: stack
             anchors.fill: parent
             currentIndex: tabs.currentIndex
-            StartPage {
-                kaiwa: kaiwa
-                onTalk: function (scenario, resume) { root.talk(scenario, resume) }
-                onShowTab: function (i) { kaiwa.openReview(""); tabs.currentIndex = i }
-                onPlace: root.place()
+            // Set once the window has swapped its first frame; then the other pages are
+            // built, one after the other without blocking the window.
+            property bool idle: false
+            Connections {
+                target: root
+                function onFrameSwapped() {
+                    stack.idle = true
+                }
             }
-            PathPage {
-                kaiwa: kaiwa
-                onTalk: function (scenario) { root.talk(scenario, false) }
-                onShowTab: function (i) { tabs.currentIndex = i }
+
+            Loader {
+                active: stack.idle || tabs.currentIndex === 0
+                asynchronous: tabs.currentIndex !== 0
+                sourceComponent: StartPage {
+                    kaiwa: root.app
+                    onTalk: function (scenario, resume) { root.talk(scenario, resume) }
+                    onShowTab: function (i) { kaiwa.openReview(""); tabs.currentIndex = i }
+                    onPlace: root.place()
+                }
             }
-            ReviewPage { kaiwa: kaiwa }
-            ProfilePage { kaiwa: kaiwa; onPlace: root.place() }
-            SettingsPage { kaiwa: kaiwa }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 1
+                asynchronous: tabs.currentIndex !== 1
+                sourceComponent: PathPage {
+                    kaiwa: root.app
+                    onTalk: function (scenario) { root.talk(scenario, false) }
+                    onShowTab: function (i) { tabs.currentIndex = i }
+                }
+            }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 2
+                asynchronous: tabs.currentIndex !== 2
+                sourceComponent: ReviewPage { kaiwa: root.app }
+            }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 3
+                asynchronous: tabs.currentIndex !== 3
+                sourceComponent: ProfilePage { kaiwa: root.app; onPlace: root.place() }
+            }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 4
+                asynchronous: tabs.currentIndex !== 4
+                sourceComponent: SettingsPage { kaiwa: root.app }
+            }
         }
     }
 
