@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::pixel::Clock;
+use crate::pixel::crowd::Stance;
 
 const HOURS: f64 = 12.0;
 const TAU: f64 = std::f64::consts::TAU;
@@ -298,4 +299,24 @@ pub(in crate::pixel) fn sun_in(c: &mut Canvas, [x, y, w, h]: [f64; 4]) {
         let lit = u > left && u < left + w && (u - left - w / 2.0).abs() > 0.9;
         if lit { 0.85 - down / 110.0 } else { 0.0 }
     });
+}
+
+/// The scale of a figure whose eyes are `eyes` above its soles on the back wall, seen
+/// from `depth`.
+pub(in crate::pixel) fn seat_scale(eyes: f64, depth: f64) -> f64 {
+    // Eye line and soles of a figure at scale 1.
+    const EYES_TO_SOLES: f64 = 752.0 * 0.3 - 192.0 * 0.3;
+    eyes / depth / EYES_TO_SOLES
+}
+
+/// Somebody sitting on something a place draws itself: `hips` on the stage, `k` the
+/// figure's scale. The legs are the place's to draw.
+pub(in crate::pixel) fn seated(folk: Folk, (x, y): (f64, f64), k: f64) -> Folk {
+    // From the hips down to the soles the figure would stand on.
+    const HIPS_UP: f64 = (752.0 - 500.0) * 0.3;
+    Folk {
+        stance: Stance::Sitting(0.0),
+        screen: Some([x, y + HIPS_UP * k, k]),
+        ..folk
+    }
 }

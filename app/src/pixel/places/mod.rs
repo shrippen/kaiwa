@@ -76,9 +76,13 @@
 //! [`Canvas::placed`]: super::canvas::Canvas::placed
 //! [`Canvas::say`]: super::canvas::Canvas::say
 
+pub(super) mod cafe;
 pub(super) mod klassenzimmer;
 pub(super) mod konbini;
 pub(super) mod props;
+pub(super) mod restaurant;
+pub(super) mod strasse;
+pub(super) mod unterkunft;
 
 use super::canvas::{Canvas, Shade, Sheet, flat, paint};
 use super::crowd::{Crowd, Folk};

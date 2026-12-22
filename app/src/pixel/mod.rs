@@ -106,6 +106,10 @@ impl PlaceId {
         match self {
             PlaceId::Klassenzimmer => Some(&places::klassenzimmer::KLASSENZIMMER),
             PlaceId::Konbini => Some(&places::konbini::KONBINI),
+            PlaceId::Cafe => Some(&places::cafe::CAFE),
+            PlaceId::Unterkunft => Some(&places::unterkunft::UNTERKUNFT),
+            PlaceId::Restaurant => Some(&places::restaurant::RESTAURANT),
+            PlaceId::Strasse => Some(&places::strasse::STRASSE),
             _ => None,
         }
     }

@@ -10,6 +10,12 @@ set -euo pipefail
 PAIRS='["会",7],["会",17],["お",9],["で",9],["ん",9],["にゃ！",9],["ATM",8],["キンコン",9],["ラーメン",7]'
 # the classroom's chalk, letter by letter
 PAIRS="$PAIRS,"'["よ",13],["く",13],["で",13],["き",13],["ま",13],["し",13],["た",13],["あ",13],["い",13],["う",13],["え",13],["お",13]'
+# the street: bath house, sweet shop, ice flag, post box, its cat
+PAIRS="$PAIRS,"'["ゆ",7],["ゆ",12],["だがしや",10],["氷",8],["〒",7],["にゃ",9]'
+# the restaurant: drinks machine, call button, robot
+PAIRS="$PAIRS,"'["ドリンク",7],["ピンポン",9],["にゃん",9]'
+# the inn: bamboo, raccoon dog, scroll
+PAIRS="$PAIRS,"'["コン",9],["ポン",9],["花",8],["月",8]'
 CSS='https://fonts.googleapis.com/css2?family=DotGothic16'
 
 root=$(cd "$(dirname "$0")/.." && pwd)

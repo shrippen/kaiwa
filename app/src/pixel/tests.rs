@@ -17,7 +17,14 @@ const CLOCK: Clock = Clock {
     minute: 8,
     second: 36,
 };
-const PLACES: [PlaceId; 2] = [PlaceId::Klassenzimmer, PlaceId::Konbini];
+const PLACES: [PlaceId; 6] = [
+    PlaceId::Klassenzimmer,
+    PlaceId::Konbini,
+    PlaceId::Strasse,
+    PlaceId::Restaurant,
+    PlaceId::Unterkunft,
+    PlaceId::Cafe,
+];
 const TIMES: [TimeOfDay; 4] = [
     TimeOfDay::Morning,
     TimeOfDay::Day,
@@ -321,7 +328,7 @@ fn masks_and_bubbles_keep_their_place() {
     assert!(c.is(at(89, 24), Mat::White));
 }
 
-const PLACE_SUMS: [u64; 8] = [
+const PLACE_SUMS: [u64; 24] = [
     0x0cc8_0fc1_229f_18fa,
     0xfe85_0956_18f7_27ff,
     0x8c37_2d73_74da_7dc9,
@@ -330,7 +337,30 @@ const PLACE_SUMS: [u64; 8] = [
     0x001f_ead2_c9f6_3042,
     0xb402_6f86_a7fa_5449,
     0xd956_baf1_a8d7_a472,
+    0x84a5_128e_a380_d4cd,
+    0x8c67_39cc_1ddb_06b9,
+    0xc5fa_debe_a37a_be08,
+    0xf28c_7606_cc3d_ce37,
+    0x0477_e617_7ebc_697b,
+    0x30d6_68c7_87d1_1151,
+    0x2220_283c_f536_106e,
+    0xab14_2e12_db01_b2ae,
+    0x9692_92d4_0edc_2edf,
+    0x2e56_34ca_4d2c_a90f,
+    0x8847_7d3e_f476_dc3e,
+    0xecae_0efb_4a2f_4c63,
+    0x6a42_723a_92ec_705b,
+    0xf204_47a6_2f48_4105,
+    0xf257_f887_e5a5_5092,
+    0xe337_2552_8b54_b773,
 ];
-const POKE_SUMS: [u64; 2] = [0xfb7f_34d7_aba0_481c, 0xe262_b8d7_48dd_efa4];
+const POKE_SUMS: [u64; 6] = [
+    0xfb7f_34d7_aba0_481c,
+    0xe262_b8d7_48dd_efa4,
+    0xc0b8_b20e_8123_cb1b,
+    0xf780_8516_4304_e9f8,
+    0xbf43_6646_811d_9d70,
+    0x5b19_63d0_4a0f_0acc,
+];
 const FACES_SUM: u64 = 0x5fdd_4676_7e79_748b;
 const CROWD_SUM: u64 = 0x7c67_b2e3_edfb_ab14;
