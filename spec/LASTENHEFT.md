@@ -311,7 +311,7 @@ Mengengerüst: bis 10 000 Sitzungen und 20 000 Lernobjekte pro Profil ohne spür
   - kompakt: Symbol mit Ring (Tagesziel) und Seriezahl
   - ausgeklappt: Szenario-Titel, zwei bis drei letzte Züge, Push-to-Talk, eine Zeile Feedback, „In der App fortsetzen“
 - **Zustände** der Push-to-Talk-Taste: bereit, hört zu, denkt nach, spricht, Fehler. Jeder Zustand ist an Form und Text erkennbar, nicht nur an der Farbe.
-- **Stil:** System (Standard), Kante, Kante Light, nach den „Rules for apps“ und „Plasma widget rules“ in Kante.
+- **Stil:** System, Kante, Kante Light; Standard ist in der App Kante (/LL301/), im Plasmoid System, also das Plasma-Theme (/LF504/); nach den „Rules for apps“ und „Plasma widget rules“ in Kante.
 
 ---
 
