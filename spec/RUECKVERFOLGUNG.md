@@ -9,8 +9,8 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
 |---|---|---|---|---|---|
 | Muss | 53 | 19 | 5 | 3 | 0 |
-| Soll | 13 | 7 | 4 | 0 | 0 |
-| Kann | 1 | 0 | 1 | 1 | 0 |
+| Soll | 13 | 7 | 10 | 0 | 0 |
+| Kann | 1 | 0 | 3 | 1 | 0 |
 
 | ID | Prio | Anforderung | Code | Stand | Prüfregeln |
 |---|---|---|---|---|---|
@@ -33,9 +33,13 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF115/ | M | Es gibt Szenarien mit Rolle, Ort, Ziel und Erfolgsbedingung (z. B. … | core | Code | 0 von 1 automatisch grün: `jonas_follow_up` |
 | /LF116/ | S | Freies Gespräch zu einem gewählten Thema auf dem eigenen Niveau. | app, backend, core | geprüft | 1 von 1 automatisch grün: `theo_free_talk` |
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `selin_register_flag` |
+| /LF118/ | S | Jede Figur hat ein Gesicht (flache Zeichnung in den Kante-Farben … | – | offen | – |
+| /LF119/ | K | Jeder Ort eines Szenarios hat ein kleines flaches Bild in den … | – | offen | – |
 | /LF120/ | M | Tippen statt Sprechen (Kana-IME oder Rōmaji mit Umwandlung). | app, backend, core | geprüft | 1 von 1 automatisch grün: `jonas_typed_marked` |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_resume` |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). | core | Code | 0 von 2 automatisch grün: `hinnerk_german_word_help`, `mara_codeswitch` |
+| /LF123/ | S | Figuren erinnern sich: Eine Figur greift ein Stichwort aus einem … | – | offen | – |
+| /LF124/ | S | Ein erreichtes Ziel im Gespräch wird sichtbar bestätigt: Es pulsiert … | – | offen | – |
 | /LF200/ | M | Einstufung per Gespräch (5–8 min) mit steigender Schwierigkeit. | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_ceiling`, `selin_profile_split` |
 | /LF201/ | M | Das Lernermodell führt getrennte Fähigkeiten: Hörverstehen (Tempo … | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_ceiling`, `selin_profile_split` |
 | /LF202/ | M | Das Lernermodell ist für Lernende einsehbar (Profil-Ansicht in … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `selin_profile_visible` |
@@ -80,7 +84,11 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF604/ | S | Wochenrückblick: Sprechzeit, neue Wörter, Fortschritt pro Fähigkeit. | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_progress` |
 | /LF605/ | M | Gamification lässt sich ganz abschalten (keine XP, keine Serie, nur … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_gamification_off` |
 | /LF606/ | M | Es gibt keine Herzen, Leben oder Sperren nach Fehlern. | core | geprüft | 1 von 1 automatisch grün: `hinnerk_no_hearts` |
+| /LF607/ | S | Satz des Tages auf der Startseite: ein Satz aus der nächsten Einheit … | – | offen | – |
+| /LF608/ | S | Rückblick am Ende eines Gesprächs: die eigenen Sätze, die ohne Hilfe … | – | offen | – |
+| /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | – | offen | – |
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_progress` |
+| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | – | offen | – |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_no_pressure` |
 | /LF700/ | K | Sync zwischen Geräten über eine Ende-zu-Ende-verschlüsselte Datei auf … | app, backend, sync | geprüft | 1 von 1 automatisch grün: `jonas_sync` |
 | /LF710/ | M | Export aller eigenen Daten (Profil, Verlauf, Wiederholung) als offene … | app, backend, store, sync | geprüft | 3 von 3 automatisch grün: `lena_delete`, `lena_export`, `lena_import` |
