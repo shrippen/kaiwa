@@ -2,7 +2,7 @@
 
 So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF118/, /LF119/). Beschlossen vom Eigentümer am 22.12.2026.
 
-**Stand:** Im Gespräch zeigt die App alle vierzehn Orte und alle Figuren so (ADR-011). Auf dem Lernpfad stehen noch die flachen Ortsbilder. Die beiden Bilder unten sind Entwürfe, keine Screenshots.
+**Stand:** Im Gespräch zeigt die App alle vierzehn Orte und alle Figuren so (ADR-011). Auf dem Lernpfad ist jede Einheit ein Haus mit dem Bild ihres Ortes. Die beiden Bilder unten sind Entwürfe, keine Screenshots.
 
 ## Leitsatz
 

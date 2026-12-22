@@ -137,7 +137,7 @@ Lokale App-Prüfungen: Den Screenshot-Modus gibt es nur im Demo-Build (`cargo bu
 | S-03 | Profil: Zahlen umbrechen (2×2), Stellschrauben einspaltig | umgesetzt |
 | S-04 | Einstellungen: unter 700 px Bezeichnung oben, Bedienelement darunter | umgesetzt: `KanteSettingRow.narrow` |
 | S-05 | Gespräch: unter 700 px zwei Zeilen, Sprechknopf oben über die ganze Breite, darunter Eingabe, Hilfe, Senden | umgesetzt |
-| S-06 | Lernpfad: Kann-Satz in normaler Schrift, umbrechend; Kennung bleibt Mono | umgesetzt: `text` je Knoten (`views::path`, `KantePath`, Kante 1.78); der Pfad ist ein Weg (D-6, /LF600/): erledigte Einheiten eine Zeile, die aktuelle eine Karte mit `badge`, Ortsbild (`image`, /LF119/) und Gesprächen als `actions`, gesperrte in einer aufklappbaren Zeile (`folded`, Kante 1.86) |
+| S-06 | Lernpfad: Kann-Satz in normaler Schrift, umbrechend; Kennung bleibt Mono | umgesetzt; seit dem Viertel (/LF600/, Entwurf N3) steht der Kann-Satz in der Leiste unter den Häusern (`views::path`, `PathBar.qml`) |
 | S-07 | Profil: Heatmap mit Wochentagen, Wochen und Legende, im selben PR | umgesetzt: `KanteCalendarHeatmap` mit `KanteLegend`; `heatDays`, `heatTips`, `heatScale` (`views::stats`) |
 
 ## Entscheidungen aus Fragenpaket 11 (2026-11-10)

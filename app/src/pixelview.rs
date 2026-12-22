@@ -50,6 +50,8 @@ pub mod qobject {
         #[qproperty(bool, moving)]
         /// Whether there is a picture of this place and person.
         #[qproperty(bool, known)]
+        /// The place without a person in front.
+        #[qproperty(bool, vacant)]
         type PixelStage = super::PixelStageRust;
 
         /// Lets `ms` pass and draws the next frame; nothing without `moving`.
@@ -106,6 +108,7 @@ pub struct PixelStageRust {
     mouth: QVector4D,
     moving: bool,
     known: bool,
+    vacant: bool,
     stage: Option<Stage>,
     // Which surprise the keyboard touches next.
     turn: usize,
@@ -169,6 +172,7 @@ impl Initialize for qobject::PixelStage {
     fn initialize(mut self: Pin<&mut Self>) {
         self.as_mut().on_place_changed(|s| s.rebuild()).release();
         self.as_mut().on_who_changed(|s| s.rebuild()).release();
+        self.as_mut().on_vacant_changed(|s| s.rebuild()).release();
         // While moving, the next frame shows the mood and the mouth.
         self.as_mut().on_mood_changed(|s| s.settle()).release();
         self.on_moving_changed(|s| s.render(0.0)).release();
@@ -180,7 +184,11 @@ impl qobject::PixelStage {
         let who = self.who().to_string();
         let stage = PlaceId::from_name(&self.place().to_string()).and_then(|place| {
             let who = Some(who.as_str()).filter(|w| !w.is_empty());
-            Stage::new(place, who, place.time())
+            let mut stage = Stage::new(place, who, place.time())?;
+            if *self.vacant() {
+                stage.vacate();
+            }
+            Some(stage)
         });
         let known = stage.is_some();
         self.as_mut().rust_mut().stage = stage;

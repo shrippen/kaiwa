@@ -520,3 +520,21 @@ const POKE_SUMS: [u64; 14] = [
 ];
 const FACES_SUM: u64 = 0xbac7_3391_c088_4069;
 const CROWD_SUM: u64 = 0x7c67_b2e3_edfb_ab14;
+
+// /LF119/: a house of the path shows its place without the person.
+#[test]
+fn a_vacated_place_leaves_out_its_person() {
+    let place = PlaceId::Konbini;
+    let mut full = stage(place, place.time());
+    let mut empty = stage(place, place.time());
+    empty.vacate();
+
+    let with = frame(&mut full);
+    let without = frame(&mut empty);
+    assert_ne!(with, without);
+
+    // Who it was does not matter once they are gone.
+    let mut other = Stage::new(place, Some("aoi"), place.time()).expect("a known id");
+    other.vacate();
+    assert_eq!(frame(&mut other).len(), without.len());
+}

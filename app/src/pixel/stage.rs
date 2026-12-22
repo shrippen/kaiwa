@@ -26,6 +26,8 @@ pub(crate) struct Stage {
     // The still part of the place, painted once.
     still: Layers,
     actor: Actor,
+    // Set by [`Stage::vacate`]: the place without its person.
+    vacant: bool,
     crowd: Crowd,
     scene: Scene,
     rgba: Vec<u8>,
@@ -47,6 +49,7 @@ impl Stage {
             canvas,
             still,
             actor: Actor::new(person, SEED),
+            vacant: false,
             crowd,
             scene,
             rgba: vec![0; (STAGE_W * STAGE_H * 4) as usize],
@@ -93,13 +96,20 @@ impl Stage {
         let c = &mut self.canvas;
         c.restore(&self.still);
         (self.place.live)(c, &self.scene, &self.crowd);
-        figure::draw(c, &self.actor, FRONT_SPOT, self.actor.rig.t);
+        if !self.vacant {
+            figure::draw(c, &self.actor, FRONT_SPOT, self.actor.rig.t);
+        }
         if let Some(over) = self.place.over {
             over(c, &self.scene);
         }
         c.bubbles();
         c.finish(&mut self.rgba);
         &self.rgba
+    }
+
+    /// Leaves the person out of the picture, for a house of the path (/LF119/).
+    pub(crate) fn vacate(&mut self) {
+        self.vacant = true;
     }
 
     // Who has been behind the person so far.
