@@ -11,6 +11,9 @@ mod conversation;
 mod hearing;
 mod memory;
 mod mic;
+// Not shown yet: the QML side comes next.
+#[allow(dead_code, unused_imports)]
+mod pixel;
 mod state;
 mod util;
 mod wordbook;
