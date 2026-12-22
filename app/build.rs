@@ -19,6 +19,8 @@ fn main() {
         "qml/Choice.qml",
         "qml/MainTabs.qml",
         "qml/NoticeLine.qml",
+        "qml/LineNotes.qml",
+        "qml/SettingsMemory.qml",
         "qml/CloseGate.qml",
         "qml/SpareLine.qml",
         "qml/SpeechMissingLine.qml",
@@ -32,5 +34,6 @@ fn main() {
     .file("src/app.rs")
     .file("src/conversation.rs")
     .file("src/mic.rs")
+    .file("src/memory.rs")
     .build();
 }

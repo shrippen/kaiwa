@@ -651,7 +651,7 @@ mod tests {
         let b = crate::TempBackend::new("privacy", false).unwrap();
         let rows = privacy(&b, Lang::De);
         let rows = rows.as_array().unwrap();
-        assert_eq!(rows.len(), 3);
+        assert_eq!(rows.len(), 4);
         if std::env::var_os("KAIWA_PROVIDER").is_none() {
             assert!(
                 rows.iter()

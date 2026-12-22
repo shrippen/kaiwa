@@ -119,9 +119,9 @@ pub(crate) fn apply(
         Event::WordAdded { text, unit } => {
             plain(crate::lookup::add_word(b, text, unit.as_deref(), at))
         }
+        Event::Forgot { .. } | Event::ForgotAll => plain(crate::memory::forgot(b, event)),
         Event::BreakSpread => plain(b.store.reenter(at)),
-        Event::Paused { pause } => plain(b.store.add_pause(*pause)),
-        Event::PauseEnded { day } => plain(b.store.end_pause(*day)),
+        Event::Paused { .. } | Event::PauseEnded { .. } => plain(pauses(b, event)),
         Event::Disputed {
             scenario,
             learner,
@@ -149,6 +149,15 @@ pub(crate) fn apply(
             };
             plain(b.add_costs(spent, at, *talk_ended))
         }
+    }
+}
+
+/// Pause mode begun or ended (/LF602/).
+fn pauses(b: &Backend, event: &Event) -> Result<(), kaiwa_store::StoreError> {
+    match event {
+        Event::Paused { pause } => b.store.add_pause(*pause),
+        Event::PauseEnded { day } => b.store.end_pause(*day),
+        _ => Ok(()),
     }
 }
 
@@ -201,6 +210,7 @@ fn finish_talk(
         .map_err(not_saved)?;
     let mut failed: Vec<anyhow::Error> =
         b.track_grammar(&session, ended).err().into_iter().collect();
+    failed.extend(b.remember_talk(&session, talk, day).err());
     if pass == Pass::Live {
         failed.extend(b.purge_recordings(ended).err());
     }

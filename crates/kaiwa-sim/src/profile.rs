@@ -24,7 +24,7 @@ use kaiwa_store::{Store, delete_profile};
 use crate::run::Outcome;
 use crate::talk;
 
-fn at(day: i64, secs: i64) -> Moment {
+pub(crate) fn at(day: i64, secs: i64) -> Moment {
     Day::from_ymd(2026, 10, 5)
         .plus(day)
         .start(120)
@@ -110,6 +110,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "emi_srs_keigo" => srs_keigo(root),
         "hinnerk_own_profile" => own_profile(root),
         "jonas_sick_pause" => sick_pause(),
+        "mara_remembers" => crate::memory::remembers(root),
         _ => return None,
     };
     Some(match r {

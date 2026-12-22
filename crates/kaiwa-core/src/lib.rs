@@ -16,6 +16,7 @@ pub mod grammar;
 pub(crate) mod jlpt;
 pub mod lang;
 pub mod learner;
+pub mod memory;
 pub mod placement;
 pub mod progress;
 pub mod prompts;
@@ -23,6 +24,7 @@ pub mod romaji;
 pub mod scenario;
 pub mod session;
 pub mod srs;
+mod stats;
 pub mod trend;
 pub mod turn_end;
 

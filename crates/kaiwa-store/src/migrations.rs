@@ -75,6 +75,14 @@ pub(super) const MIGRATIONS: &[&str] = &[
      DROP TABLE sessions;
      ALTER TABLE sessions_new RENAME TO sessions;
      CREATE INDEX sessions_started ON sessions(started);",
+    // 8: what the characters remember (/LF123/); `id` keeps the order, oldest first.
+    "CREATE TABLE memory (
+        id INTEGER PRIMARY KEY,
+        character TEXT NOT NULL,
+        keyword TEXT NOT NULL,
+        reading TEXT NOT NULL,
+        day INTEGER NOT NULL,
+        talk TEXT NOT NULL);",
 ];
 
 /// Migration 2: unit ids before → after (scenario ids carry the unit id as prefix). Frozen;

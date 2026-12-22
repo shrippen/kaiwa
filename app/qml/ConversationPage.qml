@@ -243,14 +243,7 @@ Kirigami.ScrollablePage {
                         onClicked: conv.listen(msg.index, 2)
                     }
                 }
-                Text {
-                    visible: msg.modelData.who === "character" && msg.modelData.translation !== undefined
-                    Layout.fillWidth: true
-                    text: msg.modelData.translation || ""
-                    wrapMode: Text.Wrap
-                    color: KanteStyle.mutedTextColor
-                    font: KanteStyle.defaultFont
-                }
+                LineNotes { line: msg.modelData; opening: msg.index === 0; lang: page.lang; Layout.fillWidth: true }
                 KanteLoader { visible: modelData.pending === true }
                 Repeater {
                     model: modelData.who === "learner" ? modelData.corrections : []
