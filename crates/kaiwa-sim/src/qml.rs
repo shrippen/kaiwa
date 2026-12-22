@@ -24,7 +24,11 @@ const TESTS: &[(&str, &[&str])] = &[
     ("lena_download_announced", &["tst_models.qml"]),
     ("selin_profile_visible", &["tst_profile.qml"]),
     ("mara_progress", &["tst_profile.qml"]),
-    ("hinnerk_gamification_off", &["tst_start.qml"]),
+    (
+        "hinnerk_gamification_off",
+        &["tst_start.qml", "tst_profile.qml"],
+    ),
+    ("mara_review_round", &["tst_review.qml"]),
     ("mara_day_sentence", &["tst_start.qml"]),
     ("mara_week_chart", &["tst_start.qml"]),
 ];

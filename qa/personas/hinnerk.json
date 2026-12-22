@@ -207,7 +207,7 @@
           "requirements": [
             "/LF605/"
           ],
-          "assert": "Nach dem Ausschalten erscheinen keine XP, Serie, Ring oder Belohnungs-Animationen mehr, auch nicht in der Bilanz."
+          "assert": "Nach dem Ausschalten erscheinen keine XP, Serie, Ring oder Belohnungs-Animationen mehr, auch nicht in der Bilanz und nicht als Zahl oben im Profil."
         },
         {
           "id": "hinnerk_no_hearts",

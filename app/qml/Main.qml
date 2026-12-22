@@ -207,7 +207,11 @@ Kirigami.ApplicationWindow {
             Loader {
                 active: stack.idle || tabs.currentIndex === 2
                 asynchronous: tabs.currentIndex !== 2
-                sourceComponent: ReviewPage { kaiwa: root.app }
+                sourceComponent: ReviewPage {
+                    kaiwa: root.app
+                    onShowTab: function (i) { tabs.currentIndex = i }
+                    onStartTalk: function (scenario) { root.talk(scenario, false) }
+                }
             }
             Loader {
                 active: stack.idle || tabs.currentIndex === 3

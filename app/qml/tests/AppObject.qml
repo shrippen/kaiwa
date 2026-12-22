@@ -11,6 +11,10 @@ QtObject {
     property string notice: ""
     property string path: ""
     property string today: ""
+    property string review: ""
+    property string reviewScope: ""
+    property string reviewRound: ""
+    property string answer: ""
     property string learner: ""
     property string stats: ""
     property bool syncing: false
@@ -24,6 +28,7 @@ QtObject {
     }
     function downloadModel(dir) { record("downloadModel", [dir]) }
     function stopDownload() { record("stopDownload", []) }
+    function answerReview(text, said, helped) { record("answerReview", [text, said, helped]) }
     function openReview(unit) { record("openReview", [unit]) }
     function skipUnit(unit) { record("skipUnit", [unit]) }
     function nudge(skill, up) { record("nudge", [skill, up]) }

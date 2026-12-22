@@ -124,7 +124,7 @@ fn review_rows(st: &Backend, due: &[kaiwa_core::srs::Item]) -> anyhow::Result<Va
                     "text": i.text,
                     "kind": i.kind,
                     "unit": i.unit,
-                    "reps": i.reps,
+                    "reps": i.reps, "meaning": crate::lookup::meaning(&i.text, lang),
                     "fromMistake": matches!(i.source, kaiwa_core::srs::Source::Correction { .. }),
                     // Taken over from the word lookup (/LF112/).
                     "fromLookup": i.source == kaiwa_core::srs::Source::Lookup,
