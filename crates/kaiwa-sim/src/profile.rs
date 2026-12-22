@@ -110,14 +110,21 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "emi_srs_keigo" => srs_keigo(root),
         "hinnerk_own_profile" => own_profile(root),
         "jonas_sick_pause" => sick_pause(),
-        "mara_remembers" => crate::memory::remembers(root),
-        "mara_path_way" => crate::pathway::check(root),
-        _ => return None,
+        _ => checks_in_files(id, root)?,
     };
     Some(match r {
         Ok(None) => Outcome::Pass,
         Ok(Some(why)) => Outcome::Fail(why),
         Err(e) => Outcome::Fail(format!("{e:#}")),
+    })
+}
+
+/// The checks that live in their own files, kept apart so `check` stays short.
+fn checks_in_files(id: &str, root: &Path) -> Option<Result<Option<String>>> {
+    Some(match id {
+        "mara_remembers" => crate::memory::remembers(root),
+        "mara_path_way" => crate::pathway::check(root),
+        _ => return None,
     })
 }
 
