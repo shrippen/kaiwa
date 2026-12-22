@@ -32,7 +32,7 @@ use serde::{Deserialize, Serialize};
 /// The export format: 2 tutor preset (migration 3), 3 monthly costs (V-04), 4 journal and
 /// text talk ids (ADR-010), 5 what the characters remember (/LF123/), 6 the tutor's translations
 /// of phrases (/LF611/). Only the current format is read (no release yet).
-pub const EXPORT_SCHEMA: &str = "kaiwa-export/6";
+pub const EXPORT_SCHEMA: &str = "kaiwa-export/7";
 
 /// The device state of a month's costs is `cost.<year>-<month>`; the export keeps the months.
 pub const COST_STATE_PREFIX: &str = "cost.";
@@ -123,6 +123,34 @@ pub enum Script {
     Hidden,
 }
 
+/// How the characters' faces are drawn (/LF118/).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FaceLook {
+    /// Pixel portrait.
+    #[default]
+    Pixel,
+    /// Neon line.
+    Neon,
+}
+
+impl FaceLook {
+    /// The name the pages and the settings use.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            FaceLook::Pixel => "pixel",
+            FaceLook::Neon => "neon",
+        }
+    }
+
+    /// The look of that name; `None` for any other.
+    pub fn parse(name: &str) -> Option<Self> {
+        [FaceLook::Pixel, FaceLook::Neon]
+            .into_iter()
+            .find(|l| l.as_str() == name)
+    }
+}
+
 /// The style a new profile starts in: Kante (owner, 22.12.2026, /LL301/).
 pub const STYLE_KANTE: u8 = 1;
 
@@ -145,6 +173,9 @@ pub struct Profile {
     pub keep_recordings_days: Option<u32>,
     /// 0 system, 1 Kante, 2 Kante Light; a new profile starts in Kante (/LL301/).
     pub style: u8,
+    /// How the faces are drawn (/LF118/).
+    #[serde(default)]
+    pub face_look: FaceLook,
     /// The placement ran or was skipped (/LF200/).
     pub placed: bool,
     /// Reminder time as minutes after midnight; `None` sends none (/LF520/, /LF620/).
@@ -226,6 +257,7 @@ impl Default for Profile {
             end_pause_secs: kaiwa_core::turn_end::DEFAULT_PAUSE,
             keep_recordings_days: None,
             style: STYLE_KANTE,
+            face_look: FaceLook::default(),
             placed: false,
             reminder: None,
             cost_limit_cents: None,

@@ -651,3 +651,43 @@ fn the_export_schema_lists_every_event_kind() {
         .collect();
     assert!(missing.is_empty(), "not in the schema: {missing:?}");
 }
+
+/// A profile and a journal start of format 6 (no face look) get the pixel portrait.
+#[test]
+fn migration_10_adds_the_face_look() {
+    let mut state = Store::in_memory().unwrap().export(at(0, 9)).unwrap();
+    let mut profile = state["profile"].clone();
+    profile.as_object_mut().unwrap().remove("face_look");
+    let o = state.as_object_mut().unwrap();
+    for k in ["events", "exported_at"] {
+        o.remove(k);
+    }
+    o.insert("schema".into(), "kaiwa-export/6".into());
+    o.insert("profile".into(), profile.clone());
+    let body = serde_json::json!({ "kind": "base", "state": state });
+
+    let db = rusqlite::Connection::open_in_memory().unwrap();
+    for sql in &crate::MIGRATIONS[..9] {
+        db.execute_batch(sql).unwrap();
+    }
+    db.pragma_update(None, "user_version", 9).unwrap();
+    db.execute(
+        "INSERT INTO settings (key, value) VALUES ('profile', ?1)",
+        [profile.to_string()],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO events (id, device, seq, at, offset_min, body)
+         VALUES ('d-1', 'd', 1, 0, 0, ?1)",
+        [body.to_string()],
+    )
+    .unwrap();
+
+    let s = Store::init(db).unwrap();
+    assert_eq!(s.profile().unwrap().face_look, crate::FaceLook::Pixel);
+    let exported = s.export(at(1, 9)).unwrap();
+    assert_eq!(exported["profile"]["face_look"], "pixel");
+    let base = &exported["events"][0]["body"]["state"];
+    assert_eq!(base["schema"], EXPORT_SCHEMA);
+    assert_eq!(base["profile"]["face_look"], "pixel");
+}
