@@ -30,6 +30,7 @@ const TESTS: &[(&str, &[&str])] = &[
         &["tst_start.qml", "tst_profile.qml"],
     ),
     ("mara_review_round", &["tst_review.qml"]),
+    ("mara_words", &["tst_words.qml"]),
     ("mara_day_sentence", &["tst_start.qml"]),
     ("mara_week_chart", &["tst_start.qml"]),
 ];

@@ -453,6 +453,7 @@ impl qobject::KaiwaApp {
     fn open_review(mut self: Pin<&mut Self>, unit: &QString) {
         // Leaving the result of a finished round ends it.
         state().close_round(now());
+        state().end_review_pick();
         self.as_mut().set_review_unit(unit.clone());
         self.as_mut().refresh();
     }

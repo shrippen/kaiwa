@@ -13,6 +13,7 @@ mod memory;
 mod mic;
 mod state;
 mod util;
+mod wordbook;
 
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QUrl};
 

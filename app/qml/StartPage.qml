@@ -13,7 +13,7 @@ QQC2.ScrollView {
     id: page
     required property var kaiwa
     signal talk(string scenario, bool resume)
-    signal showTab(int index)
+    signal showTab(string view)
     signal place()
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
     // Every talk loads its own voice (Main.pushTalk); the cards' goes (/LF510/).
@@ -51,7 +51,7 @@ QQC2.ScrollView {
             visible: page.today.needsTutor === true
             text: page.t("Tutor einrichten", "Set up a tutor")
             emphasis: KanteButton.Emphasis.Primary
-            onClicked: page.showTab(4)
+            onClicked: page.showTab("settings")
         }
 
         // Placement (/LF200/): a short talk that gets harder while it goes well, or start at
@@ -172,7 +172,7 @@ QQC2.ScrollView {
                         }
                         KanteButton {
                             text: page.t("Jetzt wiederholen", "Review now")
-                            onClicked: page.showTab(2)
+                            onClicked: page.showTab("review")
                         }
                     }
                 }
