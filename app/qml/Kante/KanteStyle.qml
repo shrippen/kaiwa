@@ -254,7 +254,7 @@ QtObject {
     // Warnings below "neutral" (e.g. stale dates, dead links); the platform has no own role, so neutral.
     readonly property color warningColor: themed ? palette.warning : Kirigami.Theme.neutralTextColor
     /** Focus ring, brackets, data lines (cyan; the platform's focus color otherwise). */
-    readonly property color focusColor: themed ? palette.focus : Kirigami.Theme.focusColor
+    readonly property color focusColor: themed ? palette.focus : readable(Kirigami.Theme.focusColor, Qt.tint(backgroundColor, cardColor), 3)
     /** Ground of a selected row or a focused field (cyan-tint; a tint of the highlight otherwise). */
     readonly property color selectionColor: themed ? palette.selection : tint(Kirigami.Theme.highlightColor, 0.16)
     /** Primary fill on hover (one step lighter) and pressed. */
@@ -531,6 +531,8 @@ QtObject {
     readonly property color cardColor: themed ? palette.card : tint(Kirigami.Theme.textColor, 0.04)
     readonly property color sunkenColor: themed ? palette.sunken : tint(Kirigami.Theme.textColor, 0.06)
     readonly property color frameColor: themed ? palette.frame : tint(Kirigami.Theme.textColor, 0.12)
+    /** The edge of a control or mark without a fill of its own (an unpicked level, an open dot, the rest of a bar): 3:1 or more on ground and card (WCAG 1.4.11). */
+    readonly property color controlFrameColor: tint(textColor, 0.6)
     readonly property color ruleColor: themed ? palette.rule : tint(Kirigami.Theme.textColor, 0.12)
     /**
      * Ground of dialogs, toasts, popups, menus and drawers. Alpha 1 with `opaqueSurfaces`, so the
@@ -681,12 +683,12 @@ QtObject {
         var x = relLum(a), y = relLum(b)
         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
     }
-    /** c moved in lightness (hue kept) until it reads at 4.5:1 on bg. */
-    function readable(c, bg) {
+    /** c moved in lightness (hue kept) until it reads at `ratio` on bg: 4.5:1 for text, 3 for a mark. */
+    function readable(c, bg, ratio = 4.5) {
         var dark = relLum(bg) < 0.5
         var h = Math.max(0, c.hslHue), sat = c.hslSaturation, l = c.hslLightness
         var out = Qt.hsla(h, sat, l, 1)
-        for (var i = 0; i < 40 && contrastOf(out, bg) < 4.5; i++) {
+        for (var i = 0; i < 40 && contrastOf(out, bg) < ratio; i++) {
             l = dark ? Math.min(1, l + 0.025) : Math.max(0, l - 0.025)
             out = Qt.hsla(h, sat, l, 1)
         }

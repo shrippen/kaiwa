@@ -210,6 +210,12 @@ const STEPS: u32 = 7;
 const SKY_STEPS: u32 = 14;
 const BAYER: [u8; CELLS] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
+/// How early a dot of a picture `width` wide shows while something fades in, 0..1.
+pub(super) fn fade_order(k: usize, width: usize) -> f64 {
+    let (x, y) = (k % width, k / width);
+    f64::from(BAYER[(y % 4) * 4 + x % 4]) / CELLS as f64
+}
+
 static MORNING: Light = Light {
     night: false,
     sun: true,

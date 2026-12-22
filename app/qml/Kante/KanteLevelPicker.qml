@@ -105,7 +105,7 @@ FocusScope {
                 height: row.height
                 color: chosen ? KanteStyle.accentColor : (hover.hovered ? KanteStyle.cardColor : KanteStyle.backgroundColor)
                 border.width: KanteStyle.borderWidth
-                border.color: chosen ? KanteStyle.accentColor : KanteStyle.frameColor
+                border.color: chosen ? KanteStyle.accentColor : KanteStyle.controlFrameColor
                 Behavior on color { ColorAnimation { duration: KanteStyle.durationFast } }
 
                 Column {
