@@ -3,6 +3,8 @@
   "unit": "n4-14",
   "place": "restaurant",
   "name": "健太 · Kenta",
+  "face": "kenta",
+  "role": { "de": "Freund", "en": "Friend" },
   "title": {
     "de": "Feierabend im Izakaya",
     "en": "After work at the izakaya"

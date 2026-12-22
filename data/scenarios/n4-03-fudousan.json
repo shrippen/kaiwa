@@ -3,6 +3,8 @@
   "unit": "n4-03",
   "place": "buero",
   "name": "岡田 · Okada",
+  "face": "okada",
+  "role": { "de": "Makler", "en": "Estate agent" },
   "title": {
     "de": "Beim Makler",
     "en": "At the estate agent's"

@@ -3,6 +3,8 @@
   "unit": "n4-09",
   "place": "matsuri",
   "name": "あおい · Aoi",
+  "face": "aoi",
+  "role": { "de": "Freundin", "en": "Friend" },
   "title": {
     "de": "Zum Fest?",
     "en": "Going to the festival?"

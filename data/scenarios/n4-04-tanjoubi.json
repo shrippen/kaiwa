@@ -3,6 +3,8 @@
   "unit": "n4-04",
   "place": "zuhause",
   "name": "結衣 · Yui",
+  "face": "yui",
+  "role": { "de": "Freundin", "en": "Friend" },
   "title": {
     "de": "Geburtstag",
     "en": "A birthday"

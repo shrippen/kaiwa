@@ -3,6 +3,8 @@
   "unit": "n5-02",
   "place": "cafe",
   "name": "田中 · Tanaka",
+  "face": "tanaka-yui",
+  "role": { "de": "Gastgeberin", "en": "Host" },
   "title": { "de": "Sich vorstellen", "en": "Introducing yourself" },
   "character": {
     "de": "Tanaka Yui, Gastgeberin eines japanisch-deutschen Austauschabends in Hamburg. Freundlich, spricht langsam und in です/ます-Form, fragt nach, wenn sie etwas nicht versteht.",

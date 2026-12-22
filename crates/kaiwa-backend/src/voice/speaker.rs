@@ -6,6 +6,8 @@ use std::time::Duration;
 
 use kaiwa_core::Lang;
 use kaiwa_speech::models::kokoro_dir;
+pub use kaiwa_speech::mouth::Mouth;
+use kaiwa_speech::mouth::Track;
 use kaiwa_speech::playback::{self, Player};
 use kaiwa_speech::tts::{self, SpeechCache};
 use kaiwa_speech::{SpeechError, Synthesizer};
@@ -62,6 +64,12 @@ impl Playback {
         self.0.playing()
     }
 
+    /// The mouth of the voice heard now (/LF118/); `None` for a recording, the chime and
+    /// silence.
+    pub fn mouth(&self) -> Option<Mouth> {
+        self.0.mouth()
+    }
+
     /// Stops at once.
     pub fn silence(&self) {
         self.0.silence();
@@ -91,6 +99,11 @@ impl Speaker {
         self.player.silence();
     }
 
+    /// The mouth of the voice heard now; see [`Playback::mouth`].
+    pub fn mouth(&self) -> Option<Mouth> {
+        self.player.mouth()
+    }
+
     /// A short tone for a goal reached (/LF124/), queued behind what is playing.
     pub fn chime(&self) {
         self.player.0.play(&playback::chime(), playback::CHIME_RATE);
@@ -108,8 +121,8 @@ impl Speaker {
         on_sound: &mut dyn FnMut(),
     ) -> Option<SpeechError> {
         let player = &self.player;
-        let play = |samples: &[f32], rate: u32| {
-            player.play(&Clip::new(samples.to_vec(), rate));
+        let play = |samples: &[f32], rate: u32, track: &Arc<Track>| {
+            player.0.play_voiced(samples, rate, track.clone());
             on_sound();
         };
         let failed = render(&*self.voice, said, line, still, play);
@@ -128,7 +141,7 @@ fn render(
     said: &Said,
     line: &Line,
     still: &dyn Fn() -> bool,
-    mut play: impl FnMut(&[f32], u32),
+    mut play: impl FnMut(&[f32], u32, &Arc<Track>),
 ) -> Option<SpeechError> {
     let mut failed = None;
     for sentence in tts::sentences(&kaiwa_core::spoken(&line.markup)) {
@@ -139,11 +152,11 @@ fn render(
         // once (/LF111/).
         let made = tts::sentence(voice, &said.0, &line.voice, &sentence, line.speed);
         match made {
-            Some(Ok((samples, rate))) if still() => {
-                let mut samples = samples.to_vec();
+            Some(Ok(clip)) if still() => {
+                let mut samples = clip.samples.to_vec();
                 let Enhance { louder, clear } = line.enhance;
-                playback::enhance(&mut samples, rate, louder, clear);
-                play(&samples, rate);
+                playback::enhance(&mut samples, clip.rate, louder, clear);
+                play(&samples, clip.rate, &clip.track);
             }
             Some(Err(e)) => {
                 failed.get_or_insert(e);
@@ -219,7 +232,7 @@ mod tests {
             &Said::default(),
             &l,
             &|| true,
-            |_, _| {
+            |_, _, _| {
                 played += 1;
             },
         );
@@ -245,7 +258,7 @@ mod tests {
     ) -> Vec<Vec<f32>> {
         let voice = Mutex::new(Fake(calls.clone()));
         let mut out = Vec::new();
-        render(&voice, said, l, still, |s, _| out.push(s.to_vec()));
+        render(&voice, said, l, still, |s, _, _| out.push(s.to_vec()));
         out
     }
 

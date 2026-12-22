@@ -32,11 +32,18 @@ fn main() {
         "qml/SpeechMissingLine.qml",
         "qml/ConversationBar.qml",
         "qml/GoalChips.qml",
+        "qml/Face.qml",
+        "qml/CharacterStage.qml",
+        "qml/TalkHead.qml",
+        "qml/CharacterHead.qml",
+        "qml/ListenAids.qml",
         "qml/LeaveDialog.qml",
         "qml/lang.js",
         "qml/leave.js",
         "qml/record.js",
     ]))
+    // The pixel items are Qt Quick items.
+    .qt_module("Quick")
     // Kante, copied unchanged by tools/sync-kante.sh, compiled in under qrc:/qt/qml/Kante.
     .qrc("qml/kante.qrc")
     // The images of the places (/LF119/), drawn here in Kante's colours.
@@ -45,6 +52,7 @@ fn main() {
     .file("src/conversation.rs")
     .file("src/hearing.rs")
     .file("src/mic.rs")
+    .file("src/pixelview.rs")
     .file("src/wordbook.rs")
     .file("src/memory.rs")
     .build();

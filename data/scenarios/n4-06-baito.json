@@ -3,6 +3,8 @@
   "unit": "n4-06",
   "place": "cafe",
   "name": "藤井 · Fujii",
+  "face": "fujii",
+  "role": { "de": "Café-Leiterin", "en": "Café manager" },
   "title": {
     "de": "Vorstellung im Café",
     "en": "A job interview at a café"

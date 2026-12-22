@@ -3,6 +3,8 @@
   "unit": "n5-11",
   "place": "cafe",
   "name": "さくら · Sakura",
+  "face": "sakura",
+  "role": { "de": "Tandempartnerin", "en": "Tandem partner" },
   "title": {
     "de": "Mein Tag",
     "en": "My day"

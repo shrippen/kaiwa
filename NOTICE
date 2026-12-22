@@ -23,6 +23,9 @@ user and are not part of the repository or the program.
   word lists by Jonathan Waller, tanos.co.uk, CC BY (estimates, not official lists). The excerpt in
   data/dict (demo and tests, not part of the program) is a copy of rows of the same
   package under the same licence, see data/dict/README.md.
+- DotGothic16 (The DotGothic16 Project Authors, github.com/fontworks-fonts/DotGothic16),
+  SIL Open Font License 1.1: the letters in the pixel places, rasterised into
+  app/src/pixel/glyphs.rs by tools/pixel-glyphs.sh. The font itself is not included.
 - UniDic 2.1.2 (NINJAL), BSD-3-Clause: the dictionary for furigana, downloaded from
   lindera.dev and built on the user's machine (never part of the program); its licence
   is kept next to it as LICENSE-UNIDIC. The build settings in

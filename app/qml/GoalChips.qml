@@ -5,18 +5,23 @@ import "lang.js" as Lang
 // framed, the rest muted, in any order they are met. The backend says which goals the turn
 // just met (`goal.new`); they pulse once and the character answers with its word
 // (`goal.cheer`) in a small card. Pulse, card and the tone's rule live in the backend and
-// Kante; this file only maps the goals onto the steps.
+// Kante; this file only maps the goals onto the steps, one below the other, so each has its
+// text.
 KanteSteps {
     id: chips
 
     /** The goals as the backend reports them: [{ id, text, done, new, cheer }]. */
     property var goals: []
+    /** The talk's character as the backend sends it: JSON `{ name, role, face }`. */
+    property string figure: ""
     /** The character's name, over its word. */
-    property string character: ""
+    readonly property string character: who.name ?? ""
+    readonly property var who: figure.length > 0 ? JSON.parse(figure) : ({})
     property string lang: "de"
 
     function t(de, en) { return Lang.pick(lang, de, en) }
 
+    orientation: Qt.Vertical
     model: goals.map(g => g.text)
     current: {
         const open = goals.findIndex(g => !g.done)

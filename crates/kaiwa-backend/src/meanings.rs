@@ -239,7 +239,8 @@ impl Backend {
             got.stopper.stop();
         }
 
-        // The profile it was asked for is gone: nothing of it lands in this one.
+        // The profile it was asked for is gone: its meaning does not land in this one. After a
+        // wipe or an import the cost above does: it is spent, and the limit should know it.
         if got.stamp != self.stamp() {
             got.stopper.stop();
             return (Taken::Skipped, failed);

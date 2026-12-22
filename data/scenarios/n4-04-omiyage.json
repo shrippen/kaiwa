@@ -3,6 +3,8 @@
   "unit": "n4-04",
   "place": "zuhause",
   "name": "鈴木 · Suzuki",
+  "face": "suzuki-father",
+  "role": { "de": "Gastvater", "en": "Host father" },
   "title": {
     "de": "Zurück bei der Gastfamilie",
     "en": "Back with the host family"

@@ -284,6 +284,13 @@
           "assert": "Ein erreichtes Ziel wird grün und pulsiert einmal; die Figur reagiert mit einem Wort in einer kleinen Blase (vom Backend, nicht aus der Seite), dazu ein kurzer Ton. Bei Stumm oder reduzierter Bewegung kein Ton und kein Puls."
         },
         {
+          "id": "mara_faces",
+          "requirements": [
+            "/LF118/"
+          ],
+          "assert": "Jede Figur hat ein Gesicht in drei Stimmungen (neutral, freut sich, denkt nach), das das Backend in der Gesprächsansicht nennt, ein Gesicht für einen Namen; über der Zeile der Figur stehen Gesicht, Name und Rolle, die Stimmung folgt dem Gespräch (denkt nach, solange der Tutor antwortet; freut sich nach einem verstandenen Zug ohne Korrektur oder mit erreichtem Ziel). Als Pixelporträt in Rust gezeichnet; der Mund folgt der Stimme."
+        },
+        {
           "id": "mara_listen_tools",
           "requirements": [
             "/LF110/",

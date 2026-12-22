@@ -36,12 +36,22 @@ import "."
  *   ┌──────────────┬────┬────┬────┐
  *   │ ■01          │ □02│ □03│ □04│     compact: the current step named, the rest by number
  *   │ INSTRUMENT   │    │    │    │
+ *
+ * `orientation: Qt.Vertical` for a narrow column: the steps stand one below the other over the
+ * full width, the bar at the left edge, the label beside the sign. Every label shows and wraps,
+ * so the steps are never compact; only clickable ones are at least 44 px high.
+ *
+ *   ┃ ■  GRUSS
+ *   ┃ 02 NACH DEM WEG FRAGEN UND
+ *   ┃    DICH VERABSCHIEDEN
  */
 Item {
     id: steps
 
     property var model: []
     property int current: 0
+    /** Qt.Horizontal (default): in a row. Qt.Vertical: one below the other. */
+    property int orientation: Qt.Horizontal
     /** Words of a step for screen readers; %1 its number, %2 the count. */
     property string stepText: "Schritt %1 von %2"
     property var stateNames: ({ done: "erledigt", current: "aktuell", upcoming: "offen", skipped: "übersprungen", error: "Fehler" })
@@ -84,29 +94,35 @@ Item {
         celebrated(index)
     }
 
-    property alias spacing: row.spacing
+    property alias spacing: grid.spacing
 
     /** Width all steps need with their labels: the sum of each step's named width, taken
      *  from its label (laid out whether shown or not), so it follows font changes. It sums
      *  the delegates made so far (the Repeater's `built`): created asynchronously (a Loader,
-     *  a view's cache), they come after the count, and itemAt() alone does not notify. */
+     *  a view's cache), they come after the count, and itemAt() alone does not notify.
+     *  Vertical: the widest step with its label in one line. */
     readonly property real fullWidth: {
         let w = 0
         const made = Math.min(steps.count, repeater.built)
         for (let i = 0; i < made; i++) {
             const it = repeater.itemAt(i)
-            w += it ? it.namedWidth : 0
+            const own = it ? it.namedWidth : 0
+            w = _vertical ? Math.max(w, own) : w + own
+        }
+        if (_vertical) {
+            return w
         }
         return w + spacing * Math.max(0, steps.count - 1)
     }
     /** Too narrow for every label: only the current step keeps its label. The steps' own
      *  size is fullWidth, whatever they show (1.39), so only a width set from outside (a
      *  layout) makes them compact, and they leave it again when that width grows. */
-    readonly property bool compact: width > 0 && width < fullWidth - 0.5
+    readonly property bool compact: !_vertical && width > 0 && width < fullWidth - 0.5
+    readonly property bool _vertical: orientation === Qt.Vertical
     readonly property alias count: repeater.count
 
     implicitWidth: fullWidth
-    implicitHeight: row.implicitHeight
+    implicitHeight: grid.implicitHeight
 
     Accessible.role: Accessible.List
 
@@ -119,8 +135,9 @@ Item {
         }
     }
 
-    Row {
-        id: row
+    Grid {
+        id: grid
+        columns: steps._vertical ? 1 : Math.max(1, repeater.count)
         spacing: 2
 
         Repeater {
@@ -146,10 +163,28 @@ Item {
                 readonly property string stateKey: failed ? "error" : (skippedStep ? "skipped" : (done ? "done" : (now ? "current" : "upcoming")))
                 readonly property real signSize: Math.max(KanteStyle.unit(20), number.implicitHeight + KanteStyle.unit(4))
                 readonly property bool named: !steps.compact || now
-                /** Width with the label shown. */
-                readonly property real namedWidth: Math.max(steps.minStepWidth, label.implicitWidth + KanteStyle.unit(24))
-                width: named ? namedWidth : signSize + KanteStyle.unit(20)
-                height: Math.max(KanteStyle.unit(60), label.y + label.implicitHeight + KanteStyle.unit(8))
+                /** Width with the label shown; vertical: sign, gap and label side by side. */
+                readonly property real namedWidth: steps._vertical
+                    ? labelLeft + Math.ceil(label.implicitWidth) + KanteStyle.unit(10)
+                    : Math.max(steps.minStepWidth, label.implicitWidth + KanteStyle.unit(24))
+                // Vertical: the sign leaves room for the bar; the label's first line is centred
+                // to the sign (either may be the taller one with large fonts).
+                readonly property real signLeft: KanteStyle.unit(steps._vertical ? 14 : 10)
+                readonly property real labelLeft: steps._vertical ? signLeft + signSize + KanteStyle.unit(10) : signLeft
+                readonly property real lineHeight: label.contentHeight / Math.max(1, label.lineCount)
+                readonly property real labelDrop: Math.max(0, (signSize - lineHeight) / 2)
+                readonly property real signDrop: Math.max(0, (lineHeight - signSize) / 2)
+                readonly property real blockHeight: Math.max(signDrop + signSize, labelDrop + label.implicitHeight)
+                /** Vertical: the space over sign and label, more when a low step is clickable. */
+                readonly property real blockTop: Math.max(KanteStyle.unit(8), (height - blockHeight) / 2)
+                // Horizontal: the label under the sign. Not read from the label, whose y depends on
+                // the height when vertical: turning the steps would loop.
+                readonly property real rowLabelTop: KanteStyle.unit(12) + signSize + KanteStyle.unit(2)
+                width: !steps._vertical ? (named ? namedWidth : signSize + KanteStyle.unit(20))
+                     : (steps.width > 0 ? steps.width : steps.fullWidth)
+                height: !steps._vertical
+                    ? Math.max(KanteStyle.unit(60), rowLabelTop + label.implicitHeight + KanteStyle.unit(8))
+                    : Math.max(steps.clickable ? KanteStyle.unit(44) : 0, blockHeight + 2 * KanteStyle.unit(8))
 
                 /** The word for a state; a failed current step says both, "aktuell, Fehler". */
                 function stateWord(key) {
@@ -188,10 +223,12 @@ Item {
                     border.width: 2
                     border.color: step.failed ? KanteStyle.negativeTextColor : KanteStyle.accentTextColor
                 }
-                // Bar: 4 px done or skipped, 6 px current, 2 px upcoming.
+                // Bar: 4 px done or skipped, 6 px current, 2 px upcoming; on top, vertical at the left.
                 Rectangle {
-                    width: parent.width
-                    height: KanteStyle.unit(step.now ? 6 : (step.passed || step.reachedStep || step.failed ? 4 : 2))
+                    objectName: "stepBar"
+                    readonly property real thickness: KanteStyle.unit(step.now ? 6 : (step.passed || step.reachedStep || step.failed ? 4 : 2))
+                    width: steps._vertical ? thickness : parent.width
+                    height: steps._vertical ? parent.height : thickness
                     color: step.failed ? KanteStyle.negativeTextColor : step.done ? KanteStyle.positiveTextColor
                          : (step.now ? KanteStyle.accentColor : (step.skippedStep ? KanteStyle.mutedTextColor : KanteStyle.frameColor))
                 }
@@ -199,8 +236,9 @@ Item {
                 // number in a hollow square (upcoming).
                 Rectangle {
                     id: sign
-                    x: KanteStyle.unit(10)
-                    y: KanteStyle.unit(12)
+                    objectName: "stepSign"
+                    x: step.signLeft
+                    y: steps._vertical ? step.blockTop + step.signDrop : KanteStyle.unit(12)
                     width: step.signSize
                     height: step.signSize
                     color: step.failed ? KanteStyle.negativeTextColor : step.done ? KanteStyle.positiveTextColor : (step.now ? KanteStyle.primaryColor : "transparent")
@@ -258,8 +296,11 @@ Item {
                 Text {
                     id: label
                     visible: step.named
-                    x: KanteStyle.unit(10)
-                    y: sign.y + sign.height + KanteStyle.unit(2)
+                    x: step.labelLeft
+                    y: steps._vertical ? step.blockTop + step.labelDrop : step.rowLabelTop
+                    // Horizontal: its own width, so the step grows with it.
+                    width: steps._vertical ? Math.max(0, step.width - x - KanteStyle.unit(10)) : undefined
+                    wrapMode: steps._vertical ? Text.Wrap : Text.NoWrap
                     text: KanteStyle.caps(step.modelData, font)
                     Accessible.name: step.modelData
                     color: step.failed ? KanteStyle.negativeTextColor : step.now ? KanteStyle.strongTextColor : KanteStyle.mutedTextColor
@@ -291,7 +332,7 @@ Item {
         objectName: "cheerCard"
         parent: steps
         x: 0
-        y: row.implicitHeight + KanteStyle.unit(8)
+        y: grid.implicitHeight + KanteStyle.unit(8)
         visible: cheerText.text.length > 0
         modal: false
         focus: false

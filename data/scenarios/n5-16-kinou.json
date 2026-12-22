@@ -3,6 +3,8 @@
   "unit": "n5-16",
   "place": "klassenzimmer",
   "name": "田中先生 · Tanaka-sensei",
+  "face": "tanaka-sensei",
+  "role": { "de": "Japanischlehrer", "en": "Japanese teacher" },
   "title": {
     "de": "Was hast du gestern gemacht?",
     "en": "What did you do yesterday?"

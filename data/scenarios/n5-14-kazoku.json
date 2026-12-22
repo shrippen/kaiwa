@@ -3,6 +3,8 @@
   "unit": "n5-14",
   "place": "zuhause",
   "name": "鈴木 · Suzuki",
+  "face": "suzuki-mother",
+  "role": { "de": "Gastmutter", "en": "Host mother" },
   "title": {
     "de": "Von der Familie erzählen",
     "en": "Talking about family"

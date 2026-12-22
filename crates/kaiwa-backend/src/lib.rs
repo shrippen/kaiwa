@@ -16,6 +16,7 @@ pub mod daily;
 mod demo;
 #[cfg(feature = "speech")]
 pub mod ears;
+pub mod face;
 pub mod flow;
 pub mod journal;
 mod keys;
@@ -131,10 +132,6 @@ const SCENARIOS: &[&str] = &[
 /// What the recorded tutor says to a sentence it has no answer for.
 #[cfg(any(test, feature = "demo"))]
 const RECORDED_FALLBACK: &str = "すみません、もう一度お願いします。";
-
-/// The recorded translations of the word list's phrases (/LF611/), by phrase and language.
-#[cfg(any(test, feature = "demo"))]
-const PHRASES: &str = include_str!("../../../qa/fixtures/phrases.json");
 
 #[cfg(any(test, feature = "demo"))]
 const FIXTURES: &[(&str, &str)] = &[
@@ -308,7 +305,8 @@ pub fn recorded_tutor(scenario: &str) -> MockProvider {
     fixtures(scenario)
         .and_then(|f| MockProvider::from_json(f).ok())
         .unwrap_or_default()
-        .with_phrases(PHRASES)
+        // The word list's phrases (/LF611/) in both languages.
+        .with_phrases(include_str!("../../../qa/fixtures/phrases.json"))
         .expect("qa/fixtures/phrases.json is valid")
         .with_fallback(RECORDED_FALLBACK)
 }

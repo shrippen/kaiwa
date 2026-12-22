@@ -3,6 +3,8 @@
   "unit": "n4-02",
   "place": "zuhause",
   "name": "美咲 · Misaki",
+  "face": "misaki",
+  "role": { "de": "Freundin", "en": "Friend" },
   "title": {
     "de": "Krank absagen",
     "en": "Cancelling sick"

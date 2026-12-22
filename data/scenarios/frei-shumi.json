@@ -3,6 +3,8 @@
   "unit": "frei",
   "place": "cafe",
   "name": "佐藤 · Satō",
+  "face": "sato-ken",
+  "role": { "de": "Bekannter", "en": "Acquaintance" },
   "title": {
     "de": "Freies Gespräch: Hobbys",
     "en": "Free talk: hobbies"

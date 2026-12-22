@@ -1,9 +1,11 @@
 //! The speaker: a queue of mono samples that the output stream drains. Like the microphone,
 //! the stream lives on its own thread. Sentences are queued as they are made, so the first
 //! one plays while the next is synthesized; [`Player::silence`] cuts the character off when
-//! the learner interrupts.
+//! the learner interrupts. It knows which clip is heard, so a mouth can follow it
+//! ([`Player::mouth`]).
 
 use std::collections::VecDeque;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -12,11 +14,26 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, SampleFormat, SizedSample};
 
 use crate::SpeechError;
+use crate::mouth::{Mouth, Timeline, Track};
 
 type Queue = Arc<Mutex<VecDeque<f32>>>;
 
+/// How far the output stream is, in samples at the device's rate. Dropped samples count as
+/// taken, so the positions only grow.
+#[derive(Default)]
+struct Position {
+    /// All that was ever queued.
+    queued: AtomicU64,
+    /// What the stream has taken.
+    taken: AtomicU64,
+    /// Where the buffer the stream took last begins: what is heard now.
+    heard: AtomicU64,
+}
+
 pub struct Player {
     queue: Queue,
+    position: Arc<Position>,
+    mouths: Mutex<Timeline>,
     rate: u32,
     stop: mpsc::Sender<()>,
     thread: Option<JoinHandle<()>>,
@@ -41,10 +58,34 @@ pub fn resample(samples: &[f32], from: u32, to: u32) -> Vec<f32> {
         .collect()
 }
 
+/// Hands the stream its next buffer, silence where nothing is queued, and counts what it took.
+fn fill<T>(data: &mut [T], channels: usize, queue: &Queue, position: &Position)
+where
+    T: SizedSample + FromSample<f32>,
+{
+    let mut q = queue.lock().ok();
+    let taken = position.taken.load(Ordering::SeqCst);
+    position.heard.store(taken, Ordering::SeqCst);
+    let before = q.as_ref().map_or(0, |q| q.len());
+
+    for frame in data.chunks_mut(channels) {
+        let s = q.as_mut().and_then(|q| q.pop_front()).unwrap_or(0.0);
+        for out in frame {
+            *out = T::from_sample(s);
+        }
+    }
+
+    let after = q.as_ref().map_or(0, |q| q.len());
+    position
+        .taken
+        .fetch_add((before - after) as u64, Ordering::SeqCst);
+}
+
 fn build<T>(
     device: &cpal::Device,
     config: cpal::StreamConfig,
     queue: Queue,
+    position: Arc<Position>,
 ) -> Result<cpal::Stream, SpeechError>
 where
     T: SizedSample + FromSample<f32> + Send + 'static,
@@ -53,15 +94,7 @@ where
     device
         .build_output_stream::<T, _, _>(
             config,
-            move |data: &mut [T], _| {
-                let mut q = queue.lock().ok();
-                for frame in data.chunks_mut(channels) {
-                    let s = q.as_mut().and_then(|q| q.pop_front()).unwrap_or(0.0);
-                    for out in frame {
-                        *out = T::from_sample(s);
-                    }
-                }
-            },
+            move |data: &mut [T], _| fill(data, channels, &queue, &position),
             |_| {},
             None,
         )
@@ -75,6 +108,8 @@ impl Player {
         let (stop_tx, stop_rx) = mpsc::channel::<()>();
         let (ready_tx, ready_rx) = mpsc::channel::<Result<u32, SpeechError>>();
         let thread_queue = queue.clone();
+        let position = Arc::new(Position::default());
+        let thread_position = position.clone();
         let thread = std::thread::spawn(move || {
             let opened = (|| {
                 let device = cpal::default_host()
@@ -90,11 +125,12 @@ impl Player {
                 let mut config = supported.config();
                 config.buffer_size = crate::buffer_for(&device, &supported, 40);
                 let q = thread_queue.clone();
+                let p = thread_position.clone();
                 let stream = match supported.sample_format() {
-                    SampleFormat::F32 => build::<f32>(&device, config, q),
-                    SampleFormat::I16 => build::<i16>(&device, config, q),
-                    SampleFormat::U16 => build::<u16>(&device, config, q),
-                    SampleFormat::I32 => build::<i32>(&device, config, q),
+                    SampleFormat::F32 => build::<f32>(&device, config, q, p),
+                    SampleFormat::I16 => build::<i16>(&device, config, q, p),
+                    SampleFormat::U16 => build::<u16>(&device, config, q, p),
+                    SampleFormat::I32 => build::<i32>(&device, config, q, p),
                     other => Err(SpeechError::Speaker(format!(
                         "sample format {other} not supported"
                     ))),
@@ -118,6 +154,8 @@ impl Player {
         match ready_rx.recv() {
             Ok(Ok(rate)) => Ok(Self {
                 queue,
+                position,
+                mouths: Mutex::default(),
                 rate,
                 stop: stop_tx,
                 thread: Some(thread),
@@ -132,10 +170,33 @@ impl Player {
 
     /// Queues mono samples at `rate` behind what is already playing.
     pub fn play(&self, samples: &[f32], rate: u32) {
-        let resampled = resample(samples, rate, self.rate);
-        if let Ok(mut q) = self.queue.lock() {
-            q.extend(resampled);
+        self.enqueue(samples, rate);
+    }
+
+    /// Like [`Player::play`], for a clip the mouth follows.
+    pub fn play_voiced(&self, samples: &[f32], rate: u32, track: Arc<Track>) {
+        let Some((from, to)) = self.enqueue(samples, rate) else {
+            return;
+        };
+        if let Ok(mut m) = self.mouths.lock() {
+            m.push(from, to, track);
         }
+    }
+
+    /// Queues the samples and says where they lie.
+    fn enqueue(&self, samples: &[f32], rate: u32) -> Option<(u64, u64)> {
+        let resampled = resample(samples, rate, self.rate);
+        let mut q = self.queue.lock().ok()?;
+        let n = resampled.len() as u64;
+        let from = self.position.queued.fetch_add(n, Ordering::SeqCst);
+        q.extend(resampled);
+        Some((from, from + n))
+    }
+
+    /// The mouth of the voice heard now; `None` when no voiced clip sounds.
+    pub fn mouth(&self) -> Option<Mouth> {
+        let heard = self.position.heard.load(Ordering::SeqCst);
+        self.mouths.lock().ok()?.at(heard, self.rate)
     }
 
     /// Whether anything is still to be heard.
@@ -146,7 +207,13 @@ impl Player {
     /// Stops at once and drops what was queued.
     pub fn silence(&self) {
         if let Ok(mut q) = self.queue.lock() {
+            let dropped = q.len() as u64;
+            let taken = self.position.taken.fetch_add(dropped, Ordering::SeqCst);
+            self.position.heard.store(taken + dropped, Ordering::SeqCst);
             q.clear();
+        }
+        if let Ok(mut m) = self.mouths.lock() {
+            m.clear();
         }
     }
 }
@@ -255,6 +322,22 @@ mod tests {
         let gain = |x: &[f32]| rms(x) / rms(&tone(200.0, 0.1));
         assert!(gain(&low) < 1.2, "{}", gain(&low));
         assert!(gain(&high) > 1.6, "{}", gain(&high));
+    }
+
+    #[test]
+    fn heard_is_where_the_stream_took_its_last_buffer_from() {
+        let queue: Queue = Arc::new(Mutex::new(VecDeque::from(vec![0.5; 6])));
+        let position = Position::default();
+        // Stereo: four frames a buffer.
+        let mut buffer = [0.0f32; 8];
+        let mut take = || {
+            fill(&mut buffer, 2, &queue, &position);
+            let heard = position.heard.load(Ordering::SeqCst);
+            (heard, position.taken.load(Ordering::SeqCst))
+        };
+        assert_eq!(take(), (0, 4));
+        assert_eq!(take(), (4, 6));
+        assert_eq!(take(), (6, 6), "silence counts nothing");
     }
 
     #[test]

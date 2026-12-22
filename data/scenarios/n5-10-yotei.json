@@ -3,6 +3,8 @@
   "unit": "n5-10",
   "place": "buero",
   "name": "木村 · Kimura",
+  "face": "kimura",
+  "role": { "de": "Kollege", "en": "Colleague" },
   "title": {
     "de": "Pläne fürs Wochenende",
     "en": "Weekend plans"

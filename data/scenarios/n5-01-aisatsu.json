@@ -3,6 +3,8 @@
   "unit": "n5-01",
   "place": "zuhause",
   "name": "山田 · Yamada",
+  "face": "yamada-elder",
+  "role": { "de": "Nachbar", "en": "Neighbour" },
   "title": {
     "de": "Grüßen und danken",
     "en": "Greetings and thanks"

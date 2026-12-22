@@ -4,7 +4,7 @@
 |---|---|
 | Produkt | Kaiwa (会話), Arbeitstitel |
 | Auftraggeber | shrippen |
-| Stand | 2026-12-21, Version 0.4 (Entwurf, Entscheidungen der Fragenpakete und der Skizzen eingearbeitet) |
+| Stand | 2026-12-22, Version 0.6 (Entwurf, Entscheidungen der Fragenpakete und der Skizzen eingearbeitet) |
 | Bezug | [Roadmap](../ROADMAP.md), [QA-Personas](../qa/personas/), [Rückverfolgung](RUECKVERFOLGUNG.md), [Stand](STAND.md) |
 
 Das Lastenheft beschreibt, **was** das Produkt leisten soll und **warum**. Das **Wie** steht im Pflichtenheft und in den ADRs (`spec/adr/`). Die Nummerierung folgt Balzert:
@@ -130,8 +130,8 @@ Oberflächen:
 | /LF115/ | M | Es gibt **Szenarien** mit Rolle, Ort, Ziel und Erfolgsbedingung (z. B. „Bestelle zwei Getränke und frag nach der Toilette“). Die Erfolgsbedingung wird vom System erkannt. | Jumpspeak-Prinzip: ein Ziel statt freiem Plaudern. |
 | /LF116/ | S | **Freies Gespräch** zu einem gewählten Thema auf dem eigenen Niveau. | Für Fortgeschrittene (Theo, Emi). |
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. Kellnerin, Kollege, Großmutter). Das Register (です/ます, Umgangssprache, 敬語) folgt der Rolle. | Register üben, Wiedererkennung. |
-| /LF118/ | S | Jede Figur hat ein **Gesicht** (flache Zeichnung in den Kante-Farben, kein Foto, kein Anime-Stil) mit drei Stimmungen: neutral, freut sich, denkt nach. Die Stimmung folgt dem Gespräch. *Zeichnungen als SVG im Repo (Skizzen 21.12.2026, D-5).* | Wiedererkennung, Wärme. |
-| /LF119/ | K | Jeder **Ort** eines Szenarios hat ein kleines flaches Bild in den Kante-Farben, im Kopf der Gesprächsseite und auf den Pfadkarten. *Selbst gezeichnet (Skizzen 21.12.2026, F-5).* | Jedes Gespräch spielt woanders. |
+| /LF118/ | S | Jede Figur hat ein **Gesicht** in den Kante-Farben (kein Foto, kein Anime-Stil) mit drei Stimmungen: neutral, freut sich, denkt nach. Die Stimmung folgt dem Gespräch. Gezeichnet ist es als **Pixelporträt** (nur dieser Look, Eigentümer 22.12.2026). Die Figur steht groß an ihrem Ort über dem Gespräch; ihr Mund folgt der Stimme. *In Rust gezeichnet, keine SVG-Dateien (Skizzen 21.12.2026, D-5; ADR-011).* | Wiedererkennung, Wärme. |
+| /LF119/ | K | Jeder **Ort** eines Szenarios hat ein kleines flaches Bild in den Kante-Farben auf den Pfadkarten. Im Gespräch steht er als Pixelbild mit der Figur darin links im Kopf der Gesprächsseite, immer ganz; daneben Titel, Name und Ziele (schmal: darunter) (ADR-011, Eigentümer 22.12.2026). *Selbst gezeichnet (Skizzen 21.12.2026, F-5).* | Jedes Gespräch spielt woanders. |
 | /LF120/ | M | **Tippen statt Sprechen** (Kana-IME oder Rōmaji mit Umwandlung). Getippte Züge werden im Lernermodell als „geschrieben“ markiert und zählen nicht als Sprechübung. | Barrierefreiheit, ruhige Umgebung, ohne das Sprechziel zu verwässern (Jonas). |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle fortsetzen. | Kurze Zeitfenster (Mara). |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). Die KI antwortet mit der japanischen Form und bittet um Nachsprechen. | Code-Switching ist echtes Lernerverhalten. |
@@ -382,3 +382,4 @@ Die Personas in [`qa/personas/`](../qa/personas/) sind **ausführbare Spezifikat
 | 0.3 | 2026-10-12 | Fragenpaket 7: Moren-Hinweise standardmäßig an (L-01, /LF320/), Pitch nach 1.0 und Kurve ohne Urteil (L-02 bis L-04, /LF321/), Datenpaket und JLPT-Listen (L-06, L-09, /LD050/) |
 | 0.4 | 2026-12-21 | Polish-Runde, Skizzen 21.12.2026: /LF118/, /LF119/, /LF123/, /LF124/, /LF607/ bis /LF609/, /LF611/ |
 | 0.5 | 2026-12-22 | /LF612/ Wochenrückblick (Skizzen 21.12.2026, F-4) |
+| 0.6 | 2026-12-22 | /LF118/ lebende Pixelporträts mit bewegtem Mund; /LF119/ Ortsbild im Kopf der Gesprächsseite |

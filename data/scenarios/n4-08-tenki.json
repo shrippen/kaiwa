@@ -3,6 +3,8 @@
   "unit": "n4-08",
   "place": "buero",
   "name": "西田 · Nishida",
+  "face": "nishida",
+  "role": { "de": "Kollege", "en": "Colleague" },
   "title": {
     "de": "Morgens im Büro",
     "en": "Morning at the office"

@@ -3,6 +3,8 @@
   "unit": "n4-01",
   "place": "cafe",
   "name": "森田 · Morita",
+  "face": "morita-haruka",
+  "role": { "de": "Tandempartnerin", "en": "Tandem partner" },
   "title": {
     "de": "Schon einmal?",
     "en": "Ever done it?"

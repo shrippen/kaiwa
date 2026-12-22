@@ -3,6 +3,8 @@
   "unit": "n4-08",
   "place": "cafe",
   "name": "美咲 · Misaki",
+  "face": "misaki",
+  "role": { "de": "Freundin", "en": "Friend" },
   "title": {
     "de": "Hast du gehört?",
     "en": "Did you hear?"

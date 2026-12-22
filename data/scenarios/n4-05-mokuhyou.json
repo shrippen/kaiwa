@@ -3,6 +3,8 @@
   "unit": "n4-05",
   "place": "klassenzimmer",
   "name": "山本先生 · Yamamoto",
+  "face": "yamamoto",
+  "role": { "de": "Lehrerin", "en": "Teacher" },
   "title": {
     "de": "Lernziele",
     "en": "Learning goals"

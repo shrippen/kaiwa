@@ -3,6 +3,8 @@
   "unit": "n5-09",
   "place": "cafe",
   "name": "あおい · Aoi",
+  "face": "aoi",
+  "role": { "de": "Freundin", "en": "Friend" },
   "title": {
     "de": "Mit einer Freundin quatschen",
     "en": "Chatting with a friend"

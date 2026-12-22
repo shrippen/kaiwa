@@ -3,6 +3,8 @@
   "unit": "n4-07",
   "place": "zuhause",
   "name": "大輝 · Daiki",
+  "face": "daiki",
+  "role": { "de": "Freund", "en": "Friend" },
   "title": {
     "de": "Ausflug planen",
     "en": "Planning a day out"

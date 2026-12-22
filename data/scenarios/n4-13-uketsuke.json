@@ -3,6 +3,8 @@
   "unit": "n4-13",
   "place": "buero",
   "name": "受付 · Empfang",
+  "face": "uketsuke",
+  "role": { "de": "Empfang", "en": "Reception" },
   "title": {
     "de": "Am Empfang",
     "en": "At reception"

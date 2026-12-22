@@ -28,7 +28,8 @@ QtObject {
     property string grammar: ""
     property string scenario: ""
     property string stage: ""
-    property string character: ""
+    property string figure: ""
+    property string mouth: ""
     property bool placing: false
     property bool placementAsk: false
     property bool finished: false
@@ -57,6 +58,7 @@ QtObject {
     function bargeIn() { record("bargeIn", []) }
     function retryTalk() { record("retryTalk", []) }
     function pollLevel() { }
+    function pollMouth() { record("pollMouth", []) }
     function say(text, typed) { record("say", [text, typed]) }
     function setSound(louder, clear) { record("setSound", [louder, clear]) }
     function listen(index, aid) { record("listen", [index, aid]) }

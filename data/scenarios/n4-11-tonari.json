@@ -3,6 +3,8 @@
   "unit": "n4-11",
   "place": "zuhause",
   "name": "松本 · Matsumoto",
+  "face": "matsumoto",
+  "role": { "de": "Nachbarin", "en": "Neighbour" },
   "title": {
     "de": "Die Nachbarin",
     "en": "The neighbour"

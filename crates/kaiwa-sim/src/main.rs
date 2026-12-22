@@ -9,6 +9,7 @@ mod app;
 mod cheer;
 mod days;
 mod engine;
+mod faces;
 mod hands_free;
 mod look;
 mod memory;

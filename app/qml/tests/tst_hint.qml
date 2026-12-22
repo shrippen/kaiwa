@@ -12,6 +12,8 @@ ConversationTest {
         when: windowShown
 
         function init() {
+            // As the app's window: under the talk's head a lower one hides the card's buttons.
+            t.page.height = 760
             t.conv.calls = []
             t.conv.turns = JSON.stringify([{
                 who: "learner", typed: true, text: "コーヒーを好きです。", corrections: [{

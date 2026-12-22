@@ -1,0 +1,408 @@
+//! The frames were compared dot by dot with the JavaScript reference they are ported
+//! from; the sums below hold them there. After an intended change of the picture, take the
+//! new sums from the failure message.
+
+use super::actor::Actor;
+use super::canvas::{Canvas, on_sky, paint};
+use super::cast::Person;
+use super::director::{Director, Event, Voice};
+use super::figure::{self, Spot};
+use super::look::{Light, Mat};
+use super::space::{Camera, DrawList};
+use super::*;
+
+const DT: f64 = 1.0 / 30.0;
+const CLOCK: Clock = Clock {
+    hour: 10,
+    minute: 8,
+    second: 36,
+};
+const PLACES: [PlaceId; 12] = [
+    PlaceId::Bahnhof,
+    PlaceId::Buero,
+    PlaceId::Cafe,
+    PlaceId::Klassenzimmer,
+    PlaceId::Klinik,
+    PlaceId::Konbini,
+    PlaceId::Laden,
+    PlaceId::Matsuri,
+    PlaceId::Restaurant,
+    PlaceId::Strasse,
+    PlaceId::Unterkunft,
+    PlaceId::Zuhause,
+];
+const TIMES: [TimeOfDay; 4] = [
+    TimeOfDay::Morning,
+    TimeOfDay::Day,
+    TimeOfDay::Evening,
+    TimeOfDay::Night,
+];
+
+// FNV-1a.
+fn sum(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    })
+}
+
+fn stage(place: PlaceId, time: TimeOfDay) -> Stage {
+    Stage::new(place, None, time).expect("the host exists")
+}
+
+fn run(stage: &mut Stage, steps: u32, cue: Cue) {
+    for _ in 0..steps {
+        stage.step(DT, cue);
+    }
+}
+
+fn frame(stage: &mut Stage) -> Vec<u8> {
+    stage.draw(CLOCK).to_vec()
+}
+
+#[test]
+fn places_look_like_the_reference() {
+    let mut sums = Vec::new();
+    for place in PLACES {
+        for time in TIMES {
+            let mut s = stage(place, time);
+            run(&mut s, 30, Cue::default());
+            sums.push(sum(&frame(&mut s)));
+        }
+    }
+    assert_eq!(sums, PLACE_SUMS, "{sums:#x?}");
+}
+
+#[test]
+fn poked_secrets_look_like_the_reference() {
+    let mut sums = Vec::new();
+    for place in PLACES {
+        let mut s = stage(place, TimeOfDay::Night);
+        run(&mut s, 60, Cue::default());
+        for secret in s.secrets() {
+            s.poke(secret.id);
+        }
+        let mut pictures = Vec::new();
+        // While they run, and a moment later.
+        for steps in [6, 30] {
+            run(&mut s, steps, Cue::default());
+            pictures.extend(frame(&mut s));
+        }
+        sums.push(sum(&pictures));
+    }
+    assert_eq!(sums, POKE_SUMS, "{sums:#x?}");
+}
+
+#[test]
+fn everybody_looks_like_the_reference() {
+    let cue = Cue {
+        mouth: Viseme::A.mouth(0.8),
+        ..Cue::default()
+    };
+    let faces: Vec<u8> = Person::ids()
+        .flat_map(|who| portrait(who, TimeOfDay::Evening, cue).expect("a known id"))
+        .collect();
+    assert_eq!(faces.len(), 38 * 96 * 96 * 4);
+    assert_eq!(sum(&faces), FACES_SUM, "{:#x}", sum(&faces));
+}
+
+// People at the back: small, overlapping, some without rim light.
+// id, mood, x, y, scale, first owner.
+const CROWD: [(&str, Mood, f64, f64, f64, u8); 6] = [
+    ("kasse", Mood::Neutral, -6.0, 60.0, 0.2, 1),
+    ("okada", Mood::Happy, 20.0, 40.0, 0.3, 1),
+    ("ogawa", Mood::Thinking, 60.0, 20.0, 0.45, 11),
+    ("aoi", Mood::Neutral, 100.0, 10.0, 0.6, 20),
+    ("verkaeufer", Mood::Neutral, 130.0, 30.0, 0.35, 11),
+    ("hayashi", Mood::Happy, 150.0, 5.0, 0.55, 30),
+];
+
+#[test]
+fn small_figures_look_like_the_reference() {
+    let mut c = Canvas::new(STAGE_W, STAGE_H, Light::of(TimeOfDay::Day));
+    let whole = [0.0, 0.0, f64::from(STAGE_W), f64::from(STAGE_H)];
+    c.rect(whole, paint(Mat::Sky, |_, y| y / f64::from(STAGE_H)));
+    for (who, mood, x, y, scale, owner) in CROWD {
+        let mut actor = Actor::new(Person::find(who).expect("a known id"), 7);
+        for _ in 0..40 {
+            actor.step(1.0 / 60.0, 0.0, (mood, Mouth::default(), Motion::On), None);
+        }
+        actor.rig.lid = 1.0;
+        let spot = Spot { x, y, scale, owner };
+        figure::draw(&mut c, &actor, spot, 2.0);
+    }
+    let mut rgba = vec![0; (STAGE_W * STAGE_H * 4) as usize];
+    c.finish(&mut rgba);
+    assert_eq!(sum(&rgba), CROWD_SUM, "{:#x}", sum(&rgba));
+}
+
+#[test]
+fn unknown_people_are_refused() {
+    assert!(Stage::new(PlaceId::Konbini, Some("nobody"), TimeOfDay::Day).is_none());
+    assert!(portrait("nobody", TimeOfDay::Day, Cue::default()).is_none());
+}
+
+#[test]
+fn every_secret_can_be_hit() {
+    for place in PLACES {
+        let s = stage(place, TimeOfDay::Day);
+        for secret in s.secrets() {
+            let [x, y, w, h] = secret.area;
+            assert_eq!(s.hit(x + w / 2.0, y + h / 2.0), Some(secret.id));
+        }
+        assert_eq!(s.hit(239.0, 0.0), None);
+    }
+}
+
+#[test]
+fn poking_changes_the_picture() {
+    for place in PLACES {
+        for secret in stage(place, TimeOfDay::Day).secrets() {
+            let (mut calm, mut poked) =
+                (stage(place, TimeOfDay::Day), stage(place, TimeOfDay::Day));
+            run(&mut calm, 30, Cue::default());
+            run(&mut poked, 30, Cue::default());
+            poked.poke(secret.id);
+            run(&mut calm, 12, Cue::default());
+            run(&mut poked, 12, Cue::default());
+            assert_ne!(frame(&mut calm), frame(&mut poked), "{}", secret.id);
+        }
+    }
+}
+
+// Also runs every text a place writes past the glyph table, which asserts in tests.
+#[test]
+fn a_long_visit_has_all_its_letters() {
+    for place in PLACES {
+        let mut s = stage(place, TimeOfDay::Night);
+        for second in 0..100 {
+            if second % 7 == 0 {
+                for secret in s.secrets() {
+                    s.poke(secret.id);
+                }
+            }
+            run(&mut s, 30, Cue::default());
+            frame(&mut s);
+        }
+    }
+}
+
+#[test]
+fn without_motion_nothing_changes() {
+    let cue = Cue {
+        mood: Mood::Thinking,
+        mouth: Viseme::O.mouth(0.7),
+        motion: Motion::Off,
+    };
+    for place in PLACES {
+        let mut s = stage(place, TimeOfDay::Night);
+        run(&mut s, 45, Cue::default());
+        s.step(DT, cue);
+        let first = frame(&mut s);
+        // Past blinks, trains and doors, with uneven frames.
+        for i in 0..300 {
+            s.step(if i % 2 == 0 { DT } else { 0.2 }, cue);
+            assert_eq!(frame(&mut s), first, "{place:?}, step {i}");
+        }
+    }
+}
+
+// A surprise lasts a while; where time stands still it would stay for good.
+#[test]
+fn without_motion_no_surprise_stays() {
+    let still = Cue {
+        motion: Motion::Off,
+        ..Cue::default()
+    };
+    for place in PLACES {
+        let mut s = stage(place, TimeOfDay::Night);
+        run(&mut s, 45, Cue::default());
+        s.step(DT, still);
+        let calm = frame(&mut s);
+        for secret in s.secrets() {
+            s.poke(secret.id);
+            s.step(0.0, still);
+            assert_eq!(frame(&mut s), calm, "{place:?}, {}", secret.id);
+        }
+    }
+}
+
+#[test]
+fn places_go_by_the_names_of_the_scenarios() {
+    let names = [
+        "zuhause",
+        "bahnhof",
+        "klinik",
+        "buero",
+        "klassenzimmer",
+        "strasse",
+        "laden",
+        "cafe",
+        "unterkunft",
+        "restaurant",
+        "matsuri",
+        "konbini",
+    ];
+    for name in names {
+        assert!(PlaceId::from_name(name).is_some(), "{name}");
+    }
+    assert_eq!(PlaceId::from_name("mond"), None);
+    assert_eq!(PlaceId::Klinik.time(), TimeOfDay::Morning);
+    assert_eq!(PlaceId::Matsuri.time(), TimeOfDay::Night);
+}
+
+fn blank() -> Canvas {
+    Canvas::new(STAGE_W, STAGE_H, Light::of(TimeOfDay::Day))
+}
+
+// The dot at `(x, y)`.
+fn at(x: usize, y: usize) -> usize {
+    y * STAGE_W as usize + x
+}
+
+#[test]
+fn nearer_things_cover_farther_ones() {
+    let mut c = blank();
+    let mut list = DrawList::default();
+    // Added nearest first: the order in the list must not matter.
+    for (z, mat) in [(0.5, Mat::Red), (1.0, Mat::Green), (0.7, Mat::Blue)] {
+        let x = z * 20.0;
+        list.add(z, move |c| c.rect([x, 0.0, 30.0, 10.0], paint(mat, 0.5)));
+    }
+    list.paint(&mut c);
+
+    assert!(c.is(at(15, 5), Mat::Red), "the nearest is on top");
+    assert!(
+        c.is(at(42, 5), Mat::Blue),
+        "the middle one covers the far one"
+    );
+    assert!(c.is(at(46, 5), Mat::Green));
+}
+
+#[test]
+fn a_turned_camera_sees_depth_across_the_room() {
+    let head_on = Camera::new([120.0, 48.0], [40.0, 200.0], [8.0, 90.0]);
+    assert_eq!(head_on.depth(30.0, 0.5), 0.5);
+    assert_eq!(head_on.project([140.0, 90.0, 0.5]), (160.0, 132.0));
+
+    let turned = head_on.turned(0.4);
+    assert!(turned.depth(200.0, 0.5) > turned.depth(40.0, 0.5));
+    assert!(turned.project([120.0, 48.0, 1.0]).0 < 120.0);
+
+    // The vanishing point may sit off the middle.
+    let aside = head_on.center([60.0, 30.0]);
+    assert_eq!(aside.project([120.0, 48.0, 1.0]), (60.0, 30.0));
+}
+
+// Steps the director for `seconds` and returns the scene times events started at.
+fn starts(d: &mut Director, t: &mut f64, seconds: f64, voice: Voice) -> Vec<f64> {
+    const EVENTS: [Event; 2] = [Event::new("a", 5.0), Event::new("b", 3.0)];
+    let mut found = Vec::new();
+    for _ in 0..(seconds / DT) as u32 {
+        *t += DT;
+        d.step(&EVENTS, *t, DT, voice);
+        let running: Vec<f64> = EVENTS.iter().map(|e| d.on(e.name, *t)).collect();
+        assert!(running.iter().filter(|&&s| s >= 0.0).count() <= 1);
+        if running.contains(&0.0) {
+            found.push(*t);
+        }
+    }
+    found
+}
+
+#[test]
+fn large_events_are_seldom_and_wait_for_silence() {
+    let (mut director, mut t) = (Director::default(), 0.0);
+    assert!(starts(&mut director, &mut t, 60.0, Voice::Speaking).is_empty());
+
+    let found = starts(&mut director, &mut t, 300.0, Voice::Quiet);
+    assert!(found.len() > 4, "{found:?}");
+    assert!(found[0] >= 64.9, "a hush after speaking: {found:?}");
+    for pair in found.windows(2) {
+        assert!(pair[1] - pair[0] > 26.0, "{found:?}");
+    }
+}
+
+#[test]
+fn masks_and_bubbles_keep_their_place() {
+    let mut c = blank();
+    c.rect([0.0, 0.0, 240.0, 120.0], paint(Mat::Wall, 0.5));
+    c.rect([0.0, 0.0, 120.0, 60.0], paint(Mat::Sky, 0.5));
+    c.through(on_sky, |c| {
+        c.rect([100.0, 40.0, 40.0, 40.0], paint(Mat::Red, 0.5));
+    });
+    assert!(c.is(at(110, 50), Mat::Red));
+    assert!(!c.is(at(130, 50), Mat::Red), "only onto the sky");
+
+    // Said in the middle of a placed thing, shown right of the person in front.
+    c.placed([0.0, 0.0], [10.0, 0.0], 1.0, |c| c.say("にゃ！", 0.0, 20.0));
+    assert!(!c.is(at(95, 24), Mat::White), "not before its turn");
+    c.bubbles();
+    assert!(c.is(at(89, 24), Mat::White));
+}
+
+const PLACE_SUMS: [u64; 48] = [
+    0x0c52_c6bd_256a_600b,
+    0x0301_00ad_18ed_8238,
+    0x250f_5f20_0715_843e,
+    0xc379_e920_9408_4753,
+    0xecf0_bb14_3cf4_5a59,
+    0x4fbd_20bc_9b13_9f31,
+    0x333d_617e_a50f_a992,
+    0x5b54_9948_56b1_7c03,
+    0x6a42_723a_92ec_705b,
+    0xf204_47a6_2f48_4105,
+    0xf257_f887_e5a5_5092,
+    0xe337_2552_8b54_b773,
+    0xf006_9e43_f64d_d8dd,
+    0xc5ee_2578_d81d_b68f,
+    0xb033_c315_f5a1_d61e,
+    0xdb4b_2fb1_451a_989b,
+    0xe32d_6445_5183_864e,
+    0x1adb_342b_5b40_5885,
+    0x0031_3628_7b2e_20c5,
+    0xed79_bc50_4a0e_a500,
+    0x34a9_4cba_6ed4_2268,
+    0x001f_ead2_c9f6_3042,
+    0xb402_6f86_a7fa_5449,
+    0xd956_baf1_a8d7_a472,
+    0xbb3b_36c9_934f_f335,
+    0xcc0a_17b4_d956_d0f4,
+    0xb6c8_4868_8800_3902,
+    0xc213_e80e_86b8_7871,
+    0x268a_8c93_570a_fc92,
+    0xb6ba_2bcd_b8a7_9a70,
+    0xc578_49e3_25b0_fcd2,
+    0xeba6_e374_80ab_dd0a,
+    0x0477_e617_7ebc_697b,
+    0x30d6_68c7_87d1_1151,
+    0x2220_283c_f536_106e,
+    0xab14_2e12_db01_b2ae,
+    0x84a5_128e_a380_d4cd,
+    0x8c67_39cc_1ddb_06b9,
+    0xc5fa_debe_a37a_be08,
+    0xf28c_7606_cc3d_ce37,
+    0x9692_92d4_0edc_2edf,
+    0x2e56_34ca_4d2c_a90f,
+    0x8847_7d3e_f476_dc3e,
+    0xecae_0efb_4a2f_4c63,
+    0x335a_1361_098b_11ce,
+    0x84f2_672d_e06f_4a7a,
+    0xb5cf_4628_16ab_6351,
+    0x8f89_6d48_13fb_7733,
+];
+const POKE_SUMS: [u64; 12] = [
+    0x4f2b_aaa3_fc55_3e90,
+    0x4572_ca33_4e8c_b083,
+    0xeb54_59fb_bfc9_4b6a,
+    0xc6b4_6a98_bf47_71e3,
+    0xfdf0_b23f_9e64_64b8,
+    0xf868_a084_6396_3a7f,
+    0x718d_c489_5ba1_51e9,
+    0xec6e_467f_b022_2bb7,
+    0x597b_20b2_4a76_b277,
+    0xac27_7e52_be92_8ef5,
+    0xd9f0_08ab_8ec6_45d3,
+    0xaa49_565f_08bd_7b39,
+];
+const FACES_SUM: u64 = 0x5fdd_4676_7e79_748b;
+const CROWD_SUM: u64 = 0x7c67_b2e3_edfb_ab14;

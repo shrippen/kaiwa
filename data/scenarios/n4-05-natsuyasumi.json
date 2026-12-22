@@ -3,6 +3,8 @@
   "unit": "n4-05",
   "place": "buero",
   "name": "遠藤 · Endō",
+  "face": "endo",
+  "role": { "de": "Kollegin", "en": "Colleague" },
   "title": {
     "de": "Sommerferien",
     "en": "Summer holidays"

@@ -11,6 +11,8 @@ mod conversation;
 mod hearing;
 mod memory;
 mod mic;
+mod pixel;
+mod pixelview;
 mod state;
 mod util;
 mod wordbook;

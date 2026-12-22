@@ -3,6 +3,8 @@
   "unit": "n4-10",
   "place": "bahnhof",
   "name": "林 · Hayashi",
+  "face": "hayashi",
+  "role": { "de": "Fundbüro", "en": "Lost property" },
   "title": {
     "de": "Im Fundbüro",
     "en": "At lost property"

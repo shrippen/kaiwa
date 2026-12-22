@@ -3,6 +3,8 @@
   "unit": "n4-13",
   "place": "buero",
   "name": "竹田 · Takeda",
+  "face": "takeda",
+  "role": { "de": "Telefonempfang", "en": "Switchboard" },
   "title": {
     "de": "Anruf in der Firma",
     "en": "Calling a company"

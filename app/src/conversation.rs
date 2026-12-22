@@ -54,8 +54,11 @@ pub mod qobject {
         #[qproperty(bool, speech_ready, cxx_name = "speechReady")]
         /// The scenario being played.
         #[qproperty(QString, scenario)]
-        /// The character's name, e.g. "田中 · Tanaka".
-        #[qproperty(QString, character)]
+        /// The character as the page draws it (/LF118/): JSON `{ name, role, face }`.
+        #[qproperty(QString, figure)]
+        /// The character's mouth while it speaks (/LF118/): JSON `{ amp, open, wide, round }`,
+        /// "" when silent.
+        #[qproperty(QString, mouth)]
         /// What the end of the session did: XP and why, the difficulty, new review items.
         #[qproperty(QString, recorded)]
         /// A placement is running (/LF200/): stages at rising levels, nothing recorded.
@@ -195,6 +198,14 @@ pub mod qobject {
     }
 
     impl cxx_qt::Threading for Conversation {}
+
+    // Apart from the block above, which the structure check counts as one long function.
+    unsafe extern "RustQt" {
+        /// Refresh `mouth` while the character speaks (QML polls it).
+        #[qinvokable]
+        #[cxx_name = "pollMouth"]
+        fn poll_mouth(self: Pin<&mut Conversation>);
+    }
 }
 
 use core::pin::Pin;
@@ -202,12 +213,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use cxx_qt::{CxxQtThread, CxxQtType, Threading};
+use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::QString;
 use kaiwa_ai::AiError;
-use kaiwa_backend::ears::{
-    self, Clip, Ears, Hands, Heard, Mic, MoraFailure, Moras, Offer, Patience,
-};
+use kaiwa_backend::ears::{self, Clip, Ears, Hands, Heard, Mic, MoraFailure, Offer, Patience};
 use kaiwa_backend::flow::{self, Hear, Talk, VoiceState};
 use kaiwa_backend::log::Log;
 use kaiwa_backend::placing::{self, Next, Placing, Stage};
@@ -219,10 +228,11 @@ use serde_json::Value;
 use crate::state::{now, state};
 use crate::util::{add_troubles, append_notice, book_latency, idle_long, keep_mark, or_default};
 
+mod mouth;
 mod recognizer;
 mod voice_load;
 use recognizer::load_recognizer;
-use voice_load::load_voice;
+use voice_load::{load_mora, load_voice};
 
 #[derive(Default)]
 pub struct ConversationRust {
@@ -259,7 +269,8 @@ pub struct ConversationRust {
     voice_note: QString,
     speech_ready: bool,
     scenario: QString,
-    character: QString,
+    figure: QString,
+    mouth: QString,
     recorded: QString,
     placing: bool,
     stage: QString,
@@ -436,11 +447,7 @@ impl qobject::Conversation {
         let session = talk.session();
         let title = session.scenario.title.get(lang).to_string();
         let scenario = session.scenario.id.clone();
-        let character = session
-            .scenario
-            .name
-            .clone()
-            .unwrap_or_else(|| lang.pick("Figur", "Character").into());
+        let figure = kaiwa_backend::face::figure_view(&session.scenario, lang);
         let voice = session
             .scenario
             .voice
@@ -471,7 +478,7 @@ impl qobject::Conversation {
         }
         self.as_mut().set_title(QString::from(&title));
         self.as_mut().set_scenario(QString::from(&scenario));
-        self.as_mut().set_character(QString::from(&character));
+        self.as_mut().set_figure(QString::from(&figure.to_string()));
         self.as_mut().set_recorded(QString::default());
         self.as_mut().set_summary(QString::default());
         self.as_mut().set_demo(demo);
@@ -749,6 +756,7 @@ impl qobject::Conversation {
         }
         let id = self.utterance.fetch_add(1, Ordering::SeqCst) + 1;
         let current = self.utterance.clone();
+        self.as_mut().poll_mouth();
         if *self.talk_state() == READY {
             self.as_mut().set_talk_state(SPEAKING);
         }
@@ -1045,6 +1053,7 @@ impl qobject::Conversation {
         if let Some(speaker) = &self.speaker {
             speaker.silence();
         }
+        self.as_mut().poll_mouth();
         if *self.talk_state() == SPEAKING {
             self.as_mut().set_talk_state(READY);
         }
@@ -1418,20 +1427,6 @@ impl qobject::Conversation {
         if let Some(step) = helped.step {
             self.as_mut().set_help_text(QString::from(&step.text));
             self.as_mut().set_help_level(i32::from(step.level));
-        }
-    }
-}
-
-/// Loads the mora check (/LF320/). Without its model there are no hints; the settings say where
-/// it comes from (`models::mora_model`).
-fn load_mora(thread: &CxxQtThread<qobject::Conversation>) {
-    match Moras::load() {
-        Ok(check) => {
-            let _ = thread.queue(move |mut q| q.as_mut().rust_mut().ears.set_moras(check));
-        }
-        Err(e) if ears::model_missing(&e) => {}
-        Err(e) => {
-            let _ = thread.queue(move |mut q| q.as_mut().say_mora_failed(&e, MoraFailure::Load));
         }
     }
 }

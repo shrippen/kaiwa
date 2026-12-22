@@ -9,8 +9,8 @@
 //!   lena_app_egress    a conversation under strace: no connection off the machine (/LL401/)
 //!   lena_app_start     the start page is in the scene within [`START_LIMIT`] (/LL020/)
 //!
-//! Nine checks run as QML tests of the real pages (`app/qml/tests`, see `qml.rs`) where Qt 6
-//! is installed, so with `--app` in the CI's Qt job: mara_ptt, mara_goal_cheer, hinnerk_targets,
+//! Ten checks run as QML tests of the real pages (`app/qml/tests`, see `qml.rs`) where Qt 6
+//! is installed, so with `--app` in the CI's Qt job: mara_ptt, mara_goal_cheer, mara_faces, hinnerk_targets,
 //! mara_listen_tools, mara_diff_audio, mara_word_lookup, hinnerk_tts_slow,
 //! lena_suggest_smaller, lena_download_announced.
 //!
