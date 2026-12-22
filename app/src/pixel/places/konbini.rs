@@ -234,10 +234,10 @@ fn night_light(c: &mut Canvas) {
     });
 }
 
-// How far the passer-by has come, 0..1; `None` while nobody is on the way.
+// Where the passer-by is on the way through the picture; `None` while nobody is.
 fn passing(scene: &Scene) -> Option<f64> {
     let since = scene.event("pass");
-    (since >= 0.0).then(|| since / PASS_S)
+    (since >= 0.0).then(|| 250.0 - since / PASS_S * 240.0)
 }
 
 fn people(scene: &Scene) -> Vec<Folk> {
@@ -266,12 +266,12 @@ fn people(scene: &Scene) -> Vec<Folk> {
             ..Folk::new("two", "hayashi", [163.0, 1.1])
         },
     ];
-    if let Some(pass) = passing(scene) {
+    if let Some(x) = passing(scene) {
         people.push(Folk {
             yaw: Some(-0.55),
             look: [-0.6, 0.0],
             stride: (t * 5.0).sin(),
-            ..Folk::new("pass", "misaki", [250.0 - pass * 220.0, 0.8])
+            ..Folk::new("pass", "misaki", [x, 0.8])
         });
     }
     people
@@ -314,9 +314,9 @@ fn street<'a>(c: &mut Canvas, scene: &'a Scene, crowd: &'a Crowd) {
         CAM.floor_shadow(c, 125.0, 0.88, 16.0, 0.2);
         c.placed([122.0, 97.0], [129.0, 102.0], 1.05, bike);
     });
-    if let Some(pass) = passing(scene) {
+    if let Some(x) = passing(scene) {
         list.add(0.8, move |c| {
-            CAM.floor_shadow(c, 250.0 - pass * 220.0, 0.8, 9.0, 0.24);
+            CAM.floor_shadow(c, x, 0.8, 9.0, 0.24);
             crowd.draw(c, "pass");
         });
     }

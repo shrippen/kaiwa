@@ -237,7 +237,7 @@ fn on_platform(id: &'static str, who: &'static str, x: f64, tall: f64) -> Folk {
 // How far the classmate has come into the door, 0..1; `None` while nobody is there.
 fn peeking(scene: &Scene) -> Option<f64> {
     let since = scene.event("peek");
-    (since >= 0.0).then(|| since.min(PEEK_S - since).min(1.0))
+    (since >= 0.0).then(|| (since.min(PEEK_S - since) / 1.6).min(1.0))
 }
 
 fn people(scene: &Scene) -> Vec<Folk> {
@@ -277,7 +277,7 @@ fn people(scene: &Scene) -> Vec<Folk> {
             look: [-0.7, 0.0],
             tall: 0.86,
             joy: Joy::Delighted,
-            ..Folk::new("peek", "aoi", [226.0 - p * 6.0, 0.75])
+            ..Folk::new("peek", "aoi", [242.0 - p * 22.0, 0.75])
         });
     }
     people

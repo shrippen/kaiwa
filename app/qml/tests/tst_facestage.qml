@@ -348,7 +348,9 @@ ConversationTest {
             compare(ring.height, t.picture().height)
             // Drawn, not only there: the cyan stroke at the left edge.
             const at = button.mapToItem(t, 1, button.height / 2)
-            tryVerify(() => Qt.colorEqual(grabImage(t).pixel(at.x, at.y), KanteStyle.focusColor))
+            // A picture has 256 steps per channel, the style's colour more.
+            const drawn = c => Qt.rgba(...[c.r, c.g, c.b].map(v => Math.round(v * 255) / 255), 1)
+            tryVerify(() => Qt.colorEqual(grabImage(t).pixel(at.x, at.y), drawn(KanteStyle.focusColor)))
             compare(button.Accessible.name, "Bild berühren")
             t.page.lang = "en"
             compare(button.Accessible.name, "Touch the picture")
