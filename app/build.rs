@@ -6,6 +6,9 @@ fn main() {
         "qml/ConversationPage.qml",
         "qml/StartPage.qml",
         "qml/PathPage.qml",
+        "qml/PathLevel.qml",
+        "qml/PathStop.qml",
+        "qml/PathMarker.qml",
         "qml/ReviewPage.qml",
         "qml/ProfilePage.qml",
         "qml/SkillRows.qml",
@@ -29,6 +32,8 @@ fn main() {
     ]))
     // Kante, copied unchanged by tools/sync-kante.sh, compiled in under qrc:/qt/qml/Kante.
     .qrc("qml/kante.qrc")
+    // The images of the places (/LF119/), drawn here in Kante's colours.
+    .qrc("assets/places.qrc")
     .file("src/app.rs")
     .file("src/conversation.rs")
     .file("src/mic.rs")
