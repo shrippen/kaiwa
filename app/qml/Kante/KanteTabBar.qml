@@ -285,8 +285,10 @@ FocusScope {
                     TapHandler { onTapped: tabs.select(tab.index) }
                     Accessible.role: Accessible.PageTab
                     Accessible.name: tab.nameText
-                    QQC2.ToolTip.visible: hover.hovered && String(tab.modelData).length === 0 && tab.nameText.length > 0
-                    QQC2.ToolTip.delay: KanteStyle.durationFast
+                    // Only a given name is a tooltip; an icon's id ("configure") is no word for it.
+                    readonly property bool named: tabs.names && tabs.names.length > index && String(tabs.names[index]).length > 0
+                    QQC2.ToolTip.visible: hover.hovered && String(tab.modelData).length === 0 && tab.named
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     QQC2.ToolTip.text: tab.nameText
                     Accessible.selected: tab.current
                     // Screen readers pick a tab through this, not through a tap; Qt sends it to

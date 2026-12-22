@@ -446,6 +446,14 @@
           "assert": "Der Lernpfad schaltet Einheiten gemäß Curriculum-Graph frei; erledigt, aktuell und gesperrt sind an Symbol und Text erkennbar, nicht nur an der Farbe."
         },
         {
+          "id": "mara_path_way",
+          "requirements": [
+            "/LF600/",
+            "/LF119/"
+          ],
+          "assert": "Der Lernpfad ist ein Weg: Der Kopf nennt die erledigten Einheiten und eine Leiste zeigt den Anteil; Erledigtes ist eine Zeile mit Haken, die aktuelle Einheit eine Karte mit ihren Gesprächen als Knöpfen und der Marke der fälligen Wiederholungen, alles Gesperrte eine zugeklappte Zeile, die jede Einheit mit ihrer Bedingung aufklappt. Jedes Gespräch auf dem Pfad nennt einen Ort, dessen Bild in der App liegt."
+        },
+        {
           "id": "mara_progress",
           "requirements": [
             "/LF604/",

@@ -149,7 +149,7 @@ Kirigami.ApplicationWindow {
                     readonly property var labels: [root.t("Heute", "Today"), root.t("Lernpfad", "Path"), root.t("Wiederholen", "Review"), root.t("Wörter", "Words"), root.t("Profil", "Profile"), root.t("Einstellungen", "Settings")]
                     names: labels
                     model: root.compact ? labels.slice(0, -1).concat([""]) : labels
-                    icons: root.compact ? ["", "", "", "", "", "configure"] : []
+                    icons: root.compact ? ["", "", "", "", "", "qrc:/kaiwa/icons/settings.svg"] : []
                     counts: ["", "", reviewCount > 0 ? String(reviewCount) : "", "", "", ""]
                     // Everything due, as the start page counts it (the review page holds ten at a time).
                     readonly property int reviewCount: kaiwa.today.length > 0 ? (JSON.parse(kaiwa.today).due || 0) : 0
