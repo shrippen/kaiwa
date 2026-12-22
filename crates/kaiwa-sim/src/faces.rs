@@ -1,31 +1,52 @@
-//! /LF118/: every character of the scenarios has a face for each mood, the talk view names it,
-//! and the character's mood follows the talk: thoughtful while the tutor answers, happy after
-//! a turn without correction. How the page draws the face is tried by `tst_faces.qml` (see
-//! [`crate::qml`]).
+//! /LF118/: every scenario has a character with face and role, one face stands for one name,
+//! the character's mood follows the talk (thoughtful while the tutor answers, happy after a
+//! turn without correction), and the look of the faces is a kept setting. That the app draws
+//! each face in both looks and moves its mouth is tried by the QML tests (see [`crate::qml`]).
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use anyhow::Result;
-use kaiwa_backend::face::{Mood, figure_view, file};
+use kaiwa_backend::face::figure_view;
 use kaiwa_backend::log::Log;
+use kaiwa_backend::{TempBackend, views};
 use kaiwa_core::{Input, Lang, Scenario};
 
+use crate::run::Outcome;
+
+pub fn check(id: &str, root: &Path) -> Option<Outcome> {
+    if id != "mara_faces" {
+        return None;
+    }
+    Some(match faces(root) {
+        Ok(None) => Outcome::Pass,
+        Ok(Some(why)) => Outcome::Fail(why),
+        Err(e) => Outcome::Fail(format!("{e:#}")),
+    })
+}
+
 /// `None` when it holds, else what is wrong.
-pub fn check(root: &Path) -> Result<Option<String>> {
+fn faces(root: &Path) -> Result<Option<String>> {
+    let mut names = BTreeMap::new();
     for entry in std::fs::read_dir(root.join("data/scenarios"))? {
         let scenario = Scenario::from_json(&std::fs::read_to_string(entry?.path())?)?;
         let view = figure_view(&scenario, Lang::De);
-        let Some(face) = view["face"].as_str().filter(|f| !f.is_empty()) else {
-            return Ok(Some(format!("{}: no face in the view", scenario.id)));
-        };
-        for mood in Mood::ALL {
-            let name = file(face, mood);
-            if !root.join("app/assets").join(&name).is_file() {
-                return Ok(Some(format!("{}: {name} is missing", scenario.id)));
-            }
+        let text = |key: &str| view[key].as_str().unwrap_or_default().to_string();
+        let (face, name) = (text("face"), text("name"));
+        if face.is_empty() || text("role").is_empty() {
+            return Ok(Some(format!(
+                "{}: no face or role in the view",
+                scenario.id
+            )));
+        }
+        if *names.entry(face.clone()).or_insert_with(|| name.clone()) != name {
+            return Ok(Some(format!("{face} stands for more than one name")));
         }
     }
-    Ok(mood_follows_talk())
+    match mood_follows_talk() {
+        Some(why) => Ok(Some(why)),
+        None => look_is_kept(),
+    }
 }
 
 /// The first line of a talk is neutral, thoughtful while a turn waits, neutral again when the
@@ -48,4 +69,23 @@ fn mood_follows_talk() -> Option<String> {
         return Some("the character keeps thinking after a failed turn".into());
     }
     None
+}
+
+/// A new profile has the pixel portrait; the neon line, once chosen, stays.
+fn look_is_kept() -> Result<Option<String>> {
+    let b = TempBackend::new("sim-faces", false)?;
+    let look = |b: &TempBackend| -> Result<String> {
+        let view = views::profile(b)?;
+        Ok(view["faceLook"].as_str().unwrap_or_default().to_string())
+    };
+    if look(&b)? != "pixel" {
+        return Ok(Some(
+            "a new profile does not start with the pixel portrait".into(),
+        ));
+    }
+    let set = |value: &str| b.set_setting("faceLook", value, kaiwa_backend::now());
+    if set("neon").is_err() || set("comic").is_err() || look(&b)? != "neon" {
+        return Ok(Some("the chosen look is not kept".into()));
+    }
+    Ok(None)
 }

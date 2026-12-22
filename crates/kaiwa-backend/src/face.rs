@@ -1,8 +1,7 @@
-//! The characters' faces (/LF118/): which drawing a character has and which mood it shows.
-//! The drawings are `app/assets/faces/<face>-<mood>.svg` (made by `tools/gen-faces.py`); a
-//! scenario names its face in `face`. The mood follows the talk: a line of the character
-//! shows the mood it was said in, and the line the learner is answered on looks thoughtful
-//! while the tutor answers (see [`crate::log::Log`]).
+//! The characters' faces (/LF118/): who a character is and which mood it shows. The faces
+//! are drawn by the app (`app/qml/faces`); a scenario names its character in `face`. The mood
+//! follows the talk: a line of the character shows the mood it was said in, and the line the
+//! learner is answered on looks thoughtful while the tutor answers (see [`crate::log::Log`]).
 
 use kaiwa_core::{Lang, scenario::Scenario};
 use serde_json::{Value, json};
@@ -18,7 +17,7 @@ pub enum Mood {
 }
 
 impl Mood {
-    /// The word in the view, and the end of the drawing's file name.
+    /// The word in the view.
     pub fn as_str(self) -> &'static str {
         match self {
             Mood::Neutral => "neutral",
@@ -26,9 +25,6 @@ impl Mood {
             Mood::Thinking => "thinking",
         }
     }
-
-    /// The moods a drawing exists in.
-    pub const ALL: [Mood; 3] = [Mood::Neutral, Mood::Happy, Mood::Thinking];
 }
 
 /// The mood of the character's answer to a turn that reached a goal (`goal_reached`) and
@@ -40,18 +36,14 @@ pub fn mood_after(goal_reached: bool, corrections: usize) -> Mood {
     Mood::Neutral
 }
 
-/// The drawing's file below `app/assets/`.
-pub fn file(face: &str, mood: Mood) -> String {
-    format!("faces/{face}-{}.svg", mood.as_str())
-}
-
-/// Who the page shows as the talk's character: `{ name, role, face }`; `role` and `face` are
-/// empty where the scenario has none, and the page then shows the name alone.
+/// Who the page shows as the talk's character: `{ name, role, face, place }`; `role`, `face`
+/// and `place` (the picture's name, /LF119/) are empty where the scenario has none.
 pub fn figure_view(s: &Scenario, lang: Lang) -> Value {
     json!({
         "name": s.name.clone().unwrap_or_else(|| lang.pick("Figur", "Character").into()),
         "role": s.role.as_ref().map_or("", |r| r.get(lang)),
         "face": s.face.clone().unwrap_or_default(),
+        "place": s.place.clone().unwrap_or_default(),
     })
 }
 
@@ -75,30 +67,15 @@ mod tests {
         all
     }
 
-    /// /LF118/: every character has its drawing in each mood, and the qrc lists it.
+    /// /LF118/: every scenario has a character with face and role. That the app draws each
+    /// face is tried by `tst_facecast.qml`.
     #[test]
-    fn every_character_has_a_face_in_each_mood() {
-        let qrc = std::fs::read_to_string(root().join("app/assets/faces.qrc")).unwrap();
+    fn every_scenario_has_a_face_and_a_role() {
         let all = scenarios();
         assert!(!all.is_empty());
         for s in all {
-            let face = s
-                .face
-                .as_deref()
-                .unwrap_or_else(|| panic!("{}: no face", s.id));
+            assert!(s.face.is_some(), "{}: no face", s.id);
             assert!(s.role.is_some(), "{}: no role", s.id);
-            for mood in Mood::ALL {
-                let name = file(face, mood);
-                assert!(
-                    root().join("app/assets").join(&name).is_file(),
-                    "{}: {name}",
-                    s.id
-                );
-                assert!(
-                    qrc.contains(&format!("<file>{name}</file>")),
-                    "{name} not in the qrc"
-                );
-            }
         }
     }
 
@@ -127,6 +104,7 @@ mod tests {
         let v = figure_view(s, Lang::En);
         assert_eq!(v["face"], "tanaka-yui");
         assert_eq!(v["role"], "Host");
+        assert_eq!(Some(v["place"].as_str().unwrap()), s.place.as_deref());
         assert_eq!(v["name"], "田中 · Tanaka");
     }
 }

@@ -19,7 +19,7 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | `crates/kaiwa-core` | The conversation engine and the learning model without GUI and without storage: scenario, session, corrections, learner model, difficulty, curriculum, review, daily goal. Every learning rule lives here. |
 | `crates/kaiwa-store` | The profile as one SQLite file with versioned migrations, export and import. It stores what the core decides. |
 | `crates/kaiwa-sync` | Moves the devices' journal files (ADR-010): a place (`Remote`: a folder, WebDAV, memory for tests) and sealing with `age`. Only bytes; it knows no profile. |
-| `crates/kaiwa-speech` | Microphone, speech recognition, the character's voice, the mora check; models live outside the binary. |
+| `crates/kaiwa-speech` | Microphone, speech recognition, the character's voice and how its mouth moves, the mora check; models live outside the binary. |
 | `crates/kaiwa-backend` | The one interface a front end uses (ADR-008): the commands (start a talk, take a turn, finish, change a setting, listen, speak) and the content of every view as JSON. |
 | `app/src` | The Qt objects of the app: they pass what the learner does to the backend and show what it answers. |
 | `app/assets` | The images the app ships, each folder with its qrc (`places/`: one flat SVG per place of a scenario, /LF119/). Drawn here in Kante's colours. |
