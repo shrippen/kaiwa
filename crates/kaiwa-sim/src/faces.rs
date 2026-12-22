@@ -1,7 +1,7 @@
 //! /LF118/: every scenario has a character with face and role, one face stands for one name,
-//! the character's mood follows the talk (thoughtful while the tutor answers, happy after a
-//! turn without correction), and the look of the faces is a kept setting. That the app draws
-//! each face in both looks and moves its mouth is tried by the QML tests (see [`crate::qml`]).
+//! the character is thoughtful while the tutor answers, and the look of the faces is a kept
+//! setting. When a reply is happy is tried by the tests of `kaiwa_backend::log`; that the app
+//! draws each face in both looks and moves its mouth by the QML tests (see [`crate::qml`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;

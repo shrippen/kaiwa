@@ -100,9 +100,11 @@ impl Log {
             }
             log.entries.push(line);
             // Which goal a turn reached is not kept per turn: a restored mood follows
-            // understanding and corrections alone.
+            // understanding and corrections alone. Those of a line marked as misrecognised
+            // count too: the reply was said before the mark.
             let reading = Reading::of(t.understood, t.incomplete);
-            log.add_reply(&t.reply, mood_after(0, reading, shown.len()));
+            let corrected = feedback::visible(&t.corrections, state.amount).len();
+            log.add_reply(&t.reply, mood_after(0, reading, corrected));
         }
         log
     }
@@ -445,7 +447,8 @@ mod tests {
         assert!(entry(&log, 0).get("moodBefore").is_none());
     }
 
-    /// /LF118/: the reply to a turn is happy exactly when nothing was corrected.
+    /// /LF118/: without a goal, the reply to an understood turn is happy when nothing was
+    /// corrected.
     #[test]
     fn a_clean_turn_gets_a_happy_reply() {
         let (_talk, log, _b, _said) = spoken();
@@ -499,6 +502,31 @@ mod tests {
                 entry(&live, 2)["mood"],
                 mood,
                 "live, {understood} {incomplete}"
+            );
+        }
+    }
+
+    /// Marking a line as misrecognised hides its corrections, it does not make the turn right.
+    #[test]
+    fn a_misrecognised_turn_keeps_its_mood_when_continued() {
+        let (talk, _log, _b, _said) = spoken();
+        let mut state = talk.session().snapshot();
+        let turn = &mut state.turns[0];
+        turn.understood = true;
+        turn.corrections = vec![
+            serde_json::from_value(json!({
+                "original": "ドイツが", "better": "ドイツから", "severity": "wrong",
+                "kind": "particle", "explanation": "x"
+            }))
+            .unwrap(),
+        ];
+        for misrecognized in [false, true] {
+            state.turns[0].misrecognized = misrecognized;
+            let log = Log::restored("もしもし", &state, LANG);
+            assert_eq!(
+                entry(&log, 2)["mood"],
+                "neutral",
+                "misrecognized: {misrecognized}"
             );
         }
     }
