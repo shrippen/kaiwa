@@ -7,6 +7,7 @@ fn main() {
         "qml/StartPage.qml",
         "qml/PathPage.qml",
         "qml/ReviewPage.qml",
+        "qml/WordsPage.qml",
         "qml/ProfilePage.qml",
         "qml/SkillRows.qml",
         "qml/MistakeCharts.qml",
@@ -32,5 +33,6 @@ fn main() {
     .file("src/app.rs")
     .file("src/conversation.rs")
     .file("src/mic.rs")
+    .file("src/wordbook.rs")
     .build();
 }

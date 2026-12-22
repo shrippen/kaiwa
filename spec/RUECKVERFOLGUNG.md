@@ -9,7 +9,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
 |---|---|---|---|---|---|
 | Muss | 53 | 19 | 5 | 3 | 0 |
-| Soll | 13 | 7 | 10 | 0 | 0 |
+| Soll | 14 | 7 | 9 | 0 | 0 |
 | Kann | 1 | 0 | 3 | 1 | 0 |
 
 | ID | Prio | Anforderung | Code | Stand | Prüfregeln |
@@ -88,7 +88,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF608/ | S | Rückblick am Ende eines Gesprächs: die eigenen Sätze, die ohne Hilfe … | – | offen | – |
 | /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | – | offen | – |
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_progress` |
-| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | – | offen | – |
+| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_words` |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_no_pressure` |
 | /LF700/ | K | Sync zwischen Geräten über eine Ende-zu-Ende-verschlüsselte Datei auf … | app, backend, sync | geprüft | 1 von 1 automatisch grün: `jonas_sync` |
 | /LF710/ | M | Export aller eigenen Daten (Profil, Verlauf, Wiederholung) als offene … | app, backend, store, sync | geprüft | 3 von 3 automatisch grün: `lena_delete`, `lena_export`, `lena_import` |

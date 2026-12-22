@@ -23,6 +23,7 @@ impl Backend {
             self.store.item(text).map_err(anyhow::Error::from)
         });
         if v.get("error").is_none() {
+            self.answered_pick(text);
             self.count_answer(v["right"] == true, now);
         }
         v
@@ -45,6 +46,15 @@ impl Backend {
         now: Moment,
         limit: usize,
     ) -> anyhow::Result<Vec<Item>> {
+        // A round picked on "Deine Wörter" (/LF611/) comes before what is due.
+        if let (None, Some(texts)) = (unit, self.picked()) {
+            let items = texts.iter().take(limit).map(|t| self.store.item(t));
+            return Ok(items
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .flatten()
+                .collect());
+        }
         self.spread_break(now)?;
         Ok(match unit {
             Some(u) => self.store.due_in(u, now, limit)?,

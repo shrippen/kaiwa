@@ -28,3 +28,15 @@ function find(from, test, seen) {
     }
     return null
 }
+
+// Every object at or below `from` for which `test` holds, in the order `find` meets them.
+function findAll(from, test) {
+    const hits = []
+    const seen = new Set()
+    let hit = null
+    // `find` stops at the first hit: hide the ones found so far by testing for them.
+    while ((hit = find(from, n => !hits.includes(n) && test(n), new Set(seen)))) {
+        hits.push(hit)
+    }
+    return hits
+}

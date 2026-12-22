@@ -47,6 +47,7 @@ pub use trouble::Trouble;
 pub mod views;
 pub mod voice;
 mod week;
+pub mod wordlist;
 pub mod words;
 
 use std::collections::BTreeMap;

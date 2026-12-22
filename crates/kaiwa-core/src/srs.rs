@@ -218,6 +218,48 @@ impl Item {
     pub fn is_due(&self, today: Day) -> bool {
         self.due <= today
     }
+
+    /// The day of the last review while the item was firm (/LF611/): reviewed with at least the
+    /// stability of a first "good" answer ([`W`]`[2]`). An "again" or "hard" at the start, or a
+    /// lapse, leaves the stability below it. `None`: never firm.
+    pub fn last_sure(&self) -> Option<Day> {
+        let firm = self.stability.is_some_and(|s| s >= W[2]);
+        self.last_review.filter(|_| firm).map(Moment::day)
+    }
+
+    /// Firm now (/LF611/): it was firm at its last review ([`Item::last_sure`]) and the chance
+    /// to recall it has not fallen below the target retention, so it is not due.
+    pub fn is_sure(&self, now: Moment) -> bool {
+        self.last_sure().is_some() && self.retrievability(now) >= RETENTION
+    }
+}
+
+/// Which of the learner's words "Deine Wörter" shows (/LF611/).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WordFilter {
+    #[default]
+    All,
+    Unsure,
+    Sure,
+}
+
+impl WordFilter {
+    /// The filter named by the page ("all", "unsure", "sure"); anything else shows all.
+    pub fn parse(name: &str) -> Self {
+        match name {
+            "unsure" => Self::Unsure,
+            "sure" => Self::Sure,
+            _ => Self::All,
+        }
+    }
+
+    pub fn admits(self, item: &Item, now: Moment) -> bool {
+        match self {
+            Self::All => true,
+            Self::Unsure => !item.is_sure(now),
+            Self::Sure => item.is_sure(now),
+        }
+    }
 }
 
 fn forgetting(elapsed_days: f64, stability: f64) -> f64 {
@@ -386,6 +428,57 @@ mod tests {
     }
 
     use super::*;
+
+    fn reviewed(grades: &[Grade], first: Moment, days_apart: i64) -> Item {
+        let mut item = Item::new("学校", ItemKind::Word, Source::NewWord, first);
+        for (n, g) in grades.iter().enumerate() {
+            item.review(*g, first.plus_secs(n as i64 * days_apart * 86_400));
+        }
+        item
+    }
+
+    #[test]
+    fn firm_means_a_stable_item_still_recalled() {
+        let t0 = Moment::new(1_791_100_000, 0);
+        let new = Item::new("学校", ItemKind::Word, Source::NewWord, t0);
+        assert!(!new.is_sure(t0), "never reviewed is not firm");
+        assert_eq!(new.last_sure(), None);
+
+        let good = reviewed(&[Grade::Good], t0, 1);
+        assert!(good.is_sure(t0));
+        assert_eq!(good.last_sure(), Some(t0.day()));
+        let late = t0.plus_secs(60 * 86_400);
+        assert!(!good.is_sure(late), "forgotten again: due, not firm");
+        assert_eq!(
+            good.last_sure(),
+            Some(t0.day()),
+            "when it was last firm stays"
+        );
+
+        assert!(!reviewed(&[Grade::Again], t0, 1).is_sure(t0));
+        assert!(!reviewed(&[Grade::Hard], t0, 1).is_sure(t0));
+        let lapsed = reviewed(&[Grade::Good, Grade::Good, Grade::Again], t0, 3);
+        assert!(
+            !lapsed.is_sure(t0.plus_secs(6 * 86_400)),
+            "a lapse is not firm"
+        );
+    }
+
+    #[test]
+    fn the_word_filter_splits_firm_from_unsure() {
+        let t0 = Moment::new(1_791_100_000, 0);
+        let (firm, shaky) = (
+            reviewed(&[Grade::Good], t0, 1),
+            reviewed(&[Grade::Again], t0, 1),
+        );
+        assert_eq!(WordFilter::parse("sure"), WordFilter::Sure);
+        assert_eq!(WordFilter::parse("unsure"), WordFilter::Unsure);
+        assert_eq!(WordFilter::parse("?"), WordFilter::All);
+        let of = |f: WordFilter| (f.admits(&firm, t0), f.admits(&shaky, t0));
+        assert_eq!(of(WordFilter::All), (true, true));
+        assert_eq!(of(WordFilter::Sure), (true, false));
+        assert_eq!(of(WordFilter::Unsure), (false, true));
+    }
 
     #[test]
     fn card_kind_by_correction_and_length() {

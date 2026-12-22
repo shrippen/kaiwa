@@ -12,6 +12,9 @@ pub(crate) struct Round {
     day: Option<Day>,
     done: usize,
     right: usize,
+    /// The texts still to answer of a round picked on "Deine Wörter" (/LF611/); `None`: the
+    /// round is what is due.
+    picked: Option<Vec<String>>,
 }
 
 impl Backend {
@@ -28,8 +31,37 @@ impl Backend {
         r.right += usize::from(right);
     }
 
+    /// Starts a round of exactly these items (/LF611/), counted from zero.
+    pub(crate) fn start_pick(&self, texts: Vec<String>, now: Moment) {
+        *self.round.lock().unwrap() = Round {
+            day: Some(now.day()),
+            picked: Some(texts),
+            ..Round::default()
+        };
+    }
+
+    /// Takes a saved answer's item out of a picked round.
+    pub(crate) fn answered_pick(&self, text: &str) {
+        if let Some(p) = self.round.lock().unwrap().picked.as_mut() {
+            p.retain(|t| t != text);
+        }
+    }
+
+    /// The items of a picked round still to answer; `None` without one.
+    pub(crate) fn picked(&self) -> Option<Vec<String>> {
+        self.round.lock().unwrap().picked.clone()
+    }
+
+    /// Ends a picked round (leaving the review tab).
+    pub(crate) fn end_pick(&self) {
+        self.round.lock().unwrap().picked = None;
+    }
+
     /// Items left in the round: those of `unit`, all due when none of the unit is.
     fn left(&self, unit: &str, now: Moment) -> anyhow::Result<usize> {
+        if let Some(p) = self.picked() {
+            return Ok(p.len());
+        }
         if !unit.is_empty() {
             let own = self.due(Some(unit), now, usize::MAX)?.len();
             if own > 0 {
