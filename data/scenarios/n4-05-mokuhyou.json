@@ -2,6 +2,8 @@
   "id": "n4-05-mokuhyou",
   "unit": "n4-05",
   "name": "山本先生 · Yamamoto",
+  "face": "yamamoto",
+  "role": { "de": "Lehrerin", "en": "Teacher" },
   "title": {
     "de": "Lernziele",
     "en": "Learning goals"

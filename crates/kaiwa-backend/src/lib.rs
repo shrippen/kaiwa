@@ -15,6 +15,7 @@ pub mod cost;
 mod demo;
 #[cfg(feature = "speech")]
 pub mod ears;
+pub mod face;
 pub mod flow;
 pub mod journal;
 mod keys;

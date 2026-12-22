@@ -2,6 +2,8 @@
   "id": "n5-08-onsen",
   "unit": "n5-08",
   "name": "宿の人 · Ryokan",
+  "face": "ishida",
+  "role": { "de": "Ryokan-Mitarbeiter", "en": "Ryokan staff" },
   "title": {
     "de": "Im Onsen",
     "en": "At the onsen"

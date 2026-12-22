@@ -2,6 +2,8 @@
   "id": "n5-15-sumai",
   "unit": "n5-15",
   "name": "佐藤 · Satō",
+  "face": "sato-colleague",
+  "role": { "de": "Kollegin", "en": "Colleague" },
   "title": {
     "de": "Meine Wohnung",
     "en": "My flat"

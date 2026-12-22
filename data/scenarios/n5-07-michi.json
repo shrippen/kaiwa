@@ -2,6 +2,8 @@
   "id": "n5-07-michi",
   "unit": "n5-07",
   "name": "通行人 · Passantin",
+  "face": "passantin",
+  "role": { "de": "Passantin", "en": "Passer-by" },
   "title": {
     "de": "Nach dem Weg fragen",
     "en": "Asking the way"

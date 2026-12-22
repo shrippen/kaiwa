@@ -2,6 +2,8 @@
   "id": "n5-12-resutoran",
   "unit": "n5-12",
   "name": "店員 · Kellnerin",
+  "face": "kellnerin",
+  "role": { "de": "Kellnerin", "en": "Waitress" },
   "title": {
     "de": "Im Restaurant",
     "en": "At a restaurant"

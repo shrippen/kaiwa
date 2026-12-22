@@ -2,6 +2,8 @@
   "id": "n4-14-guchi",
   "unit": "n4-14",
   "name": "健太 · Kenta",
+  "face": "kenta",
+  "role": { "de": "Freund", "en": "Friend" },
   "title": {
     "de": "Feierabend im Izakaya",
     "en": "After work at the izakaya"

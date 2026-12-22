@@ -2,6 +2,8 @@
   "id": "n4-03-fudousan",
   "unit": "n4-03",
   "name": "岡田 · Okada",
+  "face": "okada",
+  "role": { "de": "Makler", "en": "Estate agent" },
   "title": {
     "de": "Beim Makler",
     "en": "At the estate agent's"

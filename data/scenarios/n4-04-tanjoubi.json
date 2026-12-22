@@ -2,6 +2,8 @@
   "id": "n4-04-tanjoubi",
   "unit": "n4-04",
   "name": "結衣 · Yui",
+  "face": "yui",
+  "role": { "de": "Freundin", "en": "Friend" },
   "title": {
     "de": "Geburtstag",
     "en": "A birthday"

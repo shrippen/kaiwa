@@ -177,7 +177,7 @@ Kirigami.ScrollablePage {
             visible: !page.placementOver
             Layout.fillWidth: true
             goals: page.goals
-            character: conv.character
+            figure: conv.figure
             lang: page.lang
             onChimeRequested: conv.chime()
         }
@@ -195,7 +195,9 @@ Kirigami.ScrollablePage {
                 readonly property Item rubyLine: line
                 Layout.fillWidth: true
                 from: modelData.who === "learner" ? KanteMessage.From.Own : KanteMessage.From.Other
-                author: modelData.who === "learner" ? (modelData.typed ? page.t("Du · getippt", "You · typed") : page.t("Du", "You")) : conv.character
+                author: modelData.who === "learner" ? (modelData.typed ? page.t("Du · getippt", "You · typed") : page.t("Du", "You")) : ""
+                // /LF118/: the face, name and role over the character's line.
+                head: CharacterHead { entry: msg.modelData; figure: conv.figure; lang: page.lang }
                 // /LF110/: the learner's own line with furigana too (from IPADIC), as text
                 // only until they are there.
                 text: modelData.who === "learner" && !modelData.segments ? modelData.text : ""
@@ -215,35 +217,7 @@ Kirigami.ScrollablePage {
                     onWordActivated: function (word) { wordPopup.show(line, msg.index, word) }
                 }
                 // /LF111/: again, slower, translated; each counts as help (/LF212/).
-                RowLayout {
-                    visible: msg.modelData.who === "character"
-                    spacing: KanteStyle.unit(6)
-                    KanteButton {
-                        size: KanteButton.Size.Small
-                        emphasis: KanteButton.Emphasis.Quiet
-                        text: page.t("Nochmal", "Again")
-                        // Not while the tutor thinks: an aid then would count for the turn already sent.
-                        enabled: conv.voice.length > 0 && conv.voiceOn && !conv.busy
-                        Accessible.description: page.t("Die Figur sagt den Satz noch einmal.", "The character says the line again.")
-                        onClicked: conv.listen(msg.index, 0)
-                    }
-                    KanteButton {
-                        size: KanteButton.Size.Small
-                        emphasis: KanteButton.Emphasis.Quiet
-                        text: page.t("Langsamer", "Slower")
-                        enabled: conv.voice.length > 0 && conv.voiceOn && !conv.busy
-                        Accessible.description: page.t("Die Figur sagt den Satz langsamer, mit 0,7-facher Geschwindigkeit.", "The character says the line slower, at 0.7 times the speed.")
-                        onClicked: conv.listen(msg.index, 1)
-                    }
-                    KanteButton {
-                        size: KanteButton.Size.Small
-                        emphasis: KanteButton.Emphasis.Quiet
-                        text: page.t("Übersetzen", "Translate")
-                        enabled: msg.modelData.translation === undefined && msg.modelData.translating !== true && !conv.busy
-                        Accessible.description: page.t("Zeigt den Satz auf Deutsch.", "Shows the line in English.")
-                        onClicked: conv.listen(msg.index, 2)
-                    }
-                }
+                ListenAids { talk: conv; line: msg.modelData; index: msg.index; lang: page.lang }
                 Text {
                     visible: msg.modelData.who === "character" && msg.modelData.translation !== undefined
                     Layout.fillWidth: true

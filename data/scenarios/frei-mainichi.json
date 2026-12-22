@@ -2,6 +2,8 @@
   "id": "frei-mainichi",
   "unit": "frei",
   "name": "小林 · Kobayashi",
+  "face": "kobayashi-mei",
+  "role": { "de": "Bekannte", "en": "Acquaintance" },
   "title": {
     "de": "Freies Gespräch: Alltag",
     "en": "Free talk: everyday life"

@@ -2,6 +2,8 @@
   "id": "n4-13-uketsuke",
   "unit": "n4-13",
   "name": "受付 · Empfang",
+  "face": "uketsuke",
+  "role": { "de": "Empfang", "en": "Reception" },
   "title": {
     "de": "Am Empfang",
     "en": "At reception"

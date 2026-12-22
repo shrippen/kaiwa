@@ -28,7 +28,7 @@ QtObject {
     property string grammar: ""
     property string scenario: ""
     property string stage: ""
-    property string character: ""
+    property string figure: ""
     property bool placing: false
     property bool placementAsk: false
     property bool finished: false

@@ -2,6 +2,8 @@
   "id": "n4-07-ryokan",
   "unit": "n4-07",
   "name": "小川 · Ogawa",
+  "face": "ogawa",
+  "role": { "de": "Ryokan-Wirtin", "en": "Ryokan owner" },
   "title": {
     "de": "Ryokan am Telefon",
     "en": "Booking a ryokan by phone"

@@ -2,6 +2,8 @@
   "id": "n4-02-byouin",
   "unit": "n4-02",
   "name": "石川先生 · Dr. Ishikawa",
+  "face": "ishikawa",
+  "role": { "de": "Hausärztin", "en": "GP" },
   "title": {
     "de": "Beim Arzt",
     "en": "At the doctor's"

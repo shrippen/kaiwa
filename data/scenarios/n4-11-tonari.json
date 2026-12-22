@@ -2,6 +2,8 @@
   "id": "n4-11-tonari",
   "unit": "n4-11",
   "name": "松本 · Matsumoto",
+  "face": "matsumoto",
+  "role": { "de": "Nachbarin", "en": "Neighbour" },
   "title": {
     "de": "Die Nachbarin",
     "en": "The neighbour"

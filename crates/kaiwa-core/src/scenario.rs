@@ -51,6 +51,12 @@ pub struct Scenario {
     /// The character's name as the conversation shows it, e.g. "田中 · Tanaka".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// The character's face (/LF118/): the id of its drawings `app/assets/faces/<face>-<mood>.svg`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub face: Option<String>,
+    /// Who the character is, in a word: "Lehrerin", "Friend".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<Text>,
     pub title: Text,
     /// The character: who they are and how they speak (goes into the tutor's instructions).
     pub character: Text,

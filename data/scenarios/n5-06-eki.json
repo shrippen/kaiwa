@@ -2,6 +2,8 @@
   "id": "n5-06-eki",
   "unit": "n5-06",
   "name": "駅員 · Schalter",
+  "face": "schalter",
+  "role": { "de": "Schalterangestellte", "en": "Ticket clerk" },
   "title": {
     "de": "Am Bahnhof",
     "en": "At the station"

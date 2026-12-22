@@ -26,6 +26,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "mara_word_lookup" => word_lookup(root),
         "hinnerk_plain_words" => plain_words(root),
         "mara_goal_cheer" => goal_cheer(),
+        "mara_faces" => crate::faces::check(root),
         _ => return None,
     };
     Some(match r {

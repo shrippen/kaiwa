@@ -8,6 +8,7 @@
 mod app;
 mod days;
 mod engine;
+mod faces;
 mod hands_free;
 mod profile;
 mod qml;

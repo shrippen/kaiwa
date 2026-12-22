@@ -2,6 +2,8 @@
   "id": "n5-10-yotei",
   "unit": "n5-10",
   "name": "木村 · Kimura",
+  "face": "kimura",
+  "role": { "de": "Kollege", "en": "Colleague" },
   "title": {
     "de": "Pläne fürs Wochenende",
     "en": "Weekend plans"

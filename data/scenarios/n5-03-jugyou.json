@@ -2,6 +2,8 @@
   "id": "n5-03-jugyou",
   "unit": "n5-03",
   "name": "山本先生 · Yamamoto",
+  "face": "yamamoto",
+  "role": { "de": "Lehrerin", "en": "Teacher" },
   "title": {
     "de": "Im Unterricht",
     "en": "In class"

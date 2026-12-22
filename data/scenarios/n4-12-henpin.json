@@ -2,6 +2,8 @@
   "id": "n4-12-henpin",
   "unit": "n4-12",
   "name": "小林 · Kobayashi",
+  "face": "kobayashi-shop",
+  "role": { "de": "Verkäuferin", "en": "Shop assistant" },
   "title": {
     "de": "Etwas umtauschen",
     "en": "Exchanging something"

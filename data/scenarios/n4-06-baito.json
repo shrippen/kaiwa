@@ -2,6 +2,8 @@
   "id": "n4-06-baito",
   "unit": "n4-06",
   "name": "藤井 · Fujii",
+  "face": "fujii",
+  "role": { "de": "Café-Leiterin", "en": "Café manager" },
   "title": {
     "de": "Vorstellung im Café",
     "en": "A job interview at a café"

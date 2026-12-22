@@ -2,6 +2,8 @@
   "id": "frei-ryokou",
   "unit": "frei",
   "name": "中村 · Nakamura",
+  "face": "nakamura-aki",
+  "role": { "de": "Bekannte", "en": "Acquaintance" },
   "title": {
     "de": "Freies Gespräch: Reisen",
     "en": "Free talk: travel"

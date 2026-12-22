@@ -2,6 +2,8 @@
   "id": "n4-08-uwasa",
   "unit": "n4-08",
   "name": "美咲 · Misaki",
+  "face": "misaki",
+  "role": { "de": "Freundin", "en": "Friend" },
   "title": {
     "de": "Hast du gehört?",
     "en": "Did you hear?"

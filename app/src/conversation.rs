@@ -51,8 +51,8 @@ pub mod qobject {
         #[qproperty(bool, speech_ready, cxx_name = "speechReady")]
         /// The scenario being played.
         #[qproperty(QString, scenario)]
-        /// The character's name, e.g. "田中 · Tanaka".
-        #[qproperty(QString, character)]
+        /// The character as the page draws it (/LF118/): JSON `{ name, role, face }`.
+        #[qproperty(QString, figure)]
         /// What the end of the session did: XP and why, the difficulty, new review items.
         #[qproperty(QString, recorded)]
         /// A placement is running (/LF200/): stages at rising levels, nothing recorded.
@@ -259,7 +259,7 @@ pub struct ConversationRust {
     voice_note: QString,
     speech_ready: bool,
     scenario: QString,
-    character: QString,
+    figure: QString,
     recorded: QString,
     placing: bool,
     stage: QString,
@@ -432,11 +432,7 @@ impl qobject::Conversation {
         let session = talk.session();
         let title = session.scenario.title.get(lang).to_string();
         let scenario = session.scenario.id.clone();
-        let character = session
-            .scenario
-            .name
-            .clone()
-            .unwrap_or_else(|| lang.pick("Figur", "Character").into());
+        let figure = kaiwa_backend::face::figure_view(&session.scenario, lang);
         let voice = session
             .scenario
             .voice
@@ -467,7 +463,7 @@ impl qobject::Conversation {
         }
         self.as_mut().set_title(QString::from(&title));
         self.as_mut().set_scenario(QString::from(&scenario));
-        self.as_mut().set_character(QString::from(&character));
+        self.as_mut().set_figure(QString::from(&figure.to_string()));
         self.as_mut().set_recorded(QString::default());
         self.as_mut().set_summary(QString::default());
         self.as_mut().set_demo(demo);

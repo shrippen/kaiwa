@@ -25,6 +25,9 @@ fn main() {
         "qml/ConversationBar.qml",
         "qml/GoalChips.qml",
         "qml/DemoLine.qml",
+        "qml/Face.qml",
+        "qml/CharacterHead.qml",
+        "qml/ListenAids.qml",
         "qml/LeaveDialog.qml",
         "qml/lang.js",
         "qml/leave.js",
@@ -32,6 +35,8 @@ fn main() {
     ]))
     // Kante, copied unchanged by tools/sync-kante.sh, compiled in under qrc:/qt/qml/Kante.
     .qrc("qml/kante.qrc")
+    // The characters' faces (/LF118/), as qrc:/kaiwa/faces/<face>-<mood>.svg.
+    .qrc("assets/faces.qrc")
     .file("src/app.rs")
     .file("src/conversation.rs")
     .file("src/mic.rs")

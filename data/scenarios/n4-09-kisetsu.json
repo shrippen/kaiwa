@@ -2,6 +2,8 @@
   "id": "n4-09-kisetsu",
   "unit": "n4-09",
   "name": "鈴木 · Suzuki",
+  "face": "suzuki-mother",
+  "role": { "de": "Gastmutter", "en": "Host mother" },
   "title": {
     "de": "Bald ist Fest",
     "en": "Festival time soon"

@@ -11,6 +11,7 @@ use kaiwa_core::Lang;
 use kaiwa_core::{Input, TurnOutcome, feedback, session::SessionState};
 use serde_json::{Value, json};
 
+use crate::face::{Mood, mood_after};
 use crate::{lookup, summary};
 
 /// What a mora check heard in a word, as far as the page words it.
@@ -40,7 +41,9 @@ impl Log {
     /// A new talk: the character's opening line.
     pub fn opened(opening: &str) -> Self {
         Self {
-            entries: vec![json!({ "who": "character", "markup": opening })],
+            entries: vec![
+                json!({ "who": "character", "markup": opening, "mood": Mood::Neutral.as_str() }),
+            ],
         }
     }
 
@@ -74,7 +77,9 @@ impl Log {
                 line["markup"] = t.markup.clone().into();
             }
             log.entries.push(line);
-            log.add_reply(&t.reply);
+            // Which goal a turn reached is not kept per turn: a restored mood follows the
+            // corrections alone.
+            log.add_reply(&t.reply, mood_after(false, shown.len()));
         }
         log
     }
@@ -105,7 +110,9 @@ impl Log {
     }
 
     /// The learner's line goes in, waiting for the tutor; returns its index.
+    /// The character looks thoughtful until the answer comes (/LF118/).
     pub fn add_learner(&mut self, text: &str, input: Input) -> usize {
+        self.think();
         self.entries.push(json!({
             "who": "learner",
             "text": text,
@@ -117,10 +124,43 @@ impl Log {
         self.entries.len() - 1
     }
 
-    /// The character's reply.
-    pub fn add_reply(&mut self, markup: &str) {
+    /// The character's reply, said in `mood`.
+    pub fn add_reply(&mut self, markup: &str, mood: Mood) {
         self.entries
-            .push(json!({ "who": "character", "markup": markup }));
+            .push(json!({ "who": "character", "markup": markup, "mood": mood.as_str() }));
+    }
+
+    /// The character's last line shows `Thinking`; its own mood waits in `moodBefore`.
+    fn think(&mut self) {
+        let Some(line) = self
+            .entries
+            .iter_mut()
+            .rev()
+            .find(|e| e["who"] == "character")
+        else {
+            return;
+        };
+        if line.get("moodBefore").is_some() {
+            return;
+        }
+        line["moodBefore"] = line["mood"].take();
+        line["mood"] = json!(Mood::Thinking.as_str());
+    }
+
+    /// The tutor is done: the thinking line shows the mood it had.
+    fn unthink(&mut self) {
+        let Some(line) = self
+            .entries
+            .iter_mut()
+            .rev()
+            .find(|e| e["who"] == "character")
+        else {
+            return;
+        };
+        let Some(before) = line.as_object_mut().and_then(|l| l.remove("moodBefore")) else {
+            return;
+        };
+        line["mood"] = before;
     }
 
     /// The tutor answered the learner's line at `index`: it shows what the tutor made of it,
@@ -129,7 +169,9 @@ impl Log {
         if let Some(line) = self.entries.get_mut(index) {
             show_outcome(line, outcome, lang);
         }
-        self.add_reply(&outcome.reply);
+        self.unthink();
+        let mood = mood_after(!outcome.goals_met_now.is_empty(), outcome.shown.len());
+        self.add_reply(&outcome.reply, mood);
     }
 
     /// The tutor did not answer: the line stays to be read, but it is no turn of the session.
@@ -139,6 +181,7 @@ impl Log {
         };
         line["pending"] = json!(false);
         line["failed"] = json!(true);
+        self.unthink();
     }
 
     /// The mora check's hints for the learner's line at `index`, if it still says `text`.
@@ -363,6 +406,33 @@ mod tests {
         assert_eq!(log.turns(), 1);
     }
 
+    /// /LF118/: the character looks thoughtful while its line is answered, then has its own
+    /// mood back.
+    #[test]
+    fn the_character_thinks_while_the_tutor_answers() {
+        let mut log = Log::opened("もしもし");
+        assert_eq!(entry(&log, 0)["mood"], "neutral");
+
+        let a = log.add_learner("A", Input::Typed);
+        assert_eq!(entry(&log, 0)["mood"], "thinking");
+
+        log.fail(a);
+        assert_eq!(entry(&log, 0)["mood"], "neutral");
+        assert!(entry(&log, 0).get("moodBefore").is_none());
+    }
+
+    /// /LF118/: the reply to a turn is happy exactly when nothing was corrected.
+    #[test]
+    fn a_clean_turn_gets_a_happy_reply() {
+        let (_talk, log, _b, _said) = spoken();
+        let clean = entry(&log, 1)["corrections"].as_array().unwrap().is_empty();
+        assert_eq!(entry(&log, 0)["mood"], "neutral");
+        assert_eq!(
+            entry(&log, 2)["mood"],
+            if clean { "happy" } else { "neutral" }
+        );
+    }
+
     #[test]
     fn a_continued_talk_has_the_log_the_live_talk_built() {
         let (talk, live, _b, _said) = spoken();
@@ -379,9 +449,9 @@ mod tests {
         log.fail(a);
         assert_eq!(entry(&log, a)["pending"], false);
         let b = log.add_learner("B", Input::Typed);
-        log.add_reply("r");
+        log.add_reply("r", Mood::Neutral);
         let c = log.add_learner("C", Input::Typed);
-        log.add_reply("r");
+        log.add_reply("r", Mood::Neutral);
 
         assert_eq!(log.turn_of(a), None);
         assert_eq!(log.turn_of(b), Some(0), "B is the session's first turn");

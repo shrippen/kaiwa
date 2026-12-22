@@ -2,6 +2,8 @@
   "id": "n5-01-aisatsu",
   "unit": "n5-01",
   "name": "山田 · Yamada",
+  "face": "yamada-elder",
+  "role": { "de": "Nachbar", "en": "Neighbour" },
   "title": {
     "de": "Grüßen und danken",
     "en": "Greetings and thanks"

@@ -2,6 +2,8 @@
   "id": "n4-01-keiken",
   "unit": "n4-01",
   "name": "森田 · Morita",
+  "face": "morita-haruka",
+  "role": { "de": "Tandempartnerin", "en": "Tandem partner" },
   "title": {
     "de": "Schon einmal?",
     "en": "Ever done it?"

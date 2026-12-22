@@ -2,6 +2,8 @@
   "id": "n4-10-wasuremono",
   "unit": "n4-10",
   "name": "林 · Hayashi",
+  "face": "hayashi",
+  "role": { "de": "Fundbüro", "en": "Lost property" },
   "title": {
     "de": "Im Fundbüro",
     "en": "At lost property"

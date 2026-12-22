@@ -2,6 +2,8 @@
   "id": "frei-tabemono",
   "unit": "frei",
   "name": "山田 · Yamada",
+  "face": "yamada-yui",
+  "role": { "de": "Bekannte", "en": "Acquaintance" },
   "title": {
     "de": "Freies Gespräch: Essen",
     "en": "Free talk: food"

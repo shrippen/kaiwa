@@ -14,8 +14,11 @@ ColumnLayout {
 
     /** The goals as the backend reports them: [{ id, text, done, cheer }]. */
     property var goals: []
+    /** The talk's character as the backend sends it: JSON `{ name, role, face }`. */
+    property string figure: ""
     /** The character's name, over its word. */
-    property string character: ""
+    readonly property string character: who.name ?? ""
+    readonly property var who: figure.length > 0 ? JSON.parse(figure) : ({})
     property string lang: "de"
     /** How many pulses ran (the tests count them). */
     property int pulses: 0
@@ -160,15 +163,25 @@ ColumnLayout {
     Rectangle {
         id: bubble
         visible: chips.cheer.length > 0
-        implicitWidth: said.implicitWidth + KanteStyle.unit(32)
-        implicitHeight: said.implicitHeight + KanteStyle.unit(20)
+        implicitWidth: said.implicitWidth + KanteStyle.unit(32) + (cheerFace.visible ? cheerFace.width + KanteStyle.unit(12) : 0)
+        implicitHeight: Math.max(said.implicitHeight, cheerFace.visible ? cheerFace.height : 0) + KanteStyle.unit(20)
         color: KanteStyle.cardColor
         Accessible.role: Accessible.StaticText
         Accessible.name: chips.character + ": " + chips.cheer
         Rectangle { width: KanteStyle.unit(4); height: parent.height; color: KanteStyle.accentColor }
+        // /LF118/: the character's face, happy: it just cheered. The bubble reads its name.
+        Face {
+            id: cheerFace
+            x: KanteStyle.unit(16)
+            y: KanteStyle.unit(10)
+            face: chips.who.face ?? ""
+            mood: "happy"
+            lang: chips.lang
+            named: false
+        }
         Column {
             id: said
-            x: KanteStyle.unit(16)
+            x: KanteStyle.unit(16) + (cheerFace.visible ? cheerFace.width + KanteStyle.unit(12) : 0)
             y: KanteStyle.unit(10)
             Text {
                 visible: chips.character.length > 0

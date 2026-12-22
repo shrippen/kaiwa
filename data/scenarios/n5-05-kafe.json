@@ -2,6 +2,8 @@
   "id": "n5-05-kafe",
   "unit": "n5-05",
   "name": "店員 · Kellner",
+  "face": "kellner",
+  "role": { "de": "Kellner", "en": "Waiter" },
   "title": {
     "de": "Im Café bestellen",
     "en": "Ordering at a café"
