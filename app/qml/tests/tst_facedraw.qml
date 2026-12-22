@@ -169,8 +169,8 @@ Item {
             face.mood = "thinking"
             verify(!face.ticking)
             verify(!face.waiting)
-            // Mouth and mood are there at once.
-            compare(face.rig.open, 1)
+            // The mouth rests, the mood is there at once.
+            compare(face.rig.open, 0)
             compare(face.rig.knit, 1)
         }
     }

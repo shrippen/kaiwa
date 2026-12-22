@@ -14,7 +14,7 @@
     "en": "Waiter in a small café in Kyoto. Polite, short questions, uses ご注文は and かしこまりました."
   },
   "register": "polite",
-  "voice": "jf_alpha",
+  "voice": "jm_kumo",
   "opening": "いらっしゃいませ。ご{注文|ちゅうもん}は？",
   "opening_translation": { "de": "Willkommen. Was darf es sein?", "en": "Welcome. What would you like to order?" },
   "goals": [

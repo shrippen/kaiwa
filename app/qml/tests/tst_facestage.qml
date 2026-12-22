@@ -49,8 +49,20 @@ ConversationTest {
             compare(t.stageFace().mood, "thinking")
         }
 
+        function test_no_polling_where_the_face_may_not_move() {
+            const face = t.stageFace()
+            face.windowActive = false
+            t.conv.calls = []
+            t.conv.mouth = JSON.stringify({ amp: 0.6, open: 0.8, wide: 0.4, round: 0.1 })
+            wait(100)
+            compare(t.conv.count("pollMouth"), 0)
+            face.windowActive = true
+            tryVerify(() => t.conv.count("pollMouth") > 1)
+        }
+
         function test_its_mouth_follows_the_voice() {
             const face = t.stageFace()
+            face.windowActive = true
             compare(face.speaking, false)
             compare(face.mouth.open, 0)
             t.conv.calls = []

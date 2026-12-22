@@ -51,7 +51,6 @@ RowLayout {
         speaking: stage.speaking
         mouth: stage.speaking ? JSON.parse(stage.talk.mouth) : living.silent
         lang: stage.lang
-        named: false
         Layout.preferredWidth: stage.faceSize
         Layout.preferredHeight: stage.faceSize
     }
@@ -84,13 +83,13 @@ RowLayout {
         Accessible.ignored: true
     }
 
-    // Only while the character speaks.
+    // Only while the character speaks and its face may move.
     Timer {
         objectName: "mouthPoll"
         // About 25 times a second.
         interval: 40
         repeat: true
-        running: stage.speaking && stage.visible
+        running: stage.speaking && living.animating
         onTriggered: stage.talk.pollMouth()
     }
 }

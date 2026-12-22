@@ -11,7 +11,7 @@ use kaiwa_core::Lang;
 use kaiwa_core::{Input, Session, TurnOutcome, feedback, session::SessionState};
 use serde_json::{Value, json};
 
-use crate::face::{Mood, mood_after};
+use crate::face::{Mood, Reading, mood_after};
 use crate::{lookup, summary};
 
 /// What a mora check heard in a word, as far as the page words it.
@@ -99,9 +99,10 @@ impl Log {
                 line["markup"] = t.markup.clone().into();
             }
             log.entries.push(line);
-            // Which goal a turn reached is not kept per turn: a restored mood follows the
-            // corrections alone.
-            log.add_reply(&t.reply, mood_after(false, shown.len()));
+            // Which goal a turn reached is not kept per turn: a restored mood follows
+            // understanding and corrections alone.
+            let reading = Reading::of(t.understood, t.incomplete);
+            log.add_reply(&t.reply, mood_after(0, reading, shown.len()));
         }
         log
     }
@@ -192,7 +193,8 @@ impl Log {
             show_outcome(line, outcome, lang);
         }
         self.unthink();
-        let mood = mood_after(!outcome.goals_met_now.is_empty(), outcome.shown.len());
+        let reading = Reading::of(outcome.understood, outcome.incomplete);
+        let mood = mood_after(outcome.goals_met_now.len(), reading, outcome.shown.len());
         self.add_reply(&outcome.reply, mood);
     }
 
@@ -453,6 +455,52 @@ mod tests {
             entry(&log, 2)["mood"],
             if clean { "happy" } else { "neutral" }
         );
+    }
+
+    /// Nobody found such a turn right, so the character does not beam at it; live and continued.
+    #[test]
+    fn a_turn_not_understood_or_not_read_whole_gets_no_happy_reply() {
+        let (talk, _log, _b, _said) = spoken();
+        let mut turn = talk.session().snapshot().turns[0].clone();
+        turn.corrections.clear();
+        for (understood, incomplete, mood) in [
+            (true, false, "happy"),
+            (false, false, "neutral"),
+            (true, true, "neutral"),
+        ] {
+            turn.understood = understood;
+            turn.incomplete = incomplete;
+            let mut state = talk.session().snapshot();
+            state.turns = vec![turn.clone()];
+            let restored = Log::restored("もしもし", &state, LANG);
+            assert_eq!(
+                entry(&restored, 2)["mood"],
+                mood,
+                "restored, {understood} {incomplete}"
+            );
+
+            let mut live = Log::opened("もしもし");
+            let index = live.add_learner("え", Input::Typed);
+            let outcome = TurnOutcome {
+                reply: "はい？".into(),
+                own_markup: String::new(),
+                understood,
+                shown: Vec::new(),
+                interrupt: None,
+                goals_met_now: Vec::new(),
+                xp: 0,
+                xp_reason: None,
+                eased: None,
+                help: None,
+                incomplete,
+            };
+            live.answer(index, &outcome, LANG);
+            assert_eq!(
+                entry(&live, 2)["mood"],
+                mood,
+                "live, {understood} {incomplete}"
+            );
+        }
     }
 
     #[test]

@@ -55,13 +55,11 @@ ConversationTest {
             compare(t.heads()[0].Accessible.name, "田中 · Tanaka, Lehrer, denkt nach")
         }
 
-        function test_3_the_face_has_a_name_or_is_ignored() {
-            const face = Qt.createQmlObject('import QtQuick; import ".."; Face { face: "kenta"; label: "Kenta"; lang: "en"; mood: "happy" }', t)
-            compare(face.Accessible.name, "Kenta, happy")
-            verify(!face.Accessible.ignored)
-            face.named = false
-            verify(face.Accessible.ignored)
-            face.destroy()
+        function test_3_screen_readers_skip_the_image() {
+            t.conv.figure = t.figure
+            t.conv.turns = t.turns("neutral")
+            wait(50)
+            verify(t.faces()[0].Accessible.ignored)
         }
 
         function test_4_no_face_draws_nothing() {

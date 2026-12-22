@@ -288,7 +288,7 @@
           "requirements": [
             "/LF118/"
           ],
-          "assert": "Jede Figur hat ein Gesicht in drei Stimmungen (neutral, freut sich, denkt nach), das das Backend in der Gesprächsansicht nennt, ein Gesicht für einen Namen; über der Zeile der Figur stehen Gesicht, Name und Rolle, die Stimmung folgt dem Gespräch (denkt nach, solange der Tutor antwortet; freut sich nach einem Zug ohne Korrektur oder mit erreichtem Ziel). Zwei Looks in QML gezeichnet, Pixelporträt ist Standard, die Wahl bleibt im Profil; der Mund folgt der Stimme."
+          "assert": "Jede Figur hat ein Gesicht in drei Stimmungen (neutral, freut sich, denkt nach), das das Backend in der Gesprächsansicht nennt, ein Gesicht für einen Namen; über der Zeile der Figur stehen Gesicht, Name und Rolle, die Stimmung folgt dem Gespräch (denkt nach, solange der Tutor antwortet; freut sich nach einem verstandenen Zug ohne Korrektur oder mit erreichtem Ziel). Zwei Looks in QML gezeichnet, Pixelporträt ist Standard, die Wahl bleibt im Profil; der Mund folgt der Stimme."
         },
         {
           "id": "mara_listen_tools",

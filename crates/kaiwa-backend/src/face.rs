@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mood {
     Neutral,
-    /// The learner's last turn reached a goal or had nothing to correct.
+    /// The learner's last turn reached a goal, or was understood with nothing to correct.
     Happy,
     /// The tutor is answering.
     Thinking,
@@ -27,10 +27,29 @@ impl Mood {
     }
 }
 
-/// The mood of the character's answer to a turn that reached a goal (`goal_reached`) and
-/// showed `corrections` corrections.
-pub fn mood_after(goal_reached: bool, corrections: usize) -> Mood {
-    if goal_reached || corrections == 0 {
+/// What the tutor made of a turn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reading {
+    /// Understood, and the analysis is whole.
+    Whole,
+    /// Not understood, or the analysis has gaps: no correction does not mean no mistake.
+    Unsure,
+}
+
+impl Reading {
+    pub fn of(understood: bool, incomplete: bool) -> Self {
+        if understood && !incomplete {
+            return Reading::Whole;
+        }
+        Reading::Unsure
+    }
+}
+
+/// The mood of the character's answer to a turn that reached `goals` goals and showed
+/// `corrections` corrections.
+pub fn mood_after(goals: usize, reading: Reading, corrections: usize) -> Mood {
+    let clean = reading == Reading::Whole && corrections == 0;
+    if goals > 0 || clean {
         return Mood::Happy;
     }
     Mood::Neutral
@@ -92,9 +111,11 @@ mod tests {
 
     #[test]
     fn the_mood_follows_the_last_turn() {
-        assert_eq!(mood_after(false, 0), Mood::Happy);
-        assert_eq!(mood_after(true, 2), Mood::Happy);
-        assert_eq!(mood_after(false, 1), Mood::Neutral);
+        assert_eq!(mood_after(0, Reading::Whole, 0), Mood::Happy);
+        assert_eq!(mood_after(1, Reading::Whole, 2), Mood::Happy);
+        assert_eq!(mood_after(0, Reading::Whole, 1), Mood::Neutral);
+        assert_eq!(mood_after(0, Reading::Unsure, 0), Mood::Neutral);
+        assert_eq!(mood_after(1, Reading::Unsure, 0), Mood::Happy);
     }
 
     #[test]

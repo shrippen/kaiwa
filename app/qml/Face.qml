@@ -9,12 +9,11 @@ import "lang.js" as Lang
 
 // One character's face (/LF118/, D-5), drawn in one of two looks (faces/). `face` and `mood`
 // come from the backend (the scenario's face, the mood of the line); without a face nothing
-// is drawn. The image reads as "name, mood" unless `named` is off, where the name stands
-// beside it already.
+// is drawn. Screen readers skip the image: its users read name and `moodText` beside it.
 //
 // A still face is drawn once. A `live` one moves: it blinks every few seconds and follows mood
 // and voice; between those no timer runs but the one for the next blink. Hidden, in an
-// inactive window or with motion off it does not move, only mouth and mood change at once.
+// inactive window or with motion off it does not move: the mouth rests, a mood changes at once.
 Item {
     id: root
 
@@ -28,11 +27,7 @@ Item {
     /** The mouth of the voice now, each 0..1: { amp, open, wide, round }. */
     property var mouth: silent
     property bool live: false
-    /** The character's name, for the accessible name. */
-    property string label: ""
     property string lang: "de"
-    /** False where the name and mood are read beside the image. */
-    property bool named: true
     property bool windowActive: Window.active
 
     function t(de, en) { return Lang.pick(lang, de, en) }
@@ -63,7 +58,10 @@ Item {
     /** Every id the cast has. */
     function castIds() { return Cast.ids() }
     // Asked from change handlers, so it reads `mouth` itself, not `voiced`, which may lag.
-    function voice() { return mouth.amp > 0 || mouth.open > 0 ? mouth : silent }
+    function voice() {
+        const rests = live && !(visible && moves && windowActive)
+        return !rests && (mouth.amp > 0 || mouth.open > 0) ? mouth : silent
+    }
     function repaint() {
         if (looks.item) {
             looks.item.refresh()
@@ -113,9 +111,7 @@ Item {
     implicitHeight: implicitWidth
     visible: face.length > 0
 
-    Accessible.role: Accessible.Graphic
-    Accessible.name: label.length > 0 ? label + ", " + moodText : moodText
-    Accessible.ignored: !named || face.length === 0
+    Accessible.ignored: true
 
     Loader {
         id: looks

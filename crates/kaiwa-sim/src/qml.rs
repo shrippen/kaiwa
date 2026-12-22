@@ -16,7 +16,10 @@ use crate::run::Outcome;
 const TESTS: &[(&str, &[&str])] = &[
     ("mara_ptt", &["tst_space.qml", "tst_bar.qml"]),
     ("mara_goal_cheer", &["tst_goalchips.qml"]),
-    ("mara_faces", &["tst_faces.qml"]),
+    (
+        "mara_faces",
+        &["tst_faces.qml", "tst_facedraw.qml", "tst_facestage.qml"],
+    ),
     ("hinnerk_targets", &["tst_space.qml"]),
     ("mara_listen_tools", &["tst_aids.qml"]),
     ("mara_diff_audio", &["tst_hint.qml"]),

@@ -27,7 +27,6 @@ SettingRow {
                 required property string modelData
                 face: row.sample
                 look: modelData
-                named: false
                 Layout.preferredWidth: KanteStyle.unit(48)
                 Layout.preferredHeight: KanteStyle.unit(48)
             }

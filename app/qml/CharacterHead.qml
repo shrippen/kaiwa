@@ -33,7 +33,6 @@ RowLayout {
         mood: head.mood
         look: head.look
         lang: head.lang
-        named: false
         implicitWidth: KanteStyle.unit(48)
     }
     Column {
