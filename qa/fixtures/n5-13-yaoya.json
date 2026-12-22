@@ -1,0 +1,98 @@
+[
+  {
+    "learner": "甘いのはありますか。",
+    "reply": "ありますよ。この{小|ちい}さいトマトは、とても{甘|あま}いです。",
+    "translation": {
+      "de": "Ja. Diese kleinen Tomaten sind sehr süß.",
+      "en": "Yes. These small tomatoes are very sweet."
+    },
+    "analysis": {
+      "understood": true,
+      "goals_met": [
+        "sweet"
+      ],
+      "corrections": [],
+      "new_words": []
+    }
+  },
+  {
+    "learner": "甘いトマトはありますか。",
+    "reply": "ありますよ。この{小|ちい}さいトマトは、とても{甘|あま}いです。",
+    "translation": {
+      "de": "Ja. Diese kleinen Tomaten sind sehr süß.",
+      "en": "Yes. These small tomatoes are very sweet."
+    },
+    "analysis": {
+      "understood": true,
+      "goals_met": [
+        "sweet"
+      ],
+      "corrections": [],
+      "new_words": []
+    }
+  },
+  {
+    "learner": "大きいのと小さいのと、どっちが安いですか。",
+    "reply": "{小|ちい}さいのほうが{安|やす}いです。どちらにしますか。",
+    "translation": {
+      "de": "Die kleinen sind billiger. Welche nehmen Sie?",
+      "en": "The small ones are cheaper. Which will you take?"
+    },
+    "analysis": {
+      "understood": true,
+      "goals_met": [
+        "compare"
+      ],
+      "corrections": [],
+      "new_words": []
+    }
+  },
+  {
+    "learner": "小さいトマトにします。",
+    "reply": "はい、ありがとうございます。ほかに{何|なに}かいりますか。",
+    "translation": {
+      "de": "Gern, vielen Dank. Brauchen Sie noch etwas?",
+      "en": "Certainly, thank you. Do you need anything else?"
+    },
+    "analysis": {
+      "understood": true,
+      "goals_met": [
+        "choose"
+      ],
+      "corrections": [],
+      "new_words": []
+    }
+  },
+  {
+    "learner": "じゃあ、小さいトマトにします。",
+    "reply": "はい、ありがとうございます。ほかに{何|なに}かいりますか。",
+    "translation": {
+      "de": "Gern, vielen Dank. Brauchen Sie noch etwas?",
+      "en": "Certainly, thank you. Do you need anything else?"
+    },
+    "analysis": {
+      "understood": true,
+      "goals_met": [
+        "choose"
+      ],
+      "corrections": [],
+      "new_words": []
+    }
+  },
+  {
+    "learner": "りんごも三つください。",
+    "reply": "りんご{三|みっ}つですね。ありがとうございました！",
+    "translation": {
+      "de": "Drei Äpfel, gern. Vielen Dank!",
+      "en": "Three apples, certainly. Thank you very much!"
+    },
+    "analysis": {
+      "understood": true,
+      "goals_met": [
+        "count"
+      ],
+      "corrections": [],
+      "new_words": []
+    }
+  }
+]

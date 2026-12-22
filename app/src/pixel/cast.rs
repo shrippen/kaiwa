@@ -253,4 +253,5 @@ const FOLK: &[Row] = folk![
     "verkaeufer" Curly Tea Purple PURPLE_N Round SLIM [RedGlasses];
     "sato-colleague" Fringe Brown Cyan YELLOW_N Shirt ROUND [RedGlasses];
     "tanaka-sensei" Short Slate Aqua ORANGE_F Tie HEAVY [RedGlasses Beard];
+    "ishii" Crop Slate Green ORANGE_F Apron BROAD [Headband Moustache];
 ];

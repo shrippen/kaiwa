@@ -40,7 +40,7 @@ impl Stage {
         let mut scene = Scene::default();
         scene.sheets = (place.still)(&mut canvas);
         let still = canvas.save();
-        let mut crowd = Crowd::new(&place.camera);
+        let mut crowd = Crowd::new(&place.camera, &person);
         crowd.gather((place.people)(&scene), scene.t, scene.wind);
         Some(Self {
             place,
@@ -100,6 +100,19 @@ impl Stage {
         c.bubbles();
         c.finish(&mut self.rgba);
         &self.rgba
+    }
+
+    // Who has been behind the person so far.
+    #[cfg(test)]
+    pub(super) fn background(&self) -> Vec<&'static str> {
+        self.crowd.cast()
+    }
+
+    // The large event running now.
+    #[cfg(test)]
+    pub(super) fn event(&self) -> Option<&'static str> {
+        let running = |e: &&super::director::Event| self.scene.event(e.name) >= 0.0;
+        self.place.events.iter().find(running).map(|e| e.name)
     }
 
     pub(crate) fn secrets(&self) -> &'static [Secret] {

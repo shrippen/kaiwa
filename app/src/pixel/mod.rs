@@ -64,6 +64,8 @@ pub(crate) enum PlaceId {
     Restaurant,
     Matsuri,
     Konbini,
+    Kleidung,
+    Izakaya,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -74,7 +76,7 @@ pub(crate) enum TimeOfDay {
     Night,
 }
 
-const PLACE_NAMES: [(&str, PlaceId, TimeOfDay); 12] = [
+const PLACE_NAMES: [(&str, PlaceId, TimeOfDay); 14] = [
     ("zuhause", PlaceId::Zuhause, TimeOfDay::Morning),
     ("bahnhof", PlaceId::Bahnhof, TimeOfDay::Morning),
     ("klinik", PlaceId::Klinik, TimeOfDay::Morning),
@@ -87,6 +89,8 @@ const PLACE_NAMES: [(&str, PlaceId, TimeOfDay); 12] = [
     ("restaurant", PlaceId::Restaurant, TimeOfDay::Evening),
     ("matsuri", PlaceId::Matsuri, TimeOfDay::Night),
     ("konbini", PlaceId::Konbini, TimeOfDay::Night),
+    ("kleidung", PlaceId::Kleidung, TimeOfDay::Evening),
+    ("izakaya", PlaceId::Izakaya, TimeOfDay::Night),
 ];
 
 impl PlaceId {
@@ -115,6 +119,8 @@ impl PlaceId {
             PlaceId::Unterkunft => &places::unterkunft::UNTERKUNFT,
             PlaceId::Restaurant => &places::restaurant::RESTAURANT,
             PlaceId::Strasse => &places::strasse::STRASSE,
+            PlaceId::Kleidung => &places::kleidung::KLEIDUNG,
+            PlaceId::Izakaya => &places::izakaya::IZAKAYA,
         }
     }
 }

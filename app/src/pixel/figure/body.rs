@@ -226,9 +226,9 @@ impl Figure<'_> {
     }
 
     fn tail_from_behind(&self, c: &mut Canvas, actor: &Actor) {
-        let (pose, flip) = (&self.pose, self.flip);
+        let pose = &self.pose;
         let hair = Mat::Own(self.person.hair);
-        let back = pose.side(-10.0, flip);
+        let back = pose.side(-10.0, self.flip);
         let cx = back(0.0, 0.0).0;
         let w = actor.tail[2].x * 4.0;
         #[rustfmt::skip]
@@ -238,12 +238,9 @@ impl Figure<'_> {
         ]];
         let light = |x: f64, _| 0.5 + ((x - cx) / pose.hu * 0.5).sin() * 0.12;
         let top = pose.owner(Part::Top);
-        c.fill(&tail, paint(hair, light).on(top), &pose.side(-30.0, flip));
+        // Never mirrored: the tail swings the same way for everybody.
+        c.fill(&tail, paint(hair, light).on(top), &pose.at(-30.0));
         let band = [0.0, -32.0, 11.0, 8.0];
-        c.oval(
-            band,
-            paint(Mat::Orange, 0.6).on(top + 1),
-            &pose.side(-32.0, flip),
-        );
+        c.oval(band, paint(Mat::Orange, 0.6).on(top + 1), &pose.at(-32.0));
     }
 }

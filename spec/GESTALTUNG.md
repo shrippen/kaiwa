@@ -2,15 +2,15 @@
 
 So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF118/, /LF119/). Beschlossen vom Eigentümer am 22.12.2026.
 
-**Stand:** Im Gespräch zeigt die App alle zwölf Orte und alle Figuren so (ADR-011). Auf dem Lernpfad stehen noch die flachen Ortsbilder. Die beiden Bilder unten sind Entwürfe, keine Screenshots.
+**Stand:** Im Gespräch zeigt die App alle vierzehn Orte und alle Figuren so (ADR-011). Auf dem Lernpfad stehen noch die flachen Ortsbilder. Die beiden Bilder unten sind Entwürfe, keine Screenshots.
 
 ## Leitsatz
 
 **Jeder Ort ist ein kleines Diorama, jede Figur jemand, dem man gern gegenübersitzt.** Ein Ort muss auch ohne Figur schön und vollständig sein: Man möchte hinsehen und entdeckt etwas. Figur und Ort sind aus einem Guss gezeichnet und stehen im selben Licht.
 
-![Die zwölf Orte ohne Figur](gestaltung/orte.png)
+![Die vierzehn Orte ohne Figur](gestaltung/orte.png)
 
-*Von links oben: Straße, Restaurant, Unterkunft, Matsuri, Konbini, Zuhause, Klassenzimmer, Laden, Café, Bahnhof, Klinik, Büro.*
+*Von links oben: Straße, Restaurant, Unterkunft, Matsuri, Konbini, Zuhause, Klassenzimmer, Laden, Café, Bahnhof, Klinik, Büro, Kleidergeschäft, Izakaya.*
 
 ## Stil „Ladenlicht“
 
@@ -23,8 +23,8 @@ So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF
 |---|---|---|
 | Morgen | tiefe Sonne, lange Lichtflecken, Pfirsich und Graublau | Zuhause, Bahnhof, Klinik |
 | Tag | hell, klare Farben, kühle Schatten | Büro, Klassenzimmer, Straße, Laden, Café |
-| Abend | glühender Himmel, Lampen gehen an | Unterkunft, Restaurant |
-| Nacht | dunkler Himmel, Fenster und Laternen leuchten | Matsuri, Konbini |
+| Abend | glühender Himmel, Lampen gehen an | Unterkunft, Restaurant, Kleidergeschäft |
+| Nacht | dunkler Himmel, Fenster und Laternen leuchten | Matsuri, Konbini, Izakaya |
 
 ## Orte
 
@@ -40,13 +40,13 @@ So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF
 
 ### Die Menschen im Hintergrund
 
-Sie sind gezeichnet wie die Figuren: Gesicht, Haare, Kleidung, Hände. Jeder tut etwas (kochen, zahlen, schreiben, warten). Ihre Größe folgt der Entfernung. Niemand steht nur herum, niemand läuft auf die Figur zu.
+Sie sind gezeichnet wie die Figuren: Gesicht, Haare, Kleidung, Hände. Jeder tut etwas (kochen, zahlen, schreiben, warten). Ihre Größe folgt der Entfernung. Niemand steht nur herum, niemand läuft auf die Figur zu. Wer spricht, steht nicht zugleich im Hintergrund; dort vertritt ihn jemand anderes.
 
 ### Platz für die Figur
 
 Die Figur steht links und verdeckt etwa das zweite und dritte Achtel der Breite von oben bis unten. Der Mittelpunkt des Ortes liegt rechts davon. Hinter ihr geht das Bild sinnvoll weiter; nichts Großes fährt oder läuft in sie hinein.
 
-### Die zwölf Ideen
+### Die vierzehn Ideen
 
 | Ort | Idee | Blick |
 |---|---|---|
@@ -62,10 +62,12 @@ Die Figur steht links und verdeckt etwa das zweite und dritte Achtel der Breite 
 | Bahnhof | Morgens am Gleis, der Zug steht bereit | den Bahnsteig entlang |
 | Klinik | Ein Untersuchungszimmer, das keine Angst macht | über Eck, von der Tür aus |
 | Büro | Ein Arbeitstag über der Stadt | über die Tische zum Fenster, Aktenwand rechts |
+| Kleidergeschäft | Die Anprobe vor dem Spiegel, draußen wird es Abend | aus der Umkleide in den Laden |
+| Izakaya | Der letzte Platz am Tresen in einer Regennacht | den Tresen entlang zur Tür |
 
 ## Figuren
 
-![Die zwölf Orte mit Figur](gestaltung/figuren.png)
+![Die vierzehn Orte mit Figur](gestaltung/figuren.png)
 
 - **Bildausschnitt:** Kopf und Schultern, fast so hoch wie das Bild. Das Gesicht ist der hellste, ruhigste Teil.
 - **Wiedererkennbar an der Silhouette:** Haarform, ein Merkmal (Brille, Blüte, Bart) und die Kleidung der Rolle. Alter und Körper sind so verschieden wie im Leben.
