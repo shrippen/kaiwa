@@ -1,7 +1,8 @@
 import QtQuick
 import Kante
 
-// The road between two houses of the way: small squares along its longer side.
+// The road between two houses, scenery of the neighbourhood like the houses' pictures: small
+// squares along its longer side.
 Item {
     id: road
 

@@ -53,6 +53,13 @@ Item {
 
     // The current house stays in view until the learner moves or picks.
     property bool following: true
+    // A finished unit moves the learner on, and the page with them.
+    readonly property string here: units.find(u => u.state === "current")?.id ?? ""
+    onHereChanged: {
+        picked = ""
+        following = true
+        Qt.callLater(showCurrent)
+    }
     function showCurrent() {
         if (!following) {
             return
@@ -98,8 +105,8 @@ Item {
                     Layout.rightMargin: page.margin
                     wrapMode: Text.Wrap
                     color: KanteStyle.textColor
-                    text: page.t("Jede Einheit ist ein Haus. Was du kannst, hat Licht.",
-                                 "Each unit is a house. What you know has its lights on.")
+                    text: page.t("Jede Einheit ist ein Haus. Wo Licht brennt, kannst du hinein.",
+                                 "Each unit is a house. Where a light is on, you can go in.")
                 }
 
                 // Far ahead of the material: offer to skip (/LF215/).

@@ -97,7 +97,7 @@ Item {
             const r = page()
             const t = texts(r.page)
             verify(t.indexOf("Dein Viertel") >= 0, t.join("|"))
-            verify(t.indexOf("Jede Einheit ist ein Haus. Was du kannst, hat Licht.") >= 0)
+            verify(t.indexOf("Jede Einheit ist ein Haus. Wo Licht brennt, kannst du hinein.") >= 0)
             const last = t.indexOf("Die Stufen orientieren sich an JLPT und JF-Standard.")
             verify(last > t.indexOf("N5-07 · Geschlossen"), t.join("|"))
             verify(Tree.find(r.page, n => n.hasOwnProperty("rule") && n.text === "N5 · A1 · 1 von 7 Einheiten"))
@@ -269,6 +269,34 @@ Item {
             verify(top >= 0 && top + house(r, "n5-25").height <= flick.height, top + " in " + flick.height)
             tryVerify(() => picture(r, "n5-25") !== null)
             verify(picture(r, "n5-60") === null)
+        }
+
+        // K-02: back from a talk that opened the next house, the page goes along, whatever was picked.
+        function test_a_finished_unit_moves_the_page_on() {
+            const street = here => {
+                const all = []
+                for (let i = 1; i <= 60; i++) {
+                    all.push(root.unit("N5-" + String(i).padStart(2, "0"), "Einheit " + i,
+                                       i < here ? "done" : i === here ? "current" : "locked"))
+                }
+                return [root.level("N5 · A1", all)]
+            }
+            const r = page(street(6), 1000, 700)
+            const flick = find(r.page, "pathScroll").contentItem
+            house(r, "n5-06").clicked()
+            verify(texts(bar(r)).indexOf("Einheit 6") >= 0)
+
+            // A review changes the path too, but not where the learner is.
+            house(r, "n5-02").clicked()
+            r.kaiwa.path = JSON.stringify(street(6))
+            verify(texts(bar(r)).indexOf("Einheit 2") >= 0, "the pick stays")
+
+            r.kaiwa.path = JSON.stringify(street(25))
+            tryVerify(() => texts(bar(r)).indexOf("Einheit 25") >= 0)
+            tryVerify(() => {
+                const top = at(r, "n5-25").y
+                return top >= 0 && top + house(r, "n5-25").height <= flick.height
+            })
         }
 
         function test_the_bar_stays_small_in_a_low_window() {

@@ -131,7 +131,7 @@ fn scenario_buttons(st: &Backend, unit: &UnitNode, lang: Lang) -> Vec<Value> {
         .collect()
 }
 
-/// What a click on the unit does: a done unit with words due reviews them, otherwise the
+/// What a double click on the unit does: a done unit with words due reviews them, otherwise the
 /// first scenario still to do (all done: the first, to play it again); a locked one nothing.
 fn click(unit: &UnitNode, review: bool) -> Value {
     if unit.state == NodeState::Locked {

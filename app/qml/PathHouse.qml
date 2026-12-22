@@ -139,18 +139,6 @@ T.AbstractButton {
                     color: KanteStyle.scrimColor
                 }
             }
-            // Stair corners.
-            Repeater {
-                model: 4
-                delegate: Rectangle {
-                    required property int index
-                    x: index % 2 ? frame.width - width : 0
-                    y: index < 2 ? 0 : frame.height - height
-                    width: house.border
-                    height: house.border
-                    color: KanteStyle.backgroundColor
-                }
-            }
             Rectangle {
                 visible: !!house.unit.badge
                 anchors.top: parent.top

@@ -536,5 +536,5 @@ fn a_vacated_place_leaves_out_its_person() {
     // Who it was does not matter once they are gone.
     let mut other = Stage::new(place, Some("aoi"), place.time()).expect("a known id");
     other.vacate();
-    assert_eq!(frame(&mut other).len(), without.len());
+    assert!(frame(&mut other) == without);
 }
