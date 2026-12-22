@@ -58,6 +58,29 @@ pub fn resample(samples: &[f32], from: u32, to: u32) -> Vec<f32> {
         .collect()
 }
 
+/// Hands the stream its next buffer, silence where nothing is queued, and counts what it took.
+fn fill<T>(data: &mut [T], channels: usize, queue: &Queue, position: &Position)
+where
+    T: SizedSample + FromSample<f32>,
+{
+    let mut q = queue.lock().ok();
+    let taken = position.taken.load(Ordering::SeqCst);
+    position.heard.store(taken, Ordering::SeqCst);
+    let before = q.as_ref().map_or(0, |q| q.len());
+
+    for frame in data.chunks_mut(channels) {
+        let s = q.as_mut().and_then(|q| q.pop_front()).unwrap_or(0.0);
+        for out in frame {
+            *out = T::from_sample(s);
+        }
+    }
+
+    let after = q.as_ref().map_or(0, |q| q.len());
+    position
+        .taken
+        .fetch_add((before - after) as u64, Ordering::SeqCst);
+}
+
 fn build<T>(
     device: &cpal::Device,
     config: cpal::StreamConfig,
@@ -71,22 +94,7 @@ where
     device
         .build_output_stream::<T, _, _>(
             config,
-            move |data: &mut [T], _| {
-                let mut q = queue.lock().ok();
-                let taken = position.taken.load(Ordering::SeqCst);
-                position.heard.store(taken, Ordering::SeqCst);
-                let before = q.as_ref().map_or(0, |q| q.len());
-                for frame in data.chunks_mut(channels) {
-                    let s = q.as_mut().and_then(|q| q.pop_front()).unwrap_or(0.0);
-                    for out in frame {
-                        *out = T::from_sample(s);
-                    }
-                }
-                let after = q.as_ref().map_or(0, |q| q.len());
-                position
-                    .taken
-                    .fetch_add((before - after) as u64, Ordering::SeqCst);
-            },
+            move |data: &mut [T], _| fill(data, channels, &queue, &position),
             |_| {},
             None,
         )
@@ -314,6 +322,22 @@ mod tests {
         let gain = |x: &[f32]| rms(x) / rms(&tone(200.0, 0.1));
         assert!(gain(&low) < 1.2, "{}", gain(&low));
         assert!(gain(&high) > 1.6, "{}", gain(&high));
+    }
+
+    #[test]
+    fn heard_is_where_the_stream_took_its_last_buffer_from() {
+        let queue: Queue = Arc::new(Mutex::new(VecDeque::from(vec![0.5; 6])));
+        let position = Position::default();
+        // Stereo: four frames a buffer.
+        let mut buffer = [0.0f32; 8];
+        let mut take = || {
+            fill(&mut buffer, 2, &queue, &position);
+            let heard = position.heard.load(Ordering::SeqCst);
+            (heard, position.taken.load(Ordering::SeqCst))
+        };
+        assert_eq!(take(), (0, 4));
+        assert_eq!(take(), (4, 6));
+        assert_eq!(take(), (6, 6), "silence counts nothing");
     }
 
     #[test]
