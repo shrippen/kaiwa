@@ -101,6 +101,36 @@ Item {
             compare(started.length, 1)
         }
 
+        // /LF611/: the tutor translates the phrases of the list while it is shown.
+        function test_showing_the_list_has_the_phrases_translated_and_leaving_stops_it() {
+            const p = page(root.all)
+            verify(p.book.last("explainPhrases") !== null)
+            p.visible = false
+            verify(p.book.last("stop") !== null)
+            p.book.calls = []
+            p.visible = true
+            compare(p.book.last("find"), ["all", ""])
+            verify(p.book.last("explainPhrases") !== null)
+        }
+
+        function test_a_meaning_that_arrives_is_shown_in_its_row() {
+            const phrase = { text: "ビールを二つください", markup: "ビールを{二|ふた}つください", meaning: "", sure: false, lastSure: "", kind: "pattern", voice: "jf_tebukuro" }
+            const p = page([phrase])
+            const meanings = () => Tree.findAll(p, n => typeof n.text === "string" && n.visible && /Bier/.test(n.text))
+            compare(meanings().length, 0)
+            phrase.meaning = "Zwei Bier, bitte."
+            p.book.list = JSON.stringify({ filters: ["all", "unsure", "sure"], rows: [phrase] })
+            compare(meanings().map(n => n.text), ["Zwei Bier, bitte."])
+        }
+
+        function test_the_note_of_a_failed_translation_shows_above_the_list() {
+            const p = page(root.all)
+            verify(!byName(p, "phraseNote").visible)
+            p.book.note = "Gerade keine Übersetzung: x"
+            verify(byName(p, "phraseNote").visible)
+            compare(byName(p, "phraseNote").text, "Gerade keine Übersetzung: x")
+        }
+
         function test_a_failure_to_read_the_words_is_shown() {
             const p = page(root.all)
             verify(!byName(p, "error").visible)

@@ -518,7 +518,7 @@
           "requirements": [
             "/LF611/"
           ],
-          "assert": "Im Reiter „Wörter“ listet das Backend alle gelernten Wörter; „sicher“ und „unsicher“ teilen sie ohne Rest, die Suche findet Kanji, Kana und Bedeutung. „Diese wiederholen“ startet eine Runde mit genau den Wörtern von Filter und Suche, die Runde zählt nur sie und lässt die Runde des Fälligen unberührt, und das Verlassen der Wiederholung beendet sie; die Seite fragt bei jedem Filter und jeder Suche neu und meldet den Start. Jedes Wort der Liste und jedes fällige Wort der Wiederholung kommt mit Text und Stimme zum Anhören."
+          "assert": "Im Reiter „Wörter“ listet das Backend alle gelernten Wörter; „sicher“ und „unsicher“ teilen sie ohne Rest, die Suche findet Kanji, Kana und Bedeutung. „Diese wiederholen“ startet eine Runde mit genau den Wörtern von Filter und Suche, die Runde zählt nur sie und lässt die Runde des Fälligen unberührt, und das Verlassen der Wiederholung beendet sie; die Seite fragt bei jedem Filter und jeder Suche neu und meldet den Start. Jedes Wort der Liste und jedes fällige Wort der Wiederholung kommt mit Text und Stimme zum Anhören. Eine Wendung aus mehreren Wörtern (etwa „ビールを二つください“) zeigt die Bedeutung, die der Tutor beim ersten Anzeigen übersetzt hat, und die Suche findet sie darüber."
         }
       ]
     }

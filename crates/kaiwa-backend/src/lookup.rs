@@ -148,6 +148,11 @@ pub fn lookup_in(path: &Path, backend: &Backend, word: &LineWord, lang: Lang) ->
     }
 }
 
+/// Whether `text` is a phrase: the segmenter finds more than one word in it.
+pub fn is_phrase(text: &str) -> bool {
+    annotate(words(), text).1.len() > 1
+}
+
 /// What a review card asks for (D-7, "Was heißt das?"): the first meanings of the word `text`
 /// in the UI language; empty for a phrase of several words, a word the dictionary does not
 /// have, and without the dictionary.

@@ -87,6 +87,16 @@ pub(super) const MIGRATIONS: &[&str] = &[
      UPDATE events
         SET body = json_set(body, '$.state.memory', json('[]'), '$.state.schema', 'kaiwa-export/5')
         WHERE json_extract(body, '$.kind') = 'base';",
+    // 9: the tutor's translations of phrases, per UI language (/LF611/).
+    "CREATE TABLE meanings (
+        text TEXT NOT NULL,
+        lang TEXT NOT NULL,
+        meaning TEXT NOT NULL,
+        PRIMARY KEY (text, lang));
+     -- The journal's start of a profile that syncs is an export of format 5: no meanings.
+     UPDATE events
+        SET body = json_set(body, '$.state.meanings', json('[]'), '$.state.schema', 'kaiwa-export/6')
+        WHERE json_extract(body, '$.kind') = 'base';",
 ];
 
 /// Migration 2: unit ids before → after (scenario ids carry the unit id as prefix). Frozen;

@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://git.arianw.de/shrippen/Kaiwa/spec/export.schema.json",
-  "title": "Kaiwa profile export (kaiwa-export/5)",
+  "title": "Kaiwa profile export (kaiwa-export/6)",
   "description": "Everything Kaiwa keeps about one profile (Lastenheft /LF710/, /LD010/-/LD060/). Audio is never part of it.",
   "type": "object",
-  "required": ["schema", "exported_at", "profile", "learning", "sessions", "items", "days", "pauses", "disputes", "memory", "costs", "events"],
+  "required": ["schema", "exported_at", "profile", "learning", "sessions", "items", "days", "pauses", "disputes", "memory", "meanings", "costs", "events"],
   "additionalProperties": false,
   "$defs": {
     "moment": {
@@ -16,7 +16,7 @@
     "day": { "type": "integer", "description": "Local days since 1970-01-01." }
   },
   "properties": {
-    "schema": { "const": "kaiwa-export/5" },
+    "schema": { "const": "kaiwa-export/6" },
     "exported_at": { "$ref": "#/$defs/moment" },
     "profile": {
       "type": "object",
@@ -117,7 +117,7 @@
             "type": "object",
             "description": "What the learner did; `kind` names it.",
             "required": ["kind"],
-            "properties": { "kind": { "enum": ["base", "review", "setting", "talk_begun", "talk_saved", "talk_finished", "talk_corrected", "placed", "placement_left_out", "nudged", "skipped", "word_added", "paused", "pause_ended", "disputed", "costs_booked", "break_spread"] } }
+            "properties": { "kind": { "enum": ["base", "review", "setting", "talk_begun", "talk_saved", "talk_finished", "talk_corrected", "placed", "placement_left_out", "nudged", "skipped", "word_added", "paused", "pause_ended", "disputed", "costs_booked", "break_spread", "phrase_meant"] } }
           }
         }
       }
@@ -139,6 +139,20 @@
           "reading": { "type": "string" },
           "day": { "$ref": "#/$defs/day", "description": "The day of the talk it comes from." },
           "talk": { "type": "string", "description": "That talk's id." }
+        }
+      }
+    },
+    "meanings": {
+      "description": "What the tutor said a phrase of the word list means (/LF611/), per UI language; the dictionary has the single words.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "lang", "meaning"],
+        "additionalProperties": false,
+        "properties": {
+          "text": { "type": "string", "description": "The phrase." },
+          "lang": { "enum": ["de", "en"] },
+          "meaning": { "type": "string" }
         }
       }
     }

@@ -119,7 +119,9 @@ pub(crate) fn apply(
         Event::WordAdded { text, unit } => {
             plain(crate::lookup::add_word(b, text, unit.as_deref(), at))
         }
-        Event::Forgot { .. } | Event::ForgotAll => plain(crate::memory::forgot(b, event)),
+        Event::Forgot { .. } | Event::ForgotAll | Event::PhraseMeant { .. } => {
+            plain(lists(b, event))
+        }
         Event::BreakSpread => plain(b.store.reenter(at)),
         Event::Paused { .. } | Event::PauseEnded { .. } => plain(pauses(b, event)),
         Event::Disputed {
@@ -149,6 +151,15 @@ pub(crate) fn apply(
             };
             plain(b.add_costs(spent, at, *talk_ended))
         }
+    }
+}
+
+/// What the learner's lists take: a deletion of what a character remembers (/LF123/), a
+/// phrase's meaning from the tutor (/LF611/).
+fn lists(b: &Backend, event: &Event) -> anyhow::Result<()> {
+    match event {
+        Event::PhraseMeant { .. } => crate::meanings::kept(b, event),
+        _ => crate::memory::forgot(b, event),
     }
 }
 
