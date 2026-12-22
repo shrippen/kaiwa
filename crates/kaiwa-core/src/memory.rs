@@ -49,11 +49,6 @@ pub struct Noun {
     pub reading: String,
 }
 
-/// The name a learner reads: "Tanaka" of "田中 · Tanaka", else the whole.
-pub fn short_name(character: &str) -> &str {
-    character.rsplit(NAME_SEP).next().unwrap_or(character)
-}
-
 /// The nouns of the learner's own lines, once each, in the order they were last said.
 /// Lines marked as misrecognised (/LF113/) and words of the character's own name stay out;
 /// nothing the character said is looked at.
@@ -321,11 +316,5 @@ mod tests {
         let a = plain.turn(line, Input::Typed).unwrap();
         let b = with.turn(line, Input::Typed).unwrap();
         assert_eq!(a.reply, b.reply);
-    }
-
-    #[test]
-    fn the_short_name_is_the_latin_one() {
-        assert_eq!(short_name("田中 · Tanaka"), "Tanaka");
-        assert_eq!(short_name("Tanaka"), "Tanaka");
     }
 }

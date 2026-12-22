@@ -114,6 +114,21 @@ pub(crate) fn forgot(b: &Backend, event: &Event) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// The character as the learner reads it in either UI language: the Japanese name and the
+/// title of a talk with it ("店員 (Einkaufen im Konbini)"). The Latin half of the name is
+/// German for a role ("Kasse"), so it is left out; a name without a scenario stays whole.
+fn label(b: &Backend, character: &str, lang: Lang) -> String {
+    let title = b
+        .scenarios
+        .values()
+        .find(|s| s.name.as_deref() == Some(character))
+        .map(|s| s.title.get(lang));
+    match (character.split_once(" · "), title) {
+        (Some((japanese, _)), Some(title)) => format!("{japanese} ({title})"),
+        _ => character.to_string(),
+    }
+}
+
 /// "18.12." or "Dec 18".
 fn date(day: Day, lang: Lang) -> String {
     let (_, month, d) = day.ymd();
@@ -157,7 +172,7 @@ pub fn view(b: &Backend, lang: Lang) -> anyhow::Result<Value> {
                     })
                 })
                 .collect();
-            json!({ "character": c, "name": memory::short_name(c), "keywords": keywords })
+            json!({ "character": c, "name": label(b, c, lang), "keywords": keywords })
         })
         .collect();
     Ok(json!({ "total": all.len(), "characters": rows }))
@@ -171,7 +186,7 @@ pub fn flow(b: &Backend, tutor: &Flow, lang: Lang) -> anyhow::Result<Flow> {
     let words = all
         .iter()
         .rev()
-        .map(|m| format!("{} ({})", m.keyword, memory::short_name(&m.character)))
+        .map(|m| format!("{} ({})", m.keyword, label(b, &m.character, lang)))
         .collect::<Vec<_>>()
         .join(", ");
     let shown = match (all.is_empty(), de) {
@@ -433,7 +448,9 @@ mod tests {
         assert_eq!(v["total"], all.len());
         let c = &v["characters"][0];
         assert_eq!(c["character"], TANAKA);
-        assert_eq!(c["name"], "Tanaka");
+        assert_eq!(c["name"], "田中 (Sich vorstellen)");
+        let en = view(&b, Lang::En).unwrap();
+        assert_eq!(en["characters"][0]["name"], "田中 (Introducing yourself)");
         assert_eq!(
             c["keywords"][0]["keyword"],
             all.last().unwrap().keyword.as_str()
@@ -463,7 +480,7 @@ mod tests {
         };
         let row = flow(&b, &cloud, Lang::De).unwrap();
         assert!(row.cloud && row.sends.contains(&word), "{row:?}");
-        assert!(row.sends.contains("Tanaka"), "{row:?}");
+        assert!(row.sends.contains("田中 (Sich vorstellen)"), "{row:?}");
         let row = flow(&b, &cloud, Lang::En).unwrap();
         assert!(row.sends.starts_with("Keywords the characters remember"));
 

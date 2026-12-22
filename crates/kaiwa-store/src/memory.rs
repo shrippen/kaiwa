@@ -89,4 +89,39 @@ mod tests {
         s.set_memories(&[memory("a")]).unwrap();
         assert_eq!(s.memories().unwrap().len(), 1);
     }
+
+    /// A journal's start written before the memory has no `memory`; folding it must still
+    /// load. Migration 8 rewrites it, so the reader needs no second format.
+    #[test]
+    fn a_stored_journal_start_from_before_the_memory_still_loads() {
+        let mut state = Store::in_memory()
+            .unwrap()
+            .export(crate::tests::at(0, 9))
+            .unwrap();
+        let o = state.as_object_mut().unwrap();
+        for k in ["memory", "events", "exported_at"] {
+            o.remove(k);
+        }
+        o.insert("schema".into(), "kaiwa-export/4".into());
+        let body = serde_json::json!({ "kind": "base", "state": state });
+
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        for sql in &crate::MIGRATIONS[..7] {
+            db.execute_batch(sql).unwrap();
+        }
+        db.pragma_update(None, "user_version", 7).unwrap();
+        db.execute(
+            "INSERT INTO events (id, device, seq, at, offset_min, body)
+             VALUES ('d-1', 'd', 1, 0, 0, ?1)",
+            [body.to_string()],
+        )
+        .unwrap();
+
+        let s = Store::init(db).unwrap();
+        let events = s.events_json().unwrap();
+        assert_eq!(events[0]["body"]["state"]["schema"], crate::EXPORT_SCHEMA);
+        let base = &events[0]["body"]["state"];
+        assert_eq!(base["memory"], serde_json::json!([]));
+        Store::in_memory().unwrap().load_state(base).unwrap();
+    }
 }

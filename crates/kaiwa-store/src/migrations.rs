@@ -82,7 +82,11 @@ pub(super) const MIGRATIONS: &[&str] = &[
         keyword TEXT NOT NULL,
         reading TEXT NOT NULL,
         day INTEGER NOT NULL,
-        talk TEXT NOT NULL);",
+        talk TEXT NOT NULL);
+     -- The journal's start of a profile that syncs is an export of format 4: no memory.
+     UPDATE events
+        SET body = json_set(body, '$.state.memory', json('[]'), '$.state.schema', 'kaiwa-export/5')
+        WHERE json_extract(body, '$.kind') = 'base';",
 ];
 
 /// Migration 2: unit ids before → after (scenario ids carry the unit id as prefix). Frozen;
