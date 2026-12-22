@@ -267,15 +267,29 @@ fn qt_bin(name: &str) -> Result<PathBuf> {
     Ok(PathBuf::from(String::from_utf8(out.stdout)?.trim()).join(name))
 }
 
+/// strace, writing the network calls of the program that follows to `trace`. When strace is
+/// stopped after the time limit, the program goes with it (`--kill-on-exit`).
+fn traced(trace: &Path) -> Command {
+    let mut cmd = Command::new("strace");
+    cmd.args([
+        "--kill-on-exit",
+        "-f",
+        "-qq",
+        "-e",
+        "trace=connect,sendto,sendmsg",
+        "-o",
+    ])
+    .arg(trace);
+    cmd
+}
+
 /// lena_app_egress: a conversation with the recorded tutor under strace; every connection
 /// and every datagram with an address must stay on the machine.
 fn egress(bin: &Path, tmp: &Path) -> Result<Option<String>> {
     let trace = tmp.join("egress.strace");
-    let mut cmd = Command::new("strace");
+    let mut cmd = traced(&trace);
     offscreen(&mut cmd, tmp);
     cmd.env("KAIWA_DEMO", "1")
-        .args(["-f", "-qq", "-e", "trace=connect,sendto,sendmsg", "-o"])
-        .arg(&trace)
         .arg(bin)
         .arg("--shot")
         .arg(tmp.join("talk.png"))
@@ -404,6 +418,43 @@ mod tests {
         for l in local {
             assert!(!leaves(l), "{l}");
         }
+    }
+
+    /// Whether a process with `args` in its command line runs.
+    fn running(args: &str) -> bool {
+        Command::new("pgrep")
+            .args(["-f", args])
+            .stdout(Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    }
+
+    /// Stopping strace after the time limit stops the traced app too, so no app is left over.
+    #[test]
+    fn stopping_strace_stops_the_traced_program() {
+        const MARK: &str = "sleep 47.31";
+        let dir = std::env::temp_dir().join(format!("kaiwa-sim-stop-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut cmd = traced(&dir.join("t.strace"));
+        cmd.args(MARK.split(' ')).stderr(Stdio::null());
+        let Ok(mut child) = cmd.spawn() else {
+            return; // no strace here
+        };
+
+        let start = Instant::now();
+        while !running(MARK) && start.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        if !running(MARK) {
+            stop(&mut child);
+            return; // ptrace not allowed here
+        }
+        stop(&mut child);
+        std::thread::sleep(Duration::from_millis(300));
+        let left = running(MARK);
+        let _ = Command::new("pkill").args(["-f", MARK]).status();
+        let _ = fs::remove_dir_all(&dir);
+        assert!(!left, "the traced program outlived strace");
     }
 
     #[test]
