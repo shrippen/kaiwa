@@ -144,7 +144,12 @@ Kirigami.ApplicationWindow {
                     id: tabs
                     anchors.fill: parent
                     anchors.margins: KanteStyle.unit(8)
-                    model: [root.t("Heute", "Today"), root.t("Lernpfad", "Path"), root.t("Wiederholen", "Review"), root.t("Wörter", "Words"), root.t("Profil", "Profile"), root.t("Einstellungen", "Settings")]
+                    // Compact: the settings tab keeps only its icon, so six tabs fit; `names`
+                    // keeps its name for screen readers and as its tooltip.
+                    readonly property var labels: [root.t("Heute", "Today"), root.t("Lernpfad", "Path"), root.t("Wiederholen", "Review"), root.t("Wörter", "Words"), root.t("Profil", "Profile"), root.t("Einstellungen", "Settings")]
+                    names: labels
+                    model: root.compact ? labels.slice(0, -1).concat([""]) : labels
+                    icons: root.compact ? ["", "", "", "", "", "configure"] : []
                     counts: ["", "", reviewCount > 0 ? String(reviewCount) : "", "", "", ""]
                     // Everything due, as the start page counts it (the review page holds ten at a time).
                     readonly property int reviewCount: kaiwa.today.length > 0 ? (JSON.parse(kaiwa.today).due || 0) : 0
