@@ -50,10 +50,18 @@ fn select(
     let mut items = st.store.items()?;
     items.retain(|i| filter.admits(i, now));
     items.sort_by(|a, b| b.added.unix.cmp(&a.added.unix).then(a.text.cmp(&b.text)));
-    let entries = items.into_iter().map(|item| Entry {
-        markup: kaiwa_lang::complete(crate::lookup::words(), &item.text),
-        meaning: crate::lookup::meaning_in(dict, &item.text, lang),
-        item,
+    // A phrase has no dictionary entry: the tutor's translation, once asked (/LF611/).
+    let told = st.store.meanings_in(lang.code())?;
+    let entries = items.into_iter().map(|item| {
+        let mut meaning = crate::lookup::meaning_in(dict, &item.text, lang);
+        if meaning.is_empty() {
+            meaning = told.get(&item.text).cloned().unwrap_or_default();
+        }
+        Entry {
+            markup: kaiwa_lang::complete(crate::lookup::words(), &item.text),
+            meaning,
+            item,
+        }
     });
     Ok(entries.filter(|e| e.matches(&query)).collect())
 }

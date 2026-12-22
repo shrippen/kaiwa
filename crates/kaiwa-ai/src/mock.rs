@@ -9,6 +9,8 @@
 //!    "analysis": { "understood": true, "goals_met": [], "corrections": [ … ], "new_words": [] } }]
 //! ```
 //!
+//! Phrases of the word list have their translations apart ([`MockProvider::with_phrases`]).
+//!
 //! The learner's words are matched without punctuation and spaces. A turn without a fixture
 //! answers [`AiError::NoFixture`], unless a fallback is set.
 
@@ -35,6 +37,9 @@ pub struct MockProvider {
     pub fallback: Option<Fixture>,
     /// The character's first line, when the conversation has no learner turn yet.
     pub opening: Option<String>,
+    /// Recorded translations of phrases outside any reply, by phrase and UI language
+    /// (the word list, /LF611/).
+    phrases: HashMap<String, HashMap<String, String>>,
 }
 
 /// Matching key: without punctuation and white space.
@@ -99,6 +104,15 @@ impl MockProvider {
         self
     }
 
+    /// Adds recorded translations of phrases: `{"phrase": {"de": "…", "en": "…"}}`.
+    pub fn with_phrases(mut self, json: &str) -> Result<Self, AiError> {
+        let all: HashMap<String, HashMap<String, String>> =
+            serde_json::from_str(json).map_err(|e| AiError::Format(e.to_string()))?;
+        self.phrases
+            .extend(all.into_iter().map(|(phrase, t)| (key(&phrase), t)));
+        Ok(self)
+    }
+
     pub fn with_opening(mut self, line: impl Into<String>) -> Self {
         self.opening = Some(line.into());
         self
@@ -131,6 +145,9 @@ impl ChatProvider for MockProvider {
     /// The recorded translation of a reply; none recorded is [`AiError::NoFixture`].
     fn translate(&self, line: &str, lang: &str) -> Result<String, AiError> {
         let line = key(line);
+        if let Some(t) = self.phrases.get(&line).and_then(|t| t.get(lang)) {
+            return Ok(t.clone());
+        }
         self.turns
             .values()
             .chain(self.fallback.as_ref())

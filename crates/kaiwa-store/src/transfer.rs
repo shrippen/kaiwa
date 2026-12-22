@@ -31,6 +31,7 @@ impl Store {
             .into_iter()
             .map(|(d, r)| serde_json::json!({ "day": d.iso(), "n": d.0, "record": r }))
             .collect();
+        let (memory, meanings) = self.remembered()?;
         Ok(serde_json::json!({
             "schema": EXPORT_SCHEMA,
             "exported_at": now,
@@ -41,7 +42,8 @@ impl Store {
             "days": days,
             "pauses": self.pauses()?,
             "disputes": self.disputes()?,
-            "memory": self.memories()?,
+            "memory": memory,
+            "meanings": meanings,
             "costs": self.state_values(COST_STATE_PREFIX)?,
             "events": self.events_json()?,
         }))
@@ -112,13 +114,24 @@ impl Store {
         Ok(())
     }
 
-    /// What the characters remember, as the file has it (/LF123/).
+    /// What the characters remember (/LF123/) and the tutor's translations of phrases
+    /// (/LF611/), as the file has them.
     fn import_memory(&self, v: &serde_json::Value) -> Result<()> {
         let memories = array(v, "memory")?
             .iter()
             .map(|m| serde_json::from_value(m.clone()))
             .collect::<std::result::Result<Vec<_>, _>>()?;
+        let meanings = array(v, "meanings")?
+            .iter()
+            .map(|m| serde_json::from_value(m.clone()))
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        self.set_meanings(&meanings)?;
         self.set_memories(&memories)
+    }
+
+    /// What the export keeps of what the learner's characters and tutor told Kaiwa.
+    fn remembered(&self) -> Result<(Vec<kaiwa_core::memory::Memory>, Vec<crate::Meaning>)> {
+        Ok((self.memories()?, self.meanings()?))
     }
 
     /// The months' costs of an export, added to what this profile booked already.
