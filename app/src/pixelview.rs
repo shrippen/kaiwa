@@ -16,9 +16,6 @@ use crate::pixel::{
     portrait,
 };
 
-// The stage rows from hair to chin: what a flat item must keep.
-const FACE_TOP: f64 = 10.0;
-const FACE_BOTTOM: f64 = 76.0;
 const MS_PER_S: f64 = 1000.0;
 // Heads have no place to take the light from.
 const HEAD_TIME: TimeOfDay = TimeOfDay::Day;
@@ -79,8 +76,6 @@ pub mod qobject {
 
         #[inherit]
         fn width(self: &PixelStage) -> f64;
-        #[inherit]
-        fn height(self: &PixelStage) -> f64;
 
         #[inherit]
         #[cxx_name = "setPicture"]
@@ -165,23 +160,10 @@ fn poke_in_turn(stage: &mut Stage, turn: &mut usize) -> Option<&'static str> {
     Some(id)
 }
 
-/// The stage rows an item of this size shows, as (first row, rows): all of them, or for a
-/// flatter item those around the face.
-fn crop(width: f64, height: f64) -> (f64, f64) {
-    let all = f64::from(STAGE_H);
-    if width <= 0.0 {
-        return (0.0, all);
-    }
-    let rows = (height * f64::from(STAGE_W) / width).clamp(0.0, all);
-    let around_face = (FACE_TOP + FACE_BOTTOM - rows) / 2.0;
-    (around_face.clamp(0.0, all - rows), rows)
-}
-
-/// A position in the item as one in stage dots.
-fn dot_at(x: f64, y: f64, width: f64, height: f64) -> (f64, f64) {
+/// A position in the item as one in stage dots; the item is 2:1 like the stage.
+fn dot_at(x: f64, y: f64, width: f64) -> (f64, f64) {
     let scale = width / f64::from(STAGE_W);
-    let (top, _) = crop(width, height);
-    (x / scale, top + y / scale)
+    (x / scale, y / scale)
 }
 
 impl Initialize for qobject::PixelStage {
@@ -235,7 +217,7 @@ impl qobject::PixelStage {
     }
 
     fn poke(mut self: Pin<&mut Self>, x: f64, y: f64) -> QString {
-        let (x, y) = dot_at(x, y, self.width(), self.height());
+        let (x, y) = dot_at(x, y, self.width());
         let mut rust = self.as_mut().rust_mut();
         let Some(stage) = rust.stage.as_mut() else {
             return QString::default();
@@ -258,9 +240,8 @@ impl qobject::PixelStage {
         QString::from(id)
     }
 
-    fn source_rect(&self, width: f64, height: f64) -> QRectF {
-        let (top, rows) = crop(width, height);
-        QRectF::new(0.0, top, f64::from(STAGE_W), rows)
+    fn source_rect(&self, _width: f64, _height: f64) -> QRectF {
+        QRectF::new(0.0, 0.0, f64::from(STAGE_W), f64::from(STAGE_H))
     }
 }
 
@@ -300,26 +281,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_high_enough_item_shows_the_whole_stage() {
-        assert_eq!(crop(480.0, 240.0), (0.0, 120.0));
-        assert_eq!(crop(480.0, 400.0), (0.0, 120.0));
-    }
-
-    #[test]
-    fn a_flat_item_keeps_the_face() {
-        // A third as high as wide, down to just the face.
-        for height in [160.0, 150.0, 132.0] {
-            let (top, rows) = crop(480.0, height);
-            assert!(top <= FACE_TOP && top + rows >= FACE_BOTTOM, "{top} {rows}");
-        }
-        assert_eq!(crop(480.0, 132.0), (10.0, 66.0));
-        assert_eq!(crop(0.0, 100.0), (0.0, 120.0));
-    }
-
-    #[test]
-    fn a_position_becomes_dots_of_the_shown_part() {
-        assert_eq!(dot_at(0.0, 0.0, 480.0, 240.0), (0.0, 0.0));
-        assert_eq!(dot_at(100.0, 40.0, 480.0, 132.0), (50.0, 30.0));
+    fn a_position_becomes_dots() {
+        assert_eq!(dot_at(0.0, 0.0, 480.0), (0.0, 0.0));
+        assert_eq!(dot_at(100.0, 40.0, 480.0), (50.0, 20.0));
     }
 
     // /LL200/: the keyboard reaches every surprise.
