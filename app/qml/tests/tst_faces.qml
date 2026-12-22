@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 
-// A character with a face (/LF118/, D-5): the head of its line shows the face, name and role,
+// A character with a face (/LF118/, D-5): the still head of its line shows the face, name and role,
 // the face follows the mood the backend put on the line, the learner's line has no head, and
 // the goal cheer shows the face too. Run: tools/qml-tests.sh.
 ConversationTest {
@@ -22,7 +22,7 @@ ConversationTest {
     }
     function faces() {
         const out = []
-        t.find(i => { if (i.face !== undefined && i.mood !== undefined && i.moodText !== undefined && i.visible) { out.push(i) } return false })
+        t.find(i => { if (i.face !== undefined && i.mood !== undefined && i.moodText !== undefined && i.live === false && i.visible) { out.push(i) } return false })
         return out
     }
 
@@ -41,7 +41,7 @@ ConversationTest {
             verify(t.find(i => i.text === "Lehrer" && i.visible) !== null, "no role")
             const face = t.faces()[0]
             compare(face.face, "tanaka-sensei")
-            verify(face.source.toString().endsWith("faces/tanaka-sensei-neutral.svg"), face.source)
+            compare(face.look, "pixel")
         }
 
         function test_2_the_face_follows_the_mood_of_the_line() {
@@ -49,7 +49,6 @@ ConversationTest {
             t.conv.turns = t.turns("happy")
             wait(50)
             compare(t.faces()[0].mood, "happy")
-            verify(t.faces()[0].source.toString().endsWith("tanaka-sensei-happy.svg"))
             t.conv.turns = t.turns("thinking")
             wait(50)
             compare(t.faces()[0].mood, "thinking")

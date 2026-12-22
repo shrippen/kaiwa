@@ -98,6 +98,11 @@ Kirigami.ScrollablePage {
             // Leaves like Back, to the settings (the tutor's group is there).
             onLinkActivated: { page.settingsNext = true; page.leave() }
         }
+        // /LF118/: the character, large and in view while the talk scrolls.
+        CharacterStage {
+            talk: conv; turns: page.turns; shown: !page.placementOver; pageHeight: page.height; lang: page.lang
+            Layout.fillWidth: true; Layout.margins: KanteStyle.unit(10)
+        }
     }
 
     ColumnLayout {
@@ -197,7 +202,7 @@ Kirigami.ScrollablePage {
                 from: modelData.who === "learner" ? KanteMessage.From.Own : KanteMessage.From.Other
                 author: modelData.who === "learner" ? (modelData.typed ? page.t("Du · getippt", "You · typed") : page.t("Du", "You")) : ""
                 // /LF118/: the face, name and role over the character's line.
-                head: CharacterHead { entry: msg.modelData; figure: conv.figure; lang: page.lang }
+                head: CharacterHead { entry: msg.modelData; figure: conv.figure; lang: page.lang; look: conv.faceLook || "pixel" }
                 // /LF110/: the learner's own line with furigana too (from IPADIC), as text
                 // only until they are there.
                 text: modelData.who === "learner" && !modelData.segments ? modelData.text : ""
