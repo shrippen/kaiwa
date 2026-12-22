@@ -271,9 +271,17 @@
         {
           "id": "mara_ptt",
           "requirements": [
-            "/LF100/"
+            "/LF100/",
+            "/LF120/"
           ],
-          "assert": "Push-to-Talk per Klick und Leertaste startet und beendet die Aufnahme; der Zustand (bereit, hört zu, denkt nach, spricht) ist als Text und Form sichtbar."
+          "assert": "Push-to-Talk per Klick und Leertaste startet und beendet die Aufnahme; der Zustand (bereit, hört zu, denkt nach, spricht) ist als Text und Form sichtbar. Der Sprechknopf ist rund und groß über dem Feld, nur mit Modell; ohne Modell steht der Hinweis mit Link zu „Modelle laden“; „Senden“ ist gelb, sobald Text im Feld steht."
+        },
+        {
+          "id": "mara_goal_cheer",
+          "requirements": [
+            "/LF124/"
+          ],
+          "assert": "Ein erreichtes Ziel wird grün und pulsiert einmal; die Figur reagiert mit einem Wort in einer kleinen Blase (vom Backend, nicht aus der Seite), dazu ein kurzer Ton. Bei Stumm oder reduzierter Bewegung kein Ton und kein Puls."
         },
         {
           "id": "mara_listen_tools",

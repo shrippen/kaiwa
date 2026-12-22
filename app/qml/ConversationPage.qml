@@ -44,6 +44,7 @@ Kirigami.ScrollablePage {
 
     Conversation {
         id: conv
+        moving: KanteStyle.animate
         // The talk ended meanwhile: nothing left to leave.
         onFinishedChanged: if (finished) leaveDialog.close()
         Component.onCompleted: page.placement ? startPlacement() : page.resume ? resume() : start(page.scenarioId)
@@ -86,18 +87,16 @@ Kirigami.ScrollablePage {
     property bool skipTaken: false
     /** The placement's stages are over: the questions or the result take the page. */
     readonly property bool placementOver: conv.placementAsk || (recorded !== null && recorded.placement !== undefined)
-    readonly property int currentGoal: {
-        for (var i = 0; i < goals.length; i++) if (!goals[i].done) return i
-        return goals.length
-    }
 
+    // D-4: one slim line for the demo build.
     header: ColumnLayout {
         spacing: 0
         KanteBanner {
-            Layout.fillWidth: true
-            visible: conv.demo
-            title: "Demo"
-            text: page.t("Aufgezeichnete Antworten. Einen echten Tutor wählst du in den Einstellungen unter Tutor.", "Recorded answers. Choose a real tutor in the settings under Tutor.")
+            Layout.fillWidth: true; visible: conv.demo; slim: true; title: "DEMO"
+            text: page.t("aufgezeichnete Antworten ·", "recorded answers ·")
+            linkText: page.t("Tutor wählen →", "Choose a tutor →")
+            // Leaves like Back, to the settings (the tutor's group is there).
+            onLinkActivated: { page.settingsNext = true; page.leave() }
         }
     }
 
@@ -174,11 +173,13 @@ Kirigami.ScrollablePage {
                          "No test: just talk as well as you can. After about four answers it gets one stage harder, as long as it goes well. Help comes only when you ask for it. All of it takes at most eight minutes.")
         }
 
-        KanteSteps {
+        // F-3 (/LF124/): a goal reached pulses, the character answers, a short tone.
+        GoalChips {
             visible: !page.placementOver
             Layout.fillWidth: true
-            model: page.goals.map(function (g) { return g.text })
-            current: page.currentGoal
+            goals: page.goals
+            character: conv.character
+            lang: page.lang
         }
 
         Repeater {
@@ -561,97 +562,12 @@ Kirigami.ScrollablePage {
         }
     }
 
-    footer: QQC2.ToolBar {
-        id: bar
-        padding: KanteStyle.unit(12)
-        background: Rectangle { color: KanteStyle.backgroundColor; Rectangle { width: parent.width; height: 1; color: KanteStyle.ruleColor } }
-        // Narrow (/LL303/): the talk button on a line of its own, the field keeps its room.
-        contentItem: GridLayout {
-            readonly property bool compact: applicationWindow().compact
-            columns: compact ? 3 : 4
-            columnSpacing: KanteStyle.unit(8)
-            rowSpacing: KanteStyle.unit(8)
-            // Without the recognition model there is nothing to step through: one calm line.
-            SpeechMissingLine {
-                visible: conv.speechMissing
-                Layout.fillWidth: true
-                Layout.columnSpan: parent.columns
-                lang: page.lang
-                // Leaves like Back: a placement asks first, a running turn is not cut off.
-                enabled: conv.placing || !conv.busy
-                onModelsRequested: { page.settingsNext = true; page.leave() }
-            }
-            KanteTalkButton {
-                id: talk
-                visible: !conv.speechMissing
-                Layout.columnSpan: parent.compact ? 3 : 1
-                Layout.fillWidth: parent.compact
-                talkState: conv.busy && conv.talkState === KanteTalkButton.State.Ready ? KanteTalkButton.State.Thinking : conv.talkState
-                level: conv.level
-                titles: [page.t("Sprechen", "Speak"), page.t("Hört zu", "Listening"), page.t("Denkt nach", "Thinking"), page.t("Spricht", "Speaking"), page.t("Kein Sprechen", "No speech")]
-                // Hands-free (/LF100/): a click starts and ends, the pause ends the turn too.
-                mode: conv.handsFree ? KanteTalkButton.Mode.Toggle : KanteTalkButton.Mode.Hold
-                hints: conv.handsFree
-                    ? [page.t("Klicken oder Leertaste", "Click or space"), page.t("Eine Pause beendet den Satz", "A pause ends the sentence"), "", page.t("Klicken zum Unterbrechen", "Click to interrupt"), page.t("Warum? Klicken", "Why? Click")]
-                    : [page.t("Leertaste halten", "Hold space"), page.t("Loslassen zum Senden", "Release to send"), "", page.t("Tippen zum Unterbrechen", "Tap to interrupt"), page.t("Warum? Klicken", "Why? Click")]
-                enabled: !conv.finished && !conv.speechMissing
-                onTalkStarted: conv.startTalk()
-                onTalkEnded: conv.stopTalk()
-                onInterruptRequested: conv.bargeIn()
-                // Why speaking does not work; and the button works again, so a microphone
-                // that is back is tried with the next press.
-                onErrorActionRequested: { page.showSpeechHelp = true; conv.retryTalk() }
-                Timer {
-                    interval: 80
-                    repeat: true
-                    running: conv.talkState === KanteTalkButton.State.Listening
-                    onTriggered: conv.pollLevel()
-                }
-            }
-            KanteTextField {
-                id: input
-                Layout.fillWidth: true
-                enabled: !conv.busy && !conv.finished
-                placeholderText: page.t("Auf Japanisch antworten …", "Answer in Japanese …")
-                Accessible.name: page.t("Deine Antwort", "Your answer")
-                onAccepted: page.send()
-            }
-            KanteButton {
-                text: page.t("Hilfe", "Help")
-                enabled: !conv.finished && !conv.busy
-                onClicked: conv.help()
-            }
-            KanteButton {
-                text: page.t("Senden", "Send")
-                emphasis: KanteButton.Emphasis.Primary
-                busy: conv.busy
-                enabled: !conv.busy && !conv.finished && input.text.length > 0
-                onClicked: page.send()
-            }
-        }
-    }
-
-    // /LF100/: the space bar talks wherever the focus is, not only on the talk button. On a
-    // new page nothing has the focus, and a button clicked before keeps it: space did nothing
-    // or pressed that button again. The answer field keeps its space, also while it is locked
-    // during the tutor's answer, so whoever types goes on typing: the key is the field's as
-    // long as the field is the footer's focus and the footer the page's (the footer is a
-    // focus scope of its own, so `input.focus` alone stays true after a click on "Nochmal").
-    // While the tutor thinks the button does nothing, so the key does nothing. The focus goes
-    // to the talk button, so releasing the key ends a held turn there. With the focus on a
-    // button or chip the key talks too; Enter presses those.
-    // app/qml/tests/tst_space.qml tries this page's block as it stands (mara_ptt runs it).
-    Shortcut {
-        sequence: "Space"
-        autoRepeat: false
-        enabled: talk.enabled && !(input.focus && bar.focus) && talk.talkState !== KanteTalkButton.State.Thinking
-            && !leaveDialog.visible && !grammarDialog.visible && !wordPopup.visible
-        onActivated: { talk.forceActiveFocus(Qt.ShortcutFocusReason); talk.press() }
-    }
-
-    function send() {
-        conv.say(input.text, true)
-        input.text = ""
+    footer: ConversationBar {
+        session: conv
+        lang: page.lang
+        keysTaken: leaveDialog.visible || grammarDialog.visible || wordPopup.visible
+        onModelsRequested: { page.settingsNext = true; page.leave() }
+        onSpeechHelpRequested: page.showSpeechHelp = true
     }
 
     // Screenshot mode.

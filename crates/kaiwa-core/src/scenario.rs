@@ -69,9 +69,21 @@ pub struct Scenario {
     pub goals: Vec<Goal>,
 }
 
+/// The word the character says when a goal is reached (/LF124/), by register.
+const CHEER_CASUAL: &str = "いいね！";
+const CHEER_POLITE: &str = "いいですね！";
+
 impl Scenario {
     pub fn from_json(json: &str) -> Result<Self, serde_json::Error> {
         serde_json::from_str(json)
+    }
+
+    /// The character's one word for a goal reached (/LF124/), in the scenario's register.
+    pub fn cheer(&self) -> &'static str {
+        match self.register {
+            Register::Casual => CHEER_CASUAL,
+            Register::Polite | Register::Keigo => CHEER_POLITE,
+        }
     }
 
     pub fn goal(&self, id: &str) -> Option<&Goal> {
@@ -82,6 +94,19 @@ impl Scenario {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// /LF124/: the cheer follows the register, in every bundled scenario.
+    #[test]
+    fn the_cheer_follows_the_register() {
+        let mut s = Scenario::from_json(include_str!(
+            "../../../data/scenarios/n5-02-jikoshoukai.json"
+        ))
+        .unwrap();
+        assert_eq!(s.register, Register::Polite);
+        assert_eq!(s.cheer(), "いいですね！");
+        s.register = Register::Casual;
+        assert_eq!(s.cheer(), "いいね！");
+    }
 
     #[test]
     fn bundled_scenarios_load() {

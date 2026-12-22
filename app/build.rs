@@ -30,6 +30,8 @@ fn main() {
         "qml/CloseGate.qml",
         "qml/SpareLine.qml",
         "qml/SpeechMissingLine.qml",
+        "qml/ConversationBar.qml",
+        "qml/GoalChips.qml",
         "qml/LeaveDialog.qml",
         "qml/lang.js",
         "qml/leave.js",

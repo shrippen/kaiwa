@@ -26,12 +26,24 @@ pub fn shown_view(s: &Shown, lang: Lang) -> Value {
     })
 }
 
-/// The goals of a talk with which are reached, during the talk and on the summary.
-pub fn goals_view(s: &Session, lang: Lang) -> Vec<Value> {
+/// The goals of a talk with which are reached, during the talk and on the summary. `cheer` is
+/// the character's word for a goal reached (/LF124/). `new` marks the goals met in the turn
+/// just taken (`fresh`, the turn's `goals_met_now`), in whatever order; none for goals met
+/// earlier or when a talk is reopened.
+pub fn goals_view(s: &Session, lang: Lang, fresh: &[String]) -> Vec<Value> {
     let met = s.summary().goals_met;
+    let cheer = s.scenario.cheer();
     s.goals()
         .iter()
-        .map(|g| json!({ "id": g.id, "text": g.text.get(lang), "done": met.contains(&g.id) }))
+        .map(|g| {
+            json!({
+                "id": g.id,
+                "text": g.text.get(lang),
+                "done": met.contains(&g.id),
+                "new": fresh.contains(&g.id),
+                "cheer": cheer,
+            })
+        })
         .collect()
 }
 
@@ -117,7 +129,7 @@ mod tests {
         let b = TempBackend::new("summary-goals", false).unwrap();
         let s = session(&b);
 
-        let goals = goals_view(&s, Lang::En);
+        let goals = goals_view(&s, Lang::En, &[]);
 
         assert_eq!(goals.len(), s.goals().len());
         assert!(
@@ -127,6 +139,64 @@ mod tests {
         );
         assert_eq!(summary_view(&s, Lang::En)["goalsTotal"], goals.len());
         assert_eq!(summary_view(&s, Lang::En)["goalsMet"], 0);
+    }
+
+    /// /LF124/: every goal carries the character's word for it; the page holds none.
+    #[test]
+    fn each_goal_carries_the_characters_cheer() {
+        let b = TempBackend::new("summary-cheer", false).unwrap();
+        let s = session(&b);
+
+        let goals = goals_view(&s, Lang::En, &[]);
+
+        assert!(!goals.is_empty());
+        assert!(goals.iter().all(|g| g["cheer"] == s.scenario.cheer()));
+        assert!(!s.scenario.cheer().is_empty());
+    }
+
+    /// /LF124/: the goals name the ones met in this turn, whatever their place in the list.
+    /// Goals met earlier, or already when a talk is reopened, are not new.
+    #[test]
+    fn the_goals_name_those_met_this_turn() {
+        let b = TempBackend::new("summary-new", false).unwrap();
+        let s = session(&b);
+        let ids: Vec<String> = s.goals().iter().map(|g| g.id.clone()).collect();
+        assert!(ids.len() >= 2);
+        let (first, second) = (ids[0].clone(), ids[1].clone());
+        let with_met = |met: &[&String]| {
+            let mut state = s.snapshot();
+            state.goals_met = met.iter().map(|g| (*g).clone()).collect();
+            let scenario = s.scenario.clone();
+            b.continued_talk(scenario, state).unwrap().0
+        };
+        let news = |s: &Session, fresh: &[String]| -> Vec<bool> {
+            goals_view(s, Lang::En, fresh)
+                .iter()
+                .map(|g| g["new"] == true)
+                .collect()
+        };
+        let none = vec![false; ids.len()];
+        let mut only_second = none.clone();
+        only_second[1] = true;
+        let mut only_first = none.clone();
+        only_first[0] = true;
+
+        // Nothing met, nothing new.
+        assert_eq!(news(&s, &[]), none);
+        // The second goal first: it is the new one.
+        let s2 = with_met(&[&second]);
+        assert_eq!(news(&s2, std::slice::from_ref(&second)), only_second);
+        // Then the first: only it is new, the second is met but not new.
+        let s3 = with_met(&[&first, &second]);
+        assert_eq!(news(&s3, std::slice::from_ref(&first)), only_first);
+        // The same goals reopened: met, none new.
+        assert_eq!(news(&s3, &[]), none);
+        assert!(
+            goals_view(&s3, Lang::En, &[])
+                .iter()
+                .take(2)
+                .all(|g| g["done"] == true)
+        );
     }
 
     #[test]
