@@ -36,6 +36,7 @@ QtObject {
     property bool idle: true
     property bool demo: false
     property bool voiceOn: true
+    property bool moving: true
     property bool louder: false
     property bool clear: false
     property bool handsFree: false

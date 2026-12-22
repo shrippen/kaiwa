@@ -64,7 +64,7 @@ impl ShortTalk {
             "title": s.scenario.title.get(lang),
             "character": s.scenario.name,
             "opening": s.opening(),
-            "goals": goals_view(s, lang),
+            "goals": goals_view(s, lang, &[]),
             "turns": s.turns().len(),
             "last": last.map(|t| t.reply.clone()),
             "done": s.done(),

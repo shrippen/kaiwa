@@ -38,6 +38,9 @@ pub mod qobject {
         #[qproperty(QString, voice)]
         /// Whether the character speaks its replies (the learner can mute it).
         #[qproperty(bool, voice_on, cxx_name = "voiceOn")]
+        /// Whether things may move (the page's reduced-motion setting); without, a goal reached
+        /// plays no tone (/LF124/).
+        #[qproperty(bool, moving)]
         /// Easier listening (/LL204/), from the profile.
         #[qproperty(bool, louder)]
         #[qproperty(bool, clear)]
@@ -208,7 +211,7 @@ use kaiwa_backend::ears::{
 use kaiwa_backend::flow::{self, Hear, Talk, VoiceState};
 use kaiwa_backend::log::Log;
 use kaiwa_backend::placing::{self, Next, Placing, Stage};
-use kaiwa_backend::voice::{self, Debt, Enhance, Line, Owed, Pace, Said, Speaker};
+use kaiwa_backend::voice::{self, Debt, Enhance, Line, Pace, Said, Speaker};
 use kaiwa_backend::{Lang, words};
 use kaiwa_core::Input;
 use serde_json::Value;
@@ -217,7 +220,9 @@ use crate::state::{now, state};
 use crate::util::{add_troubles, append_notice, book_latency, idle_long, keep_mark, or_default};
 
 mod recognizer;
+mod voice_load;
 use recognizer::load_recognizer;
+use voice_load::load_voice;
 
 #[derive(Default)]
 pub struct ConversationRust {
@@ -238,6 +243,7 @@ pub struct ConversationRust {
     speech_missing: bool,
     voice: QString,
     voice_on: bool,
+    moving: bool,
     louder: bool,
     clear: bool,
     hands_free: bool,
@@ -298,22 +304,26 @@ impl qobject::Conversation {
         self.as_mut().set_turns(QString::from(&text));
     }
 
-    /// Shows the goals and, once the goals are reached, the summary. Keeping the talk is the
-    /// backend's (`Talk::take`).
+    /// Shows the goals (those the last turn met marked new, with a short tone unless muted or
+    /// without a voice, /LF124/) and, once reached, the summary. Keeping is the backend's.
     fn publish_goals(mut self: Pin<&mut Self>) {
         let Some(talk) = self.talk.clone() else {
             return;
         };
         let lang = self.lang;
-        let (goals, done, summary) = {
-            let talk = talk.lock().expect("talk lock");
+        let (goals, done, summary, fresh) = {
+            let mut talk = talk.lock().expect("talk lock");
+            let fresh = talk.take_fresh();
             let session = talk.session();
-            let goals = kaiwa_backend::summary::goals_view(session, lang);
+            let goals = kaiwa_backend::summary::goals_view(session, lang, &fresh);
             let summary = kaiwa_backend::summary::summary_view(session, lang).to_string();
-            (goals, session.done(), summary)
+            (goals, session.done(), summary, !fresh.is_empty())
         };
         self.as_mut()
             .set_goals(QString::from(&Value::Array(goals).to_string()));
+        if fresh {
+            self.chime();
+        }
         if done && self.placement.is_none() {
             self.as_mut().set_summary(QString::from(&summary));
             self.as_mut().set_finished(true);
@@ -1045,6 +1055,15 @@ impl qobject::Conversation {
         self.utterance.load(Ordering::SeqCst) != self.quiet.load(Ordering::SeqCst)
     }
 
+    fn chime(&self) {
+        let Some(speaker) = &self.speaker else {
+            return;
+        };
+        if *self.voice_on() && *self.moving() {
+            speaker.chime();
+        }
+    }
+
     fn barge_in(mut self: Pin<&mut Self>) {
         self.as_mut().rust_mut().patience.reset_empty();
         self.as_mut().interrupt();
@@ -1401,46 +1420,6 @@ impl qobject::Conversation {
             self.as_mut().set_help_level(i32::from(step.level));
         }
     }
-}
-
-/// Loads Kokoro and opens the speaker, then says the opening line.
-fn load_voice(thread: &CxxQtThread<qobject::Conversation>, name: &str, lang: Lang) {
-    let loaded = Speaker::load(name);
-    let _ = thread.queue(move |mut q| {
-        q.as_mut().set_speech_ready(true);
-        let speaker = match loaded {
-            Ok(speaker) => speaker,
-            Err(e) => {
-                let text = voice::voice_text(&e, lang);
-                q.as_mut().set_voice_note(QString::from(&text));
-                q.as_mut().rust_mut().debt.forgive();
-                // Without a voice nothing is spoken: hands-free listens right away, in a new
-                // talk, one continued and when the models are back after the idle time.
-                q.as_mut().listen_again();
-                return;
-            }
-        };
-        q.as_mut().rust_mut().speaker = Some(speaker);
-        q.as_mut().set_voice(QString::from("Übergangsstimme"));
-        q.as_mut().set_voice_note(QString::default());
-        let (lines, busy) = (q.log.len(), *q.busy());
-        let on = if *q.voice_on() {
-            voice::Voice::Ready
-        } else {
-            voice::Voice::Off
-        };
-        match q.as_mut().rust_mut().debt.voice_ready(lines, busy, on) {
-            // The reply came before the voice did; no listening aid, no response time.
-            Owed::Reply(markup) => q.speak(&markup),
-            Owed::Opening => {
-                let opening = q.log.opening().to_string();
-                q.speak(&opening);
-            }
-            // A talk continued, or the models back after the idle time: hands-free
-            // listens without waiting for a click.
-            Owed::Nothing => q.listen_again(),
-        }
-    });
 }
 
 /// Loads the mora check (/LF320/). Without its model there are no hints; the settings say where
