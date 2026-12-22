@@ -1,5 +1,5 @@
 //! The characters' faces (/LF118/): who a character is and which mood it shows. The faces
-//! are drawn by the app (`app/qml/faces`); a scenario names its character in `face`. The mood
+//! are drawn by the app (`app/src/pixel`); a scenario names its character in `face`. The mood
 //! follows the talk: a line of the character shows the mood it was said in, and the line the
 //! learner is answered on looks thoughtful while the tutor answers (see [`crate::log::Log`]).
 
@@ -87,7 +87,7 @@ mod tests {
     }
 
     /// /LF118/: every scenario has a character with face and role. That the app draws each
-    /// face is tried by `tst_facecast.qml`.
+    /// face is tried by the tests of `app/src/pixelview.rs`.
     #[test]
     fn every_scenario_has_a_face_and_a_role() {
         let all = scenarios();

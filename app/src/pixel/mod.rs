@@ -134,12 +134,6 @@ pub(crate) enum Motion {
     Off,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(crate) enum Reveal {
-    On,
-    Off,
-}
-
 /// The sounds a mouth can show.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Viseme {
@@ -148,9 +142,6 @@ pub(crate) enum Viseme {
     U,
     E,
     O,
-    N,
-    /// A pause within speech.
-    Rest,
 }
 
 impl Viseme {
@@ -181,8 +172,6 @@ impl Viseme {
             Viseme::U => (0.3, 0.12, 0.95),
             Viseme::E => (0.6, 0.85, 0.0),
             Viseme::O => (0.72, 0.2, 0.8),
-            Viseme::N => (0.1, 0.45, 0.0),
-            Viseme::Rest => (0.1, 0.5, 0.1),
         };
         Mouth {
             amp: energy,

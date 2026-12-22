@@ -1,8 +1,6 @@
 //! Things more than one place has: animals, clocks, plants, books, steam, lamps,
 //! windows.
 
-#![allow(dead_code)]
-
 use super::*;
 use crate::pixel::Clock;
 use crate::pixel::crowd::Stance;
@@ -172,23 +170,6 @@ pub(in crate::pixel) fn plant(c: &mut Canvas, [x, y]: [f64; 2], sway: f64, s: f6
     rect(c, [x - 5.6 * s, y - 1.6, 11.2 * s, 2.0], Mat::Orange, 0.6);
 }
 
-/// A row of books standing on `y`, `w` wide and about `h` high; `seed` picks them.
-pub(in crate::pixel) fn books(c: &mut Canvas, [x, y, w, h]: [f64; 4], seed: f64) {
-    let mut at = x;
-    let mut i = 0.0;
-    while at < x + w - 2.0 {
-        let b = 1.8 + hash(i + seed) * 1.6;
-        let tall = h * (0.7 + hash(i * 3.0 + seed) * 0.3);
-        let cover = GOODS[(hash(i * 7.0 + seed) * 10.0).floor() as usize];
-        rect(c, [at, y - tall, b, tall], cover, 0.48);
-        if b > 2.6 {
-            rect(c, [at + 0.6, y - tall + 1.4, b - 1.2, 0.8], Mat::Cream, 0.8);
-        }
-        at += b + 0.3;
-        i += 1.0;
-    }
-}
-
 /// `n` wisps rising from `(x, y)`, pushed by the wind `w`.
 pub(in crate::pixel) fn steam(c: &mut Canvas, t: f64, [x, y]: [f64; 2], w: f64, n: u32) {
     for i in 0..n {
@@ -296,20 +277,6 @@ pub(in crate::pixel) fn bowl(c: &mut Canvas, [x, y]: [f64; 2], k: f64, china: Ma
     ];
     area(c, &body, china, 0.5);
     oval(c, [x, y - 3.4 * k, 4.0 * k, 1.3 * k], fill, 0.8);
-}
-
-/// Sunlight thrown down and aside by the window `[x, y, w, h]`. None at night.
-pub(in crate::pixel) fn sun_in(c: &mut Canvas, [x, y, w, h]: [f64; 4]) {
-    if c.light().night {
-        return;
-    }
-    let slant = c.light().slant;
-    c.glow([x - 10.0, y + h, 240.0, 118.0], |u, v| {
-        let down = v - y - h;
-        let left = x + down * slant;
-        let lit = u > left && u < left + w && (u - left - w / 2.0).abs() > 0.9;
-        if lit { 0.85 - down / 110.0 } else { 0.0 }
-    });
 }
 
 /// The scale of a figure whose eyes are `eyes` above its soles on the back wall, seen

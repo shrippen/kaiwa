@@ -1,15 +1,15 @@
 //! A place with its person, ready to be stepped and drawn.
 
 use super::actor::Actor;
-use super::canvas::{Canvas, FIGURE, Layers, paint};
+use super::canvas::{Canvas, FIGURE, Layers};
 use super::cast::Person;
 use super::crowd::Crowd;
 use super::director::Voice;
 use super::figure::{self, Spot};
-use super::look::{Light, Mat};
+use super::look::Light;
 use super::places::Place;
 use super::scene::Scene;
-use super::{Clock, Cue, Motion, PlaceId, Reveal, STAGE_H, STAGE_W, Secret, TimeOfDay};
+use super::{Clock, Cue, Motion, PlaceId, STAGE_H, STAGE_W, Secret, TimeOfDay};
 
 const SEED: u64 = 7;
 // The person of the place, in the foreground.
@@ -19,9 +19,6 @@ const FRONT_SPOT: Spot = Spot {
     scale: 1.0,
     owner: FIGURE,
 };
-// Corner marks of revealed secrets: their length and owner.
-const MARK: f64 = 5.0;
-const MARK_OWNER: u8 = 40;
 
 pub(crate) struct Stage {
     place: &'static Place,
@@ -31,7 +28,6 @@ pub(crate) struct Stage {
     actor: Actor,
     crowd: Crowd,
     scene: Scene,
-    reveal: Reveal,
     rgba: Vec<u8>,
 }
 
@@ -53,7 +49,6 @@ impl Stage {
             actor: Actor::new(person, SEED),
             crowd,
             scene,
-            reveal: Reveal::Off,
             rgba: vec![0; (STAGE_W * STAGE_H * 4) as usize],
         })
     }
@@ -112,9 +107,6 @@ impl Stage {
             over(c, &self.scene);
         }
         c.bubbles();
-        if self.reveal == Reveal::On {
-            marks(c, self.place.secrets, self.scene.t);
-        }
         c.finish(&mut self.rgba);
         &self.rgba
     }
@@ -147,31 +139,5 @@ impl Stage {
             .find(under)
             .or_else(|| secrets.iter().filter(|s| s.id == "who").find(under))
             .map(|s| s.id)
-    }
-
-    pub(crate) fn set_reveal(&mut self, reveal: Reveal) {
-        self.reveal = reveal;
-    }
-}
-
-// Blinking corners around every secret.
-fn marks(c: &mut Canvas, secrets: &[Secret], t: f64) {
-    let lit = (t * 3.0).floor() % 2.0 != 0.0;
-    let mat = if lit { Mat::Paper } else { Mat::Ink };
-    for secret in secrets {
-        let [x, y, w, h] = secret.area;
-        let (right, bottom) = (x + w - 1.0, y + h - 1.0);
-        for bar in [
-            [x, y, MARK, 1.0],
-            [x, y, 1.0, MARK],
-            [x + w - MARK, y, MARK, 1.0],
-            [right, y, 1.0, MARK],
-            [x, bottom, MARK, 1.0],
-            [x, y + h - MARK, 1.0, MARK],
-            [x + w - MARK, bottom, MARK, 1.0],
-            [right, y + h - MARK, 1.0, MARK],
-        ] {
-            c.rect(bar, paint(mat, 1.0).on(MARK_OWNER));
-        }
     }
 }

@@ -54,7 +54,7 @@ pub struct Scenario {
     /// The character's name as the conversation shows it, e.g. "田中 · Tanaka".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// The character's face (/LF118/): its id in the app's cast (`app/qml/faces/cast.js`).
+    /// The character's face (/LF118/): its id in the app's cast (`app/src/pixel/cast.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub face: Option<String>,
     /// Who the character is, in a word: "Lehrerin", "Friend".

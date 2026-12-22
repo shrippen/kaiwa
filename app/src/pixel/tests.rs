@@ -187,16 +187,6 @@ fn a_long_visit_has_all_its_letters() {
 }
 
 #[test]
-fn revealing_marks_the_secrets() {
-    let mut s = stage(PlaceId::Konbini, TimeOfDay::Day);
-    let hidden = frame(&mut s);
-    s.set_reveal(Reveal::On);
-    assert_ne!(frame(&mut s), hidden);
-    s.set_reveal(Reveal::Off);
-    assert_eq!(frame(&mut s), hidden);
-}
-
-#[test]
 fn without_motion_nothing_changes() {
     let cue = Cue {
         mood: Mood::Thinking,

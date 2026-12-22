@@ -67,7 +67,6 @@ impl Scene {
     }
 
     /// How many events have started, to vary one from the next.
-    #[allow(dead_code)]
     pub(super) fn turn(&self) -> usize {
         self.director.turn()
     }

@@ -81,7 +81,6 @@ impl Arm {
         }
     }
 
-    #[allow(dead_code)]
     pub(super) fn behind(pose: [f64; 4]) -> Self {
         Self {
             pose: Some(pose),
@@ -259,13 +258,7 @@ impl Crowd {
         self.paint(c, folk)
     }
 
-    /// Everybody there now, for places that draw them in a loop.
-    #[allow(dead_code)]
-    pub(super) fn all(&self) -> &[Folk] {
-        &self.now
-    }
-
-    /// Draws one of [`Crowd::all`].
+    /// Draws one of them.
     pub(super) fn paint(&self, c: &mut Canvas, folk: &Folk) -> Option<Placed> {
         let member = self.members.iter().find(|m| m.id == folk.id)?;
         let placed = self.place(folk);

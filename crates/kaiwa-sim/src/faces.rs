@@ -1,7 +1,7 @@
 //! /LF118/: every scenario has a character with face and role, one face stands for one name,
 //! and the character is thoughtful while the tutor answers. When a reply is happy is tried by
-//! the tests of `kaiwa_backend::log`; that the app draws each face and moves its mouth by the
-//! QML tests (see [`crate::qml`]).
+//! the tests of `kaiwa_backend::log`; that the app hands each face its mood and mouth by the
+//! QML tests (see [`crate::qml`]), that it draws each face by the tests of `app/src/pixelview.rs`.
 
 use std::collections::BTreeMap;
 use std::path::Path;

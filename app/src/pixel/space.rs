@@ -17,7 +17,7 @@
 
 use super::canvas::{Canvas, Sheet, paint};
 use super::look::Mat;
-use super::math::{hash, hypot};
+use super::math::hypot;
 use super::{STAGE_H, STAGE_W};
 
 // The focal length in dots unless a camera says otherwise. It shows when turned, and
@@ -27,6 +27,9 @@ const FOCAL: f64 = 170.0;
 const NEAR: f64 = 0.3;
 // Turned, nothing is projected from closer to the eye than this.
 const CLOSEST: f64 = 0.04;
+
+// Light of a box's right side against its front.
+const RIGHT_SIDE: f64 = -0.1;
 
 /// Where one looks from. Start with [`Camera::new`] and add what differs.
 #[derive(Clone, Copy)]
@@ -165,7 +168,6 @@ impl Camera {
     /// The `z` of something `metres` from the eye, for a place measured in tenths of a
     /// metre: `x` across, `y` down with the ground at 0, so the camera's floor is 0.
     /// `z` above 1 is beyond the back plane.
-    #[allow(dead_code)]
     pub(super) fn met(&self, metres: f64) -> f64 {
         metres * 10.0 / self.focal
     }
@@ -173,7 +175,6 @@ impl Camera {
     /// A thing standing on the floor, so that nothing floats: `draw` paints it around
     /// `(0, 0)`, its foot, as large as it is in its own plane. It gets a shadow `rx` wide
     /// (none at 0). Add it to a [`DrawList`] at depth `z`.
-    #[allow(dead_code)]
     pub(super) fn foot(
         &self,
         c: &mut Canvas,
@@ -189,7 +190,6 @@ impl Camera {
     }
 
     /// Straw mats with dark borders, their seams at least a dot wide from any distance.
-    #[allow(dead_code)]
     pub(super) fn tatami(&self, width: f64, length: f64) -> Surface<'static> {
         const SEAM: f64 = 0.09;
         let drop = self.yb - self.vy;
@@ -333,7 +333,7 @@ impl Camera {
         }
         if x1 < self.vx {
             let right = [p(x1, y0, z1), p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1)];
-            quad(c, right, b.mat, light + b.right);
+            quad(c, right, b.mat, light + RIGHT_SIDE);
         }
 
         let front = [p(x0, y0, z0), p(x1, y0, z0), p(x1, y1, z0), p(x0, y1, z0)];
@@ -470,21 +470,7 @@ impl<'a> Surface<'a> {
         Surface::Dots(Box::new(dot))
     }
 
-    /// Floor boards, seen lengthwise; `length` is how many units the floor is deep.
-    #[allow(dead_code)]
-    pub(super) fn planks(width: f64, length: f64) -> Self {
-        Self::dots(move |u, v, _| {
-            let x = u * width;
-            let row = (x / 7.0).floor();
-            let gap = if (x / 7.0) % 1.0 < 0.07 { 0.16 } else { 0.0 };
-            let end = (v * length + hash(row) * 20.0) % 17.0 < 0.5;
-            let light = 0.58 + hash(row) * 0.1 - gap - if end { 0.14 } else { 0.0 };
-            (Mat::Wood, light)
-        })
-    }
-
     /// Square tiles, every other one `checker` lighter.
-    #[allow(dead_code)]
     pub(super) fn tiles(width: f64, rows: f64, mat: Mat, light: f64, checker: f64) -> Self {
         Self::dots(move |u, v, _| {
             let odd = ((u * width / 9.0).floor() + (v * rows).floor()) % 2.0 != 0.0;
@@ -512,8 +498,6 @@ pub(super) struct Cuboid {
     mat: Mat,
     light: f64,
     top: Mat,
-    // Light of the right side against the front.
-    right: f64,
     edged: bool,
 }
 
@@ -527,19 +511,12 @@ impl Cuboid {
             mat,
             light,
             top: mat,
-            right: -0.1,
             edged: false,
         }
     }
 
     pub(super) fn top(self, top: Mat) -> Self {
         Self { top, ..self }
-    }
-
-    /// How much lighter than the front the right side is.
-    #[allow(dead_code)]
-    pub(super) fn right_side(self, right: f64) -> Self {
-        Self { right, ..self }
     }
 
     /// With a bright line along the front of the top.

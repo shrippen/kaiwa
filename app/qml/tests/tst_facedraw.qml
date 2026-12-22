@@ -3,8 +3,8 @@ import QtTest
 import Kante
 import ".."
 
-// The drawn faces (/LF118/): every character is drawn, two differ, mouth and mood change the
-// picture, and no timer runs where nothing may move. Run: tools/qml-tests.sh.
+// The face item (/LF118/): what it hands to the portrait, and that it moves only where it may.
+// The drawing itself is tried in Rust (app/src/pixel). Run: tools/qml-tests.sh.
 Item {
     id: root
     width: 200
@@ -19,6 +19,8 @@ Item {
         name: "FaceDrawing"
         when: windowShown
 
+        readonly property var open: ({ amp: 1, open: 1, wide: 0.5, round: 0 })
+
         function init() {
             KanteStyle.kind = KanteStyle.Kind.Kante
             KanteStyle.motion = true
@@ -30,103 +32,29 @@ Item {
         function make(properties) {
             return createTemporaryObject(faceItem, root, properties)
         }
-        // The colours along the height of the eyes: a ground alone has one or two there.
-        function eyeRowColours(face) {
-            const image = grabImage(face)
-            const seen = new Set()
-            for (let x = 0; x < image.width; x += 2) {
-                seen.add(String(image.pixel(x, image.height * 0.47)))
-            }
-            return seen.size
-        }
-        function mouthRegion(face) {
-            const image = grabImage(face)
-            const dots = []
-            for (let y = image.height * 0.57; y < image.height * 0.72; y += 2) {
-                for (let x = image.width * 0.38; x < image.width * 0.62; x += 2) {
-                    dots.push(String(image.pixel(x, y)))
-                }
-            }
-            return dots.join()
-        }
 
-        function test_every_character_draws_and_differs_from_the_one_before() {
-            const face = make({})
-            const ids = face.castIds()
-            compare(ids.length, 38)
-            let before = null
-            for (const id of ids) {
-                face.face = id
-                tryVerify(() => eyeRowColours(face) >= 4 && (before === null || !grabImage(face).equals(before)), 5000, id)
-                before = grabImage(face)
-            }
-        }
-
-        function test_the_mouth_opens_with_the_voice() {
-            const face = make({ face: "tanaka-sensei" })
-            tryVerify(() => eyeRowColours(face) >= 4)
-            const shut = mouthRegion(face)
-            face.mouth = { amp: 0, open: 1, wide: 0.5, round: 0 }
-            tryVerify(() => mouthRegion(face) !== shut)
-        }
-
-        // Hard dots in few colours: a portrait left smooth has hundreds of blended tones.
-        function test_the_pixel_portrait_keeps_to_its_colours() {
-            const face = make({ face: "okada" })
-            tryVerify(() => eyeRowColours(face) >= 4)
-            wait(100)
-            const image = grabImage(face)
-            const seen = new Set()
-            for (let y = 1; y < image.height; y += 4) {
-                for (let x = 1; x < image.width; x += 4) {
-                    seen.add(String(image.pixel(x, y)))
-                }
-            }
-            verify(seen.size <= 45, seen.size + " colours")
-        }
-
-        function test_the_mood_changes_the_picture() {
+        function test_character_and_mood_reach_the_portrait() {
             const face = make({ face: "yui" })
-            tryVerify(() => eyeRowColours(face) >= 4)
-            const neutral = grabImage(face)
-            face.mood = "happy"
-            tryVerify(() => !grabImage(face).equals(neutral))
-        }
-
-        function test_the_slow_portrait_is_not_drawn_again_for_the_mouth() {
-            const face = make({ face: "yui" })
-            tryVerify(() => eyeRowColours(face) >= 4)
             const portrait = findChild(face, "portrait")
-            const spy = createTemporaryQmlObject("import QtTest; SignalSpy { signalName: 'painted' }", root)
-            spy.target = portrait
-            const shut = mouthRegion(face)
-            face.mouth = { amp: 0, open: 1, wide: 0.5, round: 0 }
-            tryVerify(() => mouthRegion(face) !== shut)
-            compare(spy.count, 0)
+            compare(portrait.who, "yui")
+            compare(portrait.mood, "neutral")
+            face.mood = "happy"
+            compare(portrait.mood, "happy")
+            verify(!face.visible || portrait.width === face.width)
         }
 
-        function test_a_still_face_runs_no_timer() {
+        function test_no_face_draws_nothing() {
+            verify(!make({ face: "" }).visible)
+        }
+
+        function test_a_still_face_does_not_move() {
             const face = make({ face: "kenta" })
             face.windowActive = true
-            face.speaking = true
-            face.mood = "happy"
-            verify(!face.ticking)
-            verify(!face.waiting)
-        }
-
-        function test_a_live_face_moves_for_a_second_then_waits_for_the_blink() {
-            const face = make({ face: "kenta", live: true })
-            face.windowActive = true
-            verify(face.ticking)
-            verify(face.waiting)
-            tryVerify(() => !face.ticking, 3000)
-            verify(face.waiting)
-            face.speaking = true
-            verify(face.ticking)
-            wait(1500)
-            verify(face.ticking, "frames while the voice speaks")
-            face.speaking = false
-            tryVerify(() => !face.ticking, 3000)
+            face.mouth = open
+            verify(!face.animating)
+            const portrait = findChild(face, "portrait")
+            verify(!portrait.moving)
+            compare(portrait.mouth.y, 0)
         }
 
         // Kante's own animations stop in the System style; a living face does not.
@@ -137,16 +65,18 @@ Item {
             KanteStyle.kind = data.kind
             const face = make({ face: "kenta", live: true })
             face.windowActive = true
-            face.speaking = true
-            verify(face.ticking)
+            face.mouth = open
+            const portrait = findChild(face, "portrait")
+            verify(portrait.moving)
+            compare(portrait.mouth.y, 1)
             KanteStyle.motion = false
-            verify(!face.ticking)
+            verify(!portrait.moving)
         }
 
-        function test_no_timer_where_nothing_may_move_data() {
+        function test_no_movement_where_nothing_may_move_data() {
             return [{ tag: "motion off" }, { tag: "inactive window" }, { tag: "hidden" }]
         }
-        function test_no_timer_where_nothing_may_move(data) {
+        function test_no_movement_where_nothing_may_move(data) {
             const face = make({ face: "kenta", live: true })
             face.windowActive = true
             if (data.tag === "motion off") {
@@ -156,16 +86,13 @@ Item {
             } else {
                 face.visible = false
             }
-            verify(!face.ticking)
-            verify(!face.waiting)
-            face.speaking = true
-            face.mouth = { amp: 1, open: 1, wide: 0.5, round: 0 }
+            const portrait = findChild(face, "portrait")
+            face.mouth = open
             face.mood = "thinking"
-            verify(!face.ticking)
-            verify(!face.waiting)
+            verify(!portrait.moving)
             // The mouth rests, the mood is there at once.
-            compare(face.rig.open, 0)
-            compare(face.rig.knit, 1)
+            compare(portrait.mouth.y, 0)
+            compare(portrait.mood, "thinking")
         }
     }
 }

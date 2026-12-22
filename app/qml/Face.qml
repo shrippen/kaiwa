@@ -2,22 +2,19 @@ import QtQuick
 import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import Kante
-import "faces"
-import "faces/cast.js" as Cast
-import "faces/rig.js" as Rig
+import org.shrippen.kaiwa
 import "lang.js" as Lang
 
-// One character's face (/LF118/, D-5), drawn as a pixel portrait (faces/). `face` and `mood`
-// come from the backend (the scenario's face, the mood of the line); without a face nothing
-// is drawn. Screen readers skip the image: its users read name and `moodText` beside it.
+// One character's face (/LF118/, D-5), a pixel portrait drawn in Rust (PixelHead). `face` and
+// `mood` come from the backend (the scenario's face, the mood of the line); without a face
+// nothing is drawn. Screen readers skip the image: its users read name and `moodText` beside it.
 //
-// A still face is drawn once. A `live` one moves: it blinks every few seconds and follows mood
-// and voice; between those no timer runs but the one for the next blink. Hidden, in an
-// inactive window or with motion off it does not move: the mouth rests, a mood changes at once.
+// A `live` face follows the voice with its mouth. Hidden, in an inactive window or with motion
+// off it does not move: the mouth rests, a mood changes at once.
 Item {
     id: root
 
-    /** The character's id in faces/cast.js, e.g. "tanaka-sensei"; "" draws nothing. */
+    /** The character's id in the cast, e.g. "tanaka-sensei"; "" draws nothing. */
     property string face: ""
     /** "neutral", "happy" or "thinking". */
     property string mood: "neutral"
@@ -33,73 +30,10 @@ Item {
         : mood === "thinking" ? t("denkt nach", "thinking") : "neutral"
 
     readonly property var silent: ({ amp: 0, open: 0, wide: 0.5, round: 0 })
-    readonly property var character: Cast.character(face)
-    /** The voice moves the mouth, or is about to. */
-    readonly property bool voiced: speaking || mouth.amp > 0 || mouth.open > 0
     // Not `KanteStyle.animate`: a living face moves in the System style too.
     readonly property bool moves: KanteStyle.motion && Kirigami.Units.longDuration > 0
-    readonly property bool animating: live && visible && moves && windowActive && character !== null
-    /** Frames are drawn (`ticking`), or the next blink is awaited (`waiting`). */
-    readonly property alias ticking: frames.running
-    readonly property alias waiting: nextBlink.running
-
-    // How long a change keeps the frames running (ms), and the pause between blinks.
-    readonly property int settleTime: 1000
-    readonly property int blinkPauseMin: 2000
-    readonly property int blinkPauseMax: 7000
-
-    property var rig: null
-    property bool awake: false
-    property double awakeUntil: 0
-    property double lastFrame: 0
-
-    /** Every id the cast has. */
-    function castIds() { return Cast.ids() }
-    // Asked from change handlers, so it reads `mouth` itself, not `voiced`, which may lag.
-    function voice() {
-        const rests = live && !(visible && moves && windowActive)
-        return !rests && (mouth.amp > 0 || mouth.open > 0) ? mouth : silent
-    }
-    function repaint() { portrait.refresh() }
-    // Something changed: move there, or be there at once where nothing may move.
-    function show() {
-        if (!rig) {
-            return
-        }
-        if (animating) {
-            wake(settleTime)
-            return
-        }
-        awake = false
-        rig.pose(voice(), mood)
-        repaint()
-    }
-    function wake(time) {
-        awakeUntil = Math.max(awakeUntil, Date.now() + time)
-        if (!awake) {
-            lastFrame = Date.now()
-            awake = true
-        }
-    }
-    function frame() {
-        const now = Date.now()
-        rig.step((now - lastFrame) / 1000, voice(), mood)
-        lastFrame = now
-        repaint()
-        awake = voiced || rig.blinking || now < awakeUntil
-    }
-    function reset() {
-        rig = character ? Rig.create(character.index) : null
-        show()
-    }
-    function blinkPause() { return blinkPauseMin + Math.random() * (blinkPauseMax - blinkPauseMin) }
-
-    onCharacterChanged: reset()
-    onMoodChanged: show()
-    onMouthChanged: show()
-    onSpeakingChanged: show()
-    onAnimatingChanged: show()
-    Component.onCompleted: reset()
+    readonly property bool animating: live && visible && moves && windowActive && face.length > 0
+    readonly property var sounding: animating ? mouth : silent
 
     implicitWidth: KanteStyle.unit(48)
     implicitHeight: implicitWidth
@@ -107,30 +41,12 @@ Item {
 
     Accessible.ignored: true
 
-    PixelCanvas {
-        id: portrait
+    PixelHead {
+        objectName: "portrait"
         anchors.fill: parent
-        rig: root.rig
-        character: root.character
-    }
-
-    Timer {
-        id: frames
-        // About 25 frames a second.
-        interval: 40
-        repeat: true
-        running: root.animating && root.awake
-        onTriggered: root.frame()
-    }
-    Timer {
-        id: nextBlink
-        interval: root.blinkPause()
-        repeat: true
-        running: root.animating
-        onTriggered: {
-            interval = root.blinkPause()
-            root.rig.blink()
-            root.wake(0)
-        }
+        who: root.face
+        mood: root.mood
+        mouth: Qt.vector4d(root.sounding.amp, root.sounding.open, root.sounding.wide, root.sounding.round)
+        moving: root.animating
     }
 }

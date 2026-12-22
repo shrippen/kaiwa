@@ -1,6 +1,6 @@
 //! The things one can poke: the melon, the scale and the lot drum.
 
-use crate::pixel::canvas::{Canvas, flat, paint};
+use crate::pixel::canvas::{Canvas, paint};
 use crate::pixel::look::Mat;
 use crate::pixel::places::{GOODS, area, line, oval, point, rect};
 use crate::pixel::scene::Scene;

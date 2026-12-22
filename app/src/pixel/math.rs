@@ -11,7 +11,6 @@ pub(super) const B2: Hex = 0x504945;
 pub(super) const F0: Hex = 0xfbf1c7;
 pub(super) const F1: Hex = 0xebdbb2;
 pub(super) const F3: Hex = 0xa89984;
-pub(super) const BLUE: Hex = 0x83a598;
 pub(super) const BLUE_N: Hex = 0x458588;
 pub(super) const BLUE_F: Hex = 0x076678;
 pub(super) const AQUA: Hex = 0x8ec07c;

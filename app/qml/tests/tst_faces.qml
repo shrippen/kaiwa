@@ -41,6 +41,9 @@ ConversationTest {
             verify(t.find(i => i.text === "Lehrer" && i.visible) !== null, "no role")
             const face = t.faces()[0]
             compare(face.face, "tanaka-sensei")
+            const portrait = findChild(face, "portrait")
+            compare(portrait.who, "tanaka-sensei")
+            verify(!portrait.moving, "a line's head is still")
         }
 
         function test_2_the_face_follows_the_mood_of_the_line() {
@@ -48,6 +51,7 @@ ConversationTest {
             t.conv.turns = t.turns("happy")
             wait(50)
             compare(t.faces()[0].mood, "happy")
+            compare(findChild(t.faces()[0], "portrait").mood, "happy")
             t.conv.turns = t.turns("thinking")
             wait(50)
             compare(t.faces()[0].mood, "thinking")
