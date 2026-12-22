@@ -56,7 +56,7 @@ pub fn today(st: &Backend, now: Moment) -> anyhow::Result<Value> {
     // No tutor and no recordings (a package without a tutor set up): say so first (Q-15).
     let needs_tutor = !crate::DEMO && !st.tutor_set_up();
     Ok(json!({
-        "cards": crate::daily::cards(st, &learning.course, now, lang)?,
+        "cards": crate::daily::cards(st, &learning.course, now, lang, needs_tutor)?,
         "free": crate::daily::free_talk(st, lang),
         "needsTutor": needs_tutor,
         "name": p.name,

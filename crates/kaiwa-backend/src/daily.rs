@@ -67,21 +67,36 @@ pub fn free_talk(st: &Backend, lang: Lang) -> Vec<Value> {
         .collect()
 }
 
-/// The two cards of the start page, `{ "sentence", "waiting" }`; null without a next scenario.
+/// The cards of the start page, `{ "sentence", "waiting", "weekReview", "surprise" }`. The
+/// first two are null without a next scenario; the last two when they are not on offer today
+/// (/LF612/, /LF609/; no surprise without a tutor).
 pub fn cards(
     st: &Backend,
     course: &CourseProgress,
     now: Moment,
     lang: Lang,
+    needs_tutor: bool,
 ) -> anyhow::Result<Value> {
+    let surprise = match needs_tutor {
+        true => Value::Null,
+        false => crate::surprise::view(st, now)?,
+    };
+    let mut cards = json!({
+        "sentence": null,
+        "waiting": null,
+        "weekReview": crate::lastweek::view(st, now)?,
+        "surprise": surprise,
+    });
     let next = st.curriculum.next_scenario(course);
     let Some(next) = next.and_then(|id| st.scenarios.get(&id)) else {
-        return Ok(Value::Null);
+        return Ok(cards);
     };
     let name = next.name.clone();
     let mut waiting = line(next, lang);
     waiting["name"] = json!(name.unwrap_or_else(|| lang.pick("Figur", "Character").into()));
-    Ok(json!({ "sentence": sentence(st, next, now, lang)?, "waiting": waiting }))
+    cards["sentence"] = sentence(st, next, now, lang)?;
+    cards["waiting"] = waiting;
+    Ok(cards)
 }
 
 #[cfg(test)]
@@ -117,8 +132,8 @@ mod tests {
         let b = crate::TempBackend::new("daily-talk", false).unwrap();
         let now = crate::now();
         finish(&b, "n5-02-jikoshoukai", now.plus_secs(-3600));
-        let a = cards(&b, &course(&b), now, Lang::De).unwrap();
-        let later = cards(&b, &course(&b), now.plus_secs(60), Lang::De).unwrap();
+        let a = cards(&b, &course(&b), now, Lang::De, false).unwrap();
+        let later = cards(&b, &course(&b), now.plus_secs(60), Lang::De, false).unwrap();
         assert_eq!(a, later);
         assert_eq!(a["sentence"]["from"], FROM_TALK, "{a}");
         let opening = &b.scenarios["n5-02-jikoshoukai"].opening;
@@ -135,7 +150,7 @@ mod tests {
         finish(&b, "n5-03-jugyou", now.plus_secs(-3600));
         let seen: std::collections::BTreeSet<String> = (0..2)
             .map(|d| {
-                let c = cards(&b, &course(&b), now.plus_secs(d * 86_400), Lang::De);
+                let c = cards(&b, &course(&b), now.plus_secs(d * 86_400), Lang::De, false);
                 c.unwrap()["sentence"]["markup"].to_string()
             })
             .collect();

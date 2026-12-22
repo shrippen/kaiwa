@@ -205,7 +205,7 @@ use kaiwa_ai::AiError;
 use kaiwa_backend::ears::{
     self, Clip, Ears, Hands, Heard, Mic, MoraFailure, Moras, Offer, Patience,
 };
-use kaiwa_backend::flow::{self, Hear, Length, Talk, VoiceState};
+use kaiwa_backend::flow::{self, Hear, Talk, VoiceState};
 use kaiwa_backend::log::Log;
 use kaiwa_backend::placing::{self, Next, Placing, Stage};
 use kaiwa_backend::voice::{self, Debt, Enhance, Line, Owed, Pace, Said, Speaker};
@@ -678,19 +678,9 @@ impl qobject::Conversation {
         let (opened, lang) = {
             let st = state();
             let lang = or_default(st.profile(), &mut failed).ui_lang;
-            let id = match wanted.is_empty() {
-                true => {
-                    let (id, next_failed) = Talk::next_scenario(&st);
-                    failed.extend(next_failed.iter().map(|e| format!("{e:#}")));
-                    id
-                }
-                false => wanted,
-            };
-            // Nothing opens for a scenario that does not exist.
-            let opened = st
-                .has_scenario(&id)
-                .then(|| Talk::begin(&st, &id, now(), Length::Full));
-            (opened, lang)
+            let started = Talk::start(&st, &wanted, now());
+            failed.extend(started.failed.iter().map(|e| format!("{e:#}")));
+            (started.opened, lang)
         };
         self.as_mut().rust_mut().lang = lang;
         self.as_mut().say_all_unsaved(&failed);

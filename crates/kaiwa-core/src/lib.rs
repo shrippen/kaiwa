@@ -20,6 +20,7 @@ pub mod memory;
 pub mod placement;
 pub mod progress;
 pub mod prompts;
+pub mod recap;
 pub mod romaji;
 pub mod scenario;
 pub mod session;

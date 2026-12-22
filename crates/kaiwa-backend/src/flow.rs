@@ -18,6 +18,7 @@ use kaiwa_store::Recorded;
 
 use crate::Backend;
 use crate::journal::{self, JournalError};
+use crate::surprise::SURPRISE;
 
 mod aids;
 pub use aids::{Fetched, Hear, Heard, Helped, Translated, Translation, VoiceState};
@@ -56,6 +57,13 @@ pub struct Talk {
 /// stored (it then runs unstored), the path unreadable (the default scenario stands).
 pub struct Opened {
     pub talk: Talk,
+    pub failed: Vec<anyhow::Error>,
+}
+
+/// A talk asked for by the page: it opened, or not, and what went wrong on the way.
+pub struct Started {
+    /// `None` for a scenario that does not exist or an offer that is gone.
+    pub opened: Option<anyhow::Result<Opened>>,
     pub failed: Vec<anyhow::Error>,
 }
 
@@ -126,6 +134,30 @@ impl Talk {
             held: None,
         };
         Ok(Some(Opened { talk, failed }))
+    }
+
+    /// The talk the page asks for: `wanted` is a scenario, empty for the next one of the path,
+    /// or [`SURPRISE`] for today's surprise (/LF609/): a short talk that uses the offer up.
+    pub fn start(b: &Backend, wanted: &str, now: Moment) -> Started {
+        let mut failed = Vec::new();
+        let (id, length) = match wanted {
+            SURPRISE => {
+                let (id, kept) = b.take_surprise(now);
+                failed.extend(kept);
+                (id.unwrap_or_default(), Length::Short)
+            }
+            "" => {
+                let (id, next_failed) = Self::next_scenario(b);
+                failed.extend(next_failed);
+                (id, Length::Full)
+            }
+            id => (id.to_string(), Length::Full),
+        };
+        // Nothing opens for a scenario that does not exist.
+        let opened = b
+            .has_scenario(&id)
+            .then(|| Self::begin(b, &id, now, length));
+        Started { opened, failed }
     }
 
     /// The open talk continued, or the next scenario of the path begun.
