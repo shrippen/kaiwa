@@ -87,9 +87,6 @@ Kirigami.ApplicationWindow {
     Binding { target: KanteStyle; property: "preferDark"; value: root.arg("--light", "0") !== "1" }
 
     readonly property string shot: arg("--shot", "")
-    // The tabs the pages name by number (StartPage, PathPage), counted before "words" came in.
-    readonly property var pageTabs: ["start", "path", "review", "profile", "settings"]
-    function tabOf(i) { return views.indexOf(pageTabs[i]) }
     readonly property var views: ["start", "path", "review", "words", "profile", "settings"]
 
     // The page is made here, under an item: the stack would make it under a plain object, and
@@ -149,7 +146,8 @@ Kirigami.ApplicationWindow {
                     readonly property var labels: [root.t("Heute", "Today"), root.t("Lernpfad", "Path"), root.t("Wiederholen", "Review"), root.t("Wörter", "Words"), root.t("Profil", "Profile"), root.t("Einstellungen", "Settings")]
                     names: labels
                     model: root.compact ? labels.slice(0, -1).concat([""]) : labels
-                    icons: root.compact ? ["", "", "", "", "", "qrc:/kaiwa/icons/settings.svg"] : []
+                    signs: root.compact ? [null, null, null, null, null, gear] : []
+                    Component { id: gear; KanteGear { } }
                     counts: ["", "", reviewCount > 0 ? String(reviewCount) : "", "", "", ""]
                     // Everything due, as the start page counts it (the review page holds ten at a time).
                     readonly property int reviewCount: kaiwa.today.length > 0 ? (JSON.parse(kaiwa.today).due || 0) : 0
@@ -194,7 +192,7 @@ Kirigami.ApplicationWindow {
                 sourceComponent: StartPage {
                     kaiwa: root.app
                     onTalk: function (scenario, resume) { root.talk(scenario, resume) }
-                    onShowTab: function (i) { kaiwa.openReview(""); tabs.currentIndex = root.tabOf(i) }
+                    onShowTab: function (view) { kaiwa.openReview(""); tabs.currentIndex = root.views.indexOf(view) }
                     onPlace: root.place()
                 }
             }
@@ -204,7 +202,7 @@ Kirigami.ApplicationWindow {
                 sourceComponent: PathPage {
                     kaiwa: root.app
                     onTalk: function (scenario) { root.talk(scenario, false) }
-                    onShowTab: function (i) { tabs.currentIndex = root.tabOf(i) }
+                    onShowTab: function (view) { tabs.currentIndex = root.views.indexOf(view) }
                 }
             }
             Loader {
@@ -212,7 +210,7 @@ Kirigami.ApplicationWindow {
                 asynchronous: tabs.currentIndex !== 2
                 sourceComponent: ReviewPage {
                     kaiwa: root.app
-                    onShowTab: function (i) { tabs.currentIndex = root.tabOf(i) }
+                    onShowTab: function (view) { tabs.currentIndex = root.views.indexOf(view) }
                     onStartTalk: function (scenario) { root.talk(scenario, false) }
                 }
             }

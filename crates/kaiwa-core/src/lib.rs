@@ -25,6 +25,7 @@ pub mod session;
 pub mod srs;
 pub mod trend;
 pub mod turn_end;
+mod wordfilter;
 
 pub use clock::{Day, Moment};
 pub use curriculum::{CourseProgress, Curriculum};

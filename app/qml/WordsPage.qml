@@ -19,12 +19,14 @@ QQC2.ScrollView {
     Wordbook { id: book }
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
 
-    // The filters the backend knows ("all", "unsure", "sure") in the order they are shown.
-    readonly property var filters: ["all", "unsure", "sure"]
+    // {"filters": ["all", "unsure", "sure"], "rows": [...]}: the backend's view; the filters are
+    // listed there (kaiwa-core `WordFilter`), the page only words them.
+    readonly property var view: book.list.length > 0 ? JSON.parse(book.list) : ({ filters: [], rows: [] })
+    readonly property var filters: view.filters
     property string filter: "all"
     readonly property string query: search.text
     // [{"text", "markup", "meaning", "sure", "lastSure"}]
-    readonly property var rows: book.list.length > 0 ? JSON.parse(book.list) : []
+    readonly property var rows: view.rows
     contentWidth: availableWidth
 
     function label(f) {

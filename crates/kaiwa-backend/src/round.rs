@@ -1,5 +1,5 @@
 //! The review round (/LF230/, D-7): how far the learner is through what was due when they began,
-//! and how many answers were firm. The page shows "3 von 7" and the result; it counts nothing.
+//! and how many answers were known without help. The page shows "3 von 7" and the result; it counts nothing.
 
 use std::collections::BTreeMap;
 
@@ -24,16 +24,16 @@ struct Pick {
     count: Count,
 }
 
-/// Answers given and firm ones (right, without help).
+/// Answers given and known ones (right, without help).
 #[derive(Default, Clone, Copy)]
 struct Count {
     done: usize,
-    firm: usize,
+    known: usize,
 }
 
 impl Backend {
-    /// Books a saved review answer into today's round; `firm` when right without help.
-    pub(crate) fn count_answer(&self, firm: bool, unit: Option<String>, now: Moment) {
+    /// Books a saved review answer into today's round; `known` when right without help.
+    pub(crate) fn count_answer(&self, known: bool, unit: Option<String>, now: Moment) {
         let mut r = self.round.lock().unwrap();
         if r.day != Some(now.day()) {
             *r = Round {
@@ -44,7 +44,7 @@ impl Backend {
         for scope in [Some(String::new()), unit].into_iter().flatten() {
             let c = r.scopes.entry(scope).or_default();
             c.done += 1;
-            c.firm += usize::from(firm);
+            c.known += usize::from(known);
         }
     }
 
@@ -63,16 +63,17 @@ impl Backend {
         });
     }
 
-    /// Books a saved answer of a picked item into the picked round; `firm` as in
-    /// [`Backend::count_answer`].
-    pub(crate) fn answered_pick(&self, text: &str, firm: bool) {
+    /// Books a saved answer of a picked item into the picked round, and only there; `known` as
+    /// in [`Backend::count_answer`]. `false` when the item is not in a picked round.
+    pub(crate) fn answered_pick(&self, text: &str, known: bool) -> bool {
         let mut r = self.round.lock().unwrap();
         let Some(p) = r.pick.as_mut().filter(|p| p.left.iter().any(|t| t == text)) else {
-            return;
+            return false;
         };
         p.left.retain(|t| t != text);
         p.count.done += 1;
-        p.count.firm += usize::from(firm);
+        p.count.known += usize::from(known);
+        true
     }
 
     /// The items of a picked round still to answer; `None` without one.
@@ -115,7 +116,7 @@ impl Backend {
         };
         Ok(json!({
             "done": c.done,
-            "right": c.firm,
+            "right": c.known,
             "left": left,
             "total": c.done + left,
             "finished": c.done > 0 && left == 0,
@@ -240,7 +241,7 @@ mod tests {
     }
 
     #[test]
-    fn a_picked_round_counts_only_its_items_and_firm_without_help() {
+    fn a_picked_round_counts_only_its_items_and_known_without_help() {
         let b = crate::TempBackend::new("review-round-pick", false).unwrap();
         let now = crate::now();
         for text in ["語一", "語二", "語三", "語四"] {
@@ -270,8 +271,34 @@ mod tests {
     }
 
     #[test]
-    fn only_answers_without_help_are_firm() {
-        let b = crate::TempBackend::new("review-round-firm", false).unwrap();
+    fn a_picked_round_does_not_count_in_the_due_round() {
+        let b = crate::TempBackend::new("review-round-pick-apart", false).unwrap();
+        let now = crate::now();
+        due_item(&b, "語一", now);
+        due_item(&b, "語二", now);
+        let mut sure = kaiwa_core::srs::Item::new(
+            "語三",
+            kaiwa_core::srs::ItemKind::Word,
+            kaiwa_core::srs::Source::NewWord,
+            now,
+        );
+        sure.review(kaiwa_core::srs::Grade::Good, now);
+        b.store.put_item(&sure).unwrap();
+
+        assert_eq!(b.review_these(now, "sure", "").unwrap(), 1);
+        b.answer_review("語三", "語三", false, now);
+        b.end_pick();
+        let v = b.review_round(now, "").unwrap();
+        assert_eq!(
+            (v["done"].as_u64(), v["left"].as_u64(), v["total"].as_u64()),
+            (Some(0), Some(2), Some(2)),
+            "the picked answer is not in the due round: {v}"
+        );
+    }
+
+    #[test]
+    fn only_answers_without_help_are_known() {
+        let b = crate::TempBackend::new("review-round-known", false).unwrap();
         let now = crate::now();
         for text in ["語一", "語二", "語三"] {
             due_item(&b, text, now);

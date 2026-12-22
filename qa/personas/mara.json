@@ -466,14 +466,14 @@
           "requirements": [
             "/LF230/"
           ],
-          "assert": "Während einer Wiederholungsrunde steht „3 von 7“ über einem Fortschrittsbalken; die Zahlen kommen vom Backend und ändern sich nicht, solange sie antwortet. Am Ende zeigt die Seite „Geschafft“ und „6 von 7 sicher“ (sicher: richtig und ohne Hilfe, also ohne Tipp und ohne „Mit Mühe“) mit zwei Wegen weiter („Zurück zu Heute“, „Gespräch starten“); das Verlassen des Ergebnisses beendet die Runde, eine Runde unterwegs bleibt. Eine Runde zu einer Einheit zählt nur die Antworten dieser Einheit."
+          "assert": "Während einer Wiederholungsrunde steht „3 von 7“ über einem Fortschrittsbalken; die Zahlen kommen vom Backend und ändern sich nicht, solange sie antwortet. Am Ende zeigt die Seite „Geschafft“ und „6 von 7 ohne Hilfe gewusst“ (richtig, also ohne Tipp und ohne „Mit Mühe“) mit zwei Wegen weiter („Zurück zu Heute“, „Gespräch starten“); das Verlassen des Ergebnisses beendet die Runde, eine Runde unterwegs bleibt. Eine Runde zu einer Einheit zählt nur die Antworten dieser Einheit."
         },
         {
           "id": "mara_words",
           "requirements": [
             "/LF611/"
           ],
-          "assert": "Im Reiter „Wörter“ listet das Backend alle gelernten Wörter; „sicher“ und „unsicher“ teilen sie ohne Rest, die Suche findet Kanji, Kana und Bedeutung. „Diese wiederholen“ startet eine Runde mit genau den Wörtern von Filter und Suche, die Runde zählt nur sie, und das Verlassen der Wiederholung beendet sie; die Seite fragt bei jedem Filter und jeder Suche neu und meldet den Start."
+          "assert": "Im Reiter „Wörter“ listet das Backend alle gelernten Wörter; „sicher“ und „unsicher“ teilen sie ohne Rest, die Suche findet Kanji, Kana und Bedeutung. „Diese wiederholen“ startet eine Runde mit genau den Wörtern von Filter und Suche, die Runde zählt nur sie und lässt die Runde des Fälligen unberührt, und das Verlassen der Wiederholung beendet sie; die Seite fragt bei jedem Filter und jeder Suche neu und meldet den Start."
         }
       ]
     }

@@ -12,7 +12,8 @@ pub mod qobject {
     extern "RustQt" {
         #[qobject]
         #[qml_element]
-        /// The rows of the last `find`: [{"text", "markup", "meaning", "sure", "lastSure"}].
+        /// The last `find`: {"filters": [...], "rows": [{"text", "markup", "meaning", "sure",
+        /// "lastSure"}]}.
         #[qproperty(QString, list)]
         /// Why the words could not be read, in words; empty when they could.
         #[qproperty(QString, error)]

@@ -2,6 +2,8 @@
 //! a review round of exactly the selection. The page shows the rows; what is firm
 //! ([`Item::is_sure`]), what a search matches and which items a round holds is decided here.
 
+use std::path::Path;
+
 use kaiwa_core::Lang;
 use kaiwa_core::clock::Moment;
 use kaiwa_core::srs::{Item, WordFilter};
@@ -38,6 +40,7 @@ fn fold(s: &str) -> String {
 /// The items for a filter and a search, the newest on top, equal ones by text.
 fn select(
     st: &Backend,
+    dict: &Path,
     now: Moment,
     filter: WordFilter,
     query: &str,
@@ -49,19 +52,30 @@ fn select(
     items.sort_by(|a, b| b.added.unix.cmp(&a.added.unix).then(a.text.cmp(&b.text)));
     let entries = items.into_iter().map(|item| Entry {
         markup: kaiwa_lang::complete(crate::lookup::words(), &item.text),
-        meaning: crate::lookup::meaning(&item.text, lang),
+        meaning: crate::lookup::meaning_in(dict, &item.text, lang),
         item,
     });
     Ok(entries.filter(|e| e.matches(&query)).collect())
 }
 
-/// The rows of the words page: [{"text", "markup", "meaning", "sure", "lastSure", "kind"}];
-/// `lastSure` is an ISO date, empty when the word was never firm. `filter` is "all", "unsure"
-/// or "sure".
+/// The words page: {"filters": ["all", "unsure", "sure"], "rows": [{"text", "markup", "meaning",
+/// "sure", "lastSure", "kind"}]}; `lastSure` is an ISO date, empty when the word was never
+/// firm. `filter` is one of `filters`.
 pub fn words(st: &Backend, now: Moment, filter: &str, query: &str) -> anyhow::Result<Value> {
+    words_in(st, &kaiwa_lang::dictionary_path(), now, filter, query)
+}
+
+/// [`words`] with the dictionary at `dict`.
+pub fn words_in(
+    st: &Backend,
+    dict: &Path,
+    now: Moment,
+    filter: &str,
+    query: &str,
+) -> anyhow::Result<Value> {
     let lang = st.store.profile()?.ui_lang;
-    let entries = select(st, now, WordFilter::parse(filter), query, lang)?;
-    Ok(Value::Array(
+    let entries = select(st, dict, now, WordFilter::parse(filter), query, lang)?;
+    let rows = Value::Array(
         entries
             .iter()
             .map(|e| {
@@ -75,18 +89,21 @@ pub fn words(st: &Backend, now: Moment, filter: &str, query: &str) -> anyhow::Re
                 })
             })
             .collect(),
-    ))
+    );
+    Ok(json!({ "filters": WordFilter::NAMES, "rows": rows }))
 }
 
 impl Backend {
     /// "Diese wiederholen": a review round of exactly the words the filter and the search show,
     /// the least recalled first. Returns how many; none starts nothing.
     pub fn review_these(&self, now: Moment, filter: &str, query: &str) -> anyhow::Result<usize> {
+        let dict = kaiwa_lang::dictionary_path();
         let lang = self.store.profile()?.ui_lang;
-        let mut items: Vec<Item> = select(self, now, WordFilter::parse(filter), query, lang)?
-            .into_iter()
-            .map(|e| e.item)
-            .collect();
+        let mut items: Vec<Item> =
+            select(self, &dict, now, WordFilter::parse(filter), query, lang)?
+                .into_iter()
+                .map(|e| e.item)
+                .collect();
         if items.is_empty() {
             return Ok(0);
         }
@@ -117,7 +134,8 @@ mod tests {
     }
 
     fn texts(v: &Value) -> Vec<&str> {
-        v.as_array()
+        v["rows"]
+            .as_array()
             .unwrap()
             .iter()
             .map(|r| r["text"].as_str().unwrap())
@@ -147,10 +165,12 @@ mod tests {
             ["先生", "コーヒー"]
         );
         let v = words(&b, now, "all", "").unwrap();
-        assert_eq!(v[0]["sure"], true);
-        assert_eq!(v[0]["lastSure"], now.day().iso());
-        assert_eq!(v[1]["lastSure"], "", "never firm: no date");
-        assert!(v[0]["markup"].as_str().unwrap().contains("{学校|"));
+        assert_eq!(v["filters"], json!(["all", "unsure", "sure"]));
+        let rows = &v["rows"];
+        assert_eq!(rows[0]["sure"], true);
+        assert_eq!(rows[0]["lastSure"], now.day().iso());
+        assert_eq!(rows[1]["lastSure"], "", "never firm: no date");
+        assert!(rows[0]["markup"].as_str().unwrap().contains("{学校|"));
     }
 
     #[test]
@@ -179,19 +199,21 @@ mod tests {
 
     #[test]
     fn a_search_matches_the_meaning() {
-        let (b, now) = backend("words-meaning");
-        let v = words(&b, now, "all", "").unwrap();
-        let Some(meaning) = v
+        let b = crate::TempBackend::new("words-meaning", false).unwrap();
+        let now = crate::now();
+        put(&b, "駅", Some(Grade::Good), now);
+        put(&b, "学校", Some(Grade::Good), now);
+        let dict =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/dict/kaiwa-dict-excerpt.sqlite");
+        let found = |q: &str| words_in(&b, &dict, now, "all", q).unwrap();
+        let eki = found("")["rows"]
             .as_array()
-            .unwrap()
-            .iter()
-            .find_map(|r| r["meaning"].as_str().filter(|m| !m.is_empty()))
-        else {
-            // No dictionary on this machine: nothing to match.
-            return;
-        };
-        let word = meaning.split(", ").next().unwrap().to_uppercase();
-        assert!(!texts(&words(&b, now, "all", &word).unwrap()).is_empty());
+            .and_then(|r| r.iter().find(|r| r["text"] == "駅").cloned())
+            .unwrap();
+        assert_eq!(eki["meaning"], "Bahnhof, Station");
+        assert_eq!(texts(&found("bahnhof")), ["駅"], "the meaning, any case");
+        assert_eq!(texts(&found("Station")), ["駅"]);
+        assert_eq!(texts(&found("nichts davon")), Vec::<&str>::new());
     }
 
     #[test]
@@ -201,7 +223,7 @@ mod tests {
         assert!(b.picked().is_none(), "nothing selected starts nothing");
 
         assert_eq!(b.review_these(now, "unsure", "").unwrap(), 2);
-        let shown = crate::views::review(&b, now, 10).unwrap();
+        let shown = json!({ "rows": crate::views::review(&b, now, 10).unwrap() });
         let mut got = texts(&shown);
         got.sort();
         assert_eq!(got, ["コーヒー", "先生"]);
@@ -218,7 +240,7 @@ mod tests {
             (Some(2), Some(1))
         );
         assert_eq!(
-            texts(&crate::views::review(&b, now, 10).unwrap()),
+            texts(&json!({ "rows": crate::views::review(&b, now, 10).unwrap() })),
             ["コーヒー"]
         );
         assert_eq!(r["finished"], false);

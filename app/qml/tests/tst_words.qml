@@ -26,7 +26,7 @@ Item {
         function page(rows) {
             const kaiwa = createTemporaryObject(appObject, root)
             const p = createTemporaryObject(appWindow.words, root, { kaiwa: kaiwa, width: root.width, height: root.height })
-            p.book.list = JSON.stringify(rows)
+            p.book.list = JSON.stringify({ filters: ["all", "unsure", "sure"], rows: rows })
             return p
         }
 

@@ -33,8 +33,6 @@ fn main() {
     .qrc("qml/kante.qrc")
     // The images of the places (/LF119/), drawn here in Kante's colours.
     .qrc("assets/places.qrc")
-    // Icons that must not depend on an icon theme (the settings tab in a compact window).
-    .qrc("assets/icons.qrc")
     .file("src/app.rs")
     .file("src/conversation.rs")
     .file("src/mic.rs")

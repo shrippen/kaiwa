@@ -24,9 +24,11 @@ impl Backend {
             self.store.item(text).map_err(anyhow::Error::from)
         });
         if v.get("error").is_none() {
-            let firm = v["right"] == true && !helped;
-            self.answered_pick(text, firm);
-            self.count_answer(firm, unit, now);
+            let known = kaiwa_core::srs::known_alone(v["right"] == true, helped);
+            // A picked round counts apart from the round of what is due.
+            if !self.answered_pick(text, known) {
+                self.count_answer(known, unit, now);
+            }
         }
         v
     }
