@@ -19,8 +19,8 @@ import "."
  * `names` (optional) is a list of accessible names, one per tab: what a screen reader says
  * for the tab, and the tooltip of an icon-only tab (empty label). Without a name the tab is
  * named by its label, else by its icon.
- * `signs` (optional) is a list with one entry per tab: a Component drawn in the tab's place
- * (a `KanteGear`), in the tab's ink, or null for none; like `KanteOverlayButton.sign`. It needs
+ * `signs` (optional) is a list with one entry per tab: a Component drawn before the label like
+ * an icon (a `KanteGear`), in the tab's ink, or null for none. It needs
  * no icon theme, which an app on Android or Windows may lack. Use it with an empty label and
  * give the tab a name in `names`.
  * `look` (Underline): no notched tabs, only text and a 2 px accent line under the selected one,
