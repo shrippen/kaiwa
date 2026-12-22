@@ -177,6 +177,8 @@ impl Item {
 
     /// Applies a review.
     pub fn review(&mut self, grade: Grade, now: Moment) {
+        // An item stored before `firm_on` keeps the day it was last firm through this review.
+        self.firm_on = self.last_sure();
         let g = grade as u8 as f64;
         let (s, d) = match (self.stability, self.difficulty, self.last_review) {
             (Some(s), Some(d), Some(last)) => {
@@ -445,6 +447,17 @@ mod tests {
             Some(third),
             "the history is kept: {lapsed:?}"
         );
+    }
+
+    #[test]
+    fn an_old_item_keeps_its_firm_day_through_a_lapse() {
+        let t0 = Moment::new(1_791_100_000, 0);
+        let mut old = reviewed(&[Grade::Good], t0, 5);
+        old.firm_on = None; // stored before `firm_on` existed
+        let firm = old.last_sure();
+        assert!(firm.is_some());
+        old.review(Grade::Again, t0.plus_secs(5 * 86_400));
+        assert_eq!(old.last_sure(), firm);
     }
 
     #[test]
