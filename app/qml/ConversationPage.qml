@@ -98,33 +98,33 @@ Kirigami.ScrollablePage {
             // Leaves like Back, to the settings (the tutor's group is there).
             onLinkActivated: { page.settingsNext = true; page.leave() }
         }
-        // /LF118/: the character, large and in view while the talk scrolls.
-        CharacterStage {
-            talk: conv; turns: page.turns; shown: !page.placementOver; lang: page.lang
-            pageHeight: page.height; pageWidth: page.width
-            // A drawn place spans the page; a face alone lines up with the talk below.
-            Layout.fillWidth: true; Layout.margins: wide ? 0 : KanteStyle.unit(10)
-            Layout.leftMargin: wide ? 0 : page.leftPadding; Layout.rightMargin: wide ? 0 : page.rightPadding
+        // /LF118/: the character, title and goals, in view while the talk scrolls.
+        TalkHead {
+            id: talkHead
+            Layout.fillWidth: true
+            talk: conv; turns: page.turns; goals: page.goals; over: page.placementOver; lang: page.lang
+            hasGrammar: !conv.placing && grammarDialog.points.length > 0
+            pageHeight: page.height; pageWidth: page.width; pad: page.leftPadding
+            elsewhere: headRest
+            onGrammar: grammarDialog.open()
+            onLater: page.done()
         }
     }
 
     ColumnLayout {
         spacing: KanteStyle.unit(14)
 
-        RowLayout {
+        // What the head has no room for: title, buttons, goals (TalkHead).
+        Item {
+            id: headRest
+            visible: talkHead.hasBelow
             Layout.fillWidth: true
-            KanteHeading { text: conv.title; pageTitle: true; Layout.fillWidth: true }
-            // H-02: Kokoro speaks without pitch accent, so the page says it is a stand-in.
-            KantePill {
-                text: conv.voice.length > 0 ? page.t(conv.voice, "Interim voice") : page.t("Ohne Stimme", "No voice")
-                status: conv.talkState === KanteTalkButton.State.Speaking ? KantePill.State.Running : KantePill.State.Off
-                QQC2.ToolTip.visible: pillHover.hovered
-                QQC2.ToolTip.text: conv.voice.length > 0
-                    ? page.t("Kokoro spricht die Antworten der Figur, aber ohne Tonhöhenakzent. Zum Nachsprechen kommt eine eigene Stimme.",
-                             "Kokoro speaks the character's replies, but without pitch accent. A voice of its own follows for repeating after it.")
-                    : conv.voiceNote
-                HoverHandler { id: pillHover }
-            }
+            implicitHeight: talkHead.belowHeight
+        }
+
+        RowLayout {
+            visible: conv.voice.length > 0
+            Layout.fillWidth: true
             KanteSegmented {
                 visible: conv.voice.length > 0
                 model: [page.t("Laut", "Sound"), page.t("Stumm", "Mute")]
@@ -152,23 +152,6 @@ Kirigami.ScrollablePage {
                 toolTip: page.t("Hebt die Konsonanten an, für leichteres Verstehen", "Lifts the consonants, for easier understanding")
                 onClicked: conv.setSound(conv.louder, checked)
             }
-            // The grammar of the unit (/LF220/, /LL112/): explanations in the UI language,
-            // examples with readings.
-            KanteButton {
-                visible: !conv.placing && grammarDialog.points.length > 0
-                text: page.t("Grammatik", "Grammar")
-                emphasis: KanteButton.Emphasis.Quiet
-                Accessible.description: page.t("Zeigt die Grammatik dieser Einheit mit Erklärung und Beispielen.", "Shows this unit's grammar with explanations and examples.")
-                onClicked: grammarDialog.open()
-            }
-            KanteButton {
-                visible: !conv.finished && !conv.placing
-                text: page.t("Später weiter", "Continue later")
-                emphasis: KanteButton.Emphasis.Quiet
-                Accessible.description: page.t("Das Gespräch bleibt offen und lässt sich auf der Startseite fortsetzen.", "The talk stays open; continue it from the start page.")
-                enabled: !conv.busy
-                onClicked: page.done()
-            }
         }
 
         // Placement (/LF200/): no test, a talk that gets harder while it goes well.
@@ -179,15 +162,6 @@ Kirigami.ScrollablePage {
             title: page.t("Einstufung, Stufe ", "Placement, stage ") + conv.stage
             text: page.t("Kein Test: Rede einfach, so gut es geht. Nach etwa vier Antworten wird es eine Stufe schwerer, solange es gut läuft. Hilfe gibt es nur, wenn du sie holst. Alles zusammen dauert höchstens acht Minuten.",
                          "No test: just talk as well as you can. After about four answers it gets one stage harder, as long as it goes well. Help comes only when you ask for it. All of it takes at most eight minutes.")
-        }
-
-        // F-3 (/LF124/): a goal reached pulses, the character answers, a short tone.
-        GoalChips {
-            visible: !page.placementOver
-            Layout.fillWidth: true
-            goals: page.goals
-            figure: conv.figure
-            lang: page.lang
         }
 
         Repeater {

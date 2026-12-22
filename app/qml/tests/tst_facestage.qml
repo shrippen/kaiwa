@@ -1,9 +1,10 @@
 import QtQuick
 import QtTest
 import Kante
+import "tree.js" as Tree
 
-// The character large above the talk (/LF118/): it follows mood and voice; where the place is
-// drawn (/LF119/) it stands in one wide picture.
+// The head of the talk (/LF118/): the picture whole on the left, title, name and goals beside
+// it (/LF119/); it follows mood and voice.
 // Run: tools/qml-tests.sh.
 ConversationTest {
     id: t
@@ -17,9 +18,23 @@ ConversationTest {
     function picture() {
         return t.find(i => i.objectName === "stagePicture")
     }
-    function strip() {
-        return t.find(i => i.objectName === "stageStrip")
+    function head() {
+        return t.find(i => i.objectName === "talkHead")
     }
+    function chips() {
+        return t.find(i => i.celebrate !== undefined && i.goals !== undefined)
+    }
+    function titles() {
+        return Tree.findAll(t.page, i => i.pageTitle === true && i.visible && i.text === t.conv.title)
+    }
+    function name() {
+        return t.find(i => i.objectName === "headName")
+    }
+    function goals(text) {
+        return JSON.stringify([1, 2, 3, 4].map(n => ({ id: "g" + n, text: text, done: false, new: false, cheer: "" })))
+    }
+    // Longer than any goal of the scenarios.
+    readonly property string longGoal: "Sag, dass Herr Kimura anscheinend umzieht (auf seinem Schreibtisch stehen Umzugskartons)."
     function touch() {
         return t.find(i => i.objectName === "stageTouch")
     }
@@ -53,8 +68,10 @@ ConversationTest {
             t.conv.mouth = ""
             t.conv.placementAsk = false
             t.stage().windowActive = true
-            t.stage().pageHeight = Qt.binding(() => t.page.height)
-            t.stage().pageWidth = Qt.binding(() => t.page.width)
+            t.page.width = t.width
+            t.page.height = t.height
+            t.conv.title = "An der Konbini"
+            t.conv.goals = ""
             KanteStyle.motion = true
             t.conv.speechMissing = false
             t.conv.calls = []
@@ -65,8 +82,7 @@ ConversationTest {
             tryVerify(() => face.visible)
             verify(face.live)
             compare(face.face, "tanaka-sensei")
-            // The test window is low: the small stage.
-            compare(face.width, KanteStyle.unit(64))
+            compare(face.width, face.height)
             verify(t.find(i => i.text === "Lehrer" && i.visible) !== null, "no role")
         }
 
@@ -104,64 +120,186 @@ ConversationTest {
             compare(face.mouth.open, 0)
         }
 
-        function test_a_place_not_drawn_stands_beside_the_face_on_a_wide_page() {
+        // The picture's spot and the column beside it, in the head's coordinates.
+        function rect(item) {
+            const at = item.mapToItem(t.head(), 0, 0)
+            return Qt.rect(at.x, at.y, item.width, item.height)
+        }
+        function sized(width, height) {
+            t.page.width = width
+            t.page.height = height
+            tryCompare(t.head(), "width", width)
+            wait(50)
+        }
+
+        function test_a_place_not_drawn_leaves_the_face_in_the_pictures_spot() {
             t.talkAt("cafe")
-            const stage = t.stage()
-            const place = t.find(i => i.objectName === "stagePlace")
-            verify(!t.picture().visible, "no wide picture")
-            stage.pageWidth = KanteStyle.unit(560)
-            tryVerify(() => place.visible)
-            compare(String(place.source), "qrc:/kaiwa/places/cafe.svg")
-            tryCompare(place, "height", t.stageFace().height)
-            verify(place.Accessible.ignored)
-            stage.pageWidth = KanteStyle.unit(559)
-            verify(!place.visible, "narrow")
-            stage.pageWidth = KanteStyle.unit(560)
-            t.talkAt("")
-            verify(!place.visible, "no place")
+            sized(1000, 700)
+            const face = t.stageFace()
+            tryVerify(() => face.visible && face.width > KanteStyle.unit(150))
+            compare(face.width, face.height)
+            compare(rect(face).x, 0)
+            compare(rect(face).y, 0)
+            verify(!t.picture().visible)
+            verify(t.find(i => i.objectName === "stagePlace") === null, "no flat picture")
+            verify(rect(t.titles()[0]).x >= face.width)
+            verify(t.head().height <= t.page.height / 2)
         }
 
-        function test_a_drawn_place_takes_the_page_width_with_the_character_in_it() {
+        function test_the_picture_is_whole_data() {
+            return [{ tag: "wide", width: 1000, height: 700, beside: true },
+                    { tag: "low", width: 700, height: 520, beside: true },
+                    { tag: "narrowest", width: 533, height: 700, beside: false },
+                    { tag: "1000x700 at 160 %", width: 625, height: 437, beside: false }]
+        }
+        function test_the_picture_is_whole(data) {
             t.talkAt("konbini")
-            const stage = t.stage()
+            t.conv.goals = t.goals("Sag, dass du keine Tüte brauchst.")
+            sized(data.width, data.height)
             const picture = t.picture()
-            tryVerify(() => picture.visible)
-            verify(!t.stageFace().visible, "the face alone is gone")
-            verify(!t.find(i => i.objectName === "stagePlace").visible)
-            compare(picture.who, "kasse")
-            compare(stage.width, t.page.width)
-            verify(t.find(i => i.text === "Kasse" && i.visible) !== null, "no role")
+            tryVerify(() => picture.visible && picture.height > 0)
+            compare(picture.width, 2 * picture.height)
+            verify(picture.height <= data.height * 0.44, "too high: " + picture.height)
+            const at = rect(picture)
+            verify(at.x >= 0 && at.x + at.width <= data.width, "beyond the head: " + at.x)
+            verify(at.y >= 0 && at.y + at.height <= t.head().height)
+            verify(t.head().height <= data.height / 2, "head " + t.head().height)
+            const title = rect(t.titles()[0])
+            if (data.beside) {
+                compare(at.x, 0)
+                compare(at.y, 0)
+                verify(picture.width <= data.width * 0.62)
+                verify(title.x >= at.width, "title on the picture")
+                verify(data.width - title.x >= KanteStyle.unit(200))
+                // Name and role under the title, the buttons at the bottom of the column.
+                verify(rect(t.name()).y >= title.y + title.height)
+                const later = rect(t.button("Später weiter"))
+                verify(later.x >= at.width && later.y + later.height <= t.head().height)
+            } else {
+                // The page's width, or less where that would be too high; then in the middle.
+                compare(picture.height, Math.floor(Math.min(data.width / 2, data.height * 0.44)))
+                fuzzyCompare(at.x + at.width / 2, data.width / 2, 1)
+                compare(t.head().height, picture.height)
+                verify(!inHead(t.titles()[0]), "title in the head")
+            }
+        }
+
+        function inHead(item) {
+            for (let i = item.parent; i; i = i.parent) {
+                if (i === t.head()) return true
+            }
+            return false
+        }
+
+        function test_narrow_only_the_picture_stays_and_the_rest_starts_the_page() {
+            t.talkAt("konbini")
+            t.conv.goals = t.goals("Frag, was es kostet.")
+            sized(533, 700)
+            const picture = t.picture()
+            tryVerify(() => picture.height === 266)
+            compare(picture.width, 532)
+            compare(t.head().height, 266)
+            const parts = [t.titles()[0], t.name(), t.button("Später weiter"), t.chips()]
+            compare(t.titles().length, 1)
+            let below = t.head().height
+            for (const part of parts) {
+                verify(!inHead(part), "in the head: " + part)
+                verify(part.visible)
+                tryVerify(() => rect(part).y >= below, 1000, "order: " + part)
+                below = rect(part).y + part.height
+            }
+            // From the picture the Tab key goes on to the buttons under it.
+            t.touch().forceActiveFocus()
+            keyClick(Qt.Key_Tab)
+            verify(t.button("Grammatik") === null || t.button("Grammatik").activeFocus)
+            verify(t.button("Grammatik") !== null || t.button("Später weiter").activeFocus)
+        }
+
+        function test_narrow_the_face_stands_left_with_title_and_name() {
+            t.talkAt("cafe")
+            sized(533, 700)
+            const face = t.stageFace()
+            tryVerify(() => face.height === 210)
+            compare(face.width, 210)
+            compare(rect(face).x, 0)
+            compare(rect(face).y, 0)
+            verify(inHead(t.titles()[0]))
+            verify(rect(t.titles()[0]).x >= face.width)
+            verify(rect(t.name()).x >= face.width)
+            verify(!inHead(t.button("Später weiter")))
+            verify(t.head().height <= t.page.height / 2)
+        }
+
+        function test_name_and_role_stand_beside_a_drawn_place() {
+            t.talkAt("konbini")
+            sized(1000, 700)
+            const stage = t.stage()
+            compare(t.picture().who, "kasse")
+            verify(!t.stageFace().visible)
+            verify(t.find(i => i.objectName === "stageStrip") === null)
+            tryVerify(() => t.find(i => i.text === "Kasse" && i.visible) !== null)
             t.conv.turns = t.lines("happy")
-            compare(picture.mood, "happy")
+            compare(t.picture().mood, "happy")
             compare(stage.Accessible.name, "Yamada, Kasse, freut sich")
-            verify(picture.Accessible.ignored)
+            verify(t.picture().Accessible.ignored)
         }
 
-        function test_the_picture_is_flat_on_a_low_page_and_never_cuts_the_face_data() {
-            return [{ tag: "tall page", pageHeight: 2000 }, { tag: "low page", pageHeight: 400 }]
-        }
-        function test_the_picture_is_flat_on_a_low_page_and_never_cuts_the_face(data) {
+        function test_the_title_shows_once_also_when_the_placement_is_over() {
             t.talkAt("konbini")
-            const stage = t.stage()
-            const picture = t.picture()
-            stage.pageHeight = data.pageHeight
-            // The page's width first: the margins of a face alone go with the wide picture.
-            tryCompare(stage, "width", t.page.width)
-            tryCompare(picture, "height", Math.floor(Math.min(stage.width / 3, data.pageHeight * 0.36)))
-            tryCompare(stage, "height", picture.height)
-            verify(picture.width <= stage.width)
-            // The face takes 66 of the 240 dots' width.
-            verify(picture.height * 240 >= picture.width * 66, picture.width + " x " + picture.height)
+            t.conv.goals = t.goals("Frag, was es kostet.")
+            sized(1000, 700)
+            compare(t.titles().length, 1)
+            t.conv.placementAsk = true
+            tryVerify(() => !t.picture().visible)
+            compare(t.titles().length, 1)
+            verify(!t.name().visible)
+            verify(!t.chips().visible)
+            verify(t.button("Später weiter") === null)
         }
 
-        function test_name_and_role_keep_off_the_face() {
+        function test_goals_are_never_cut_off_data() {
+            return [{ tag: "wide", width: 1000, height: 700, wraps: true }, { tag: "very tall", width: 1000, height: 1400, wraps: true },
+                    // Below into the page: there the goal fits on one line.
+                    { tag: "low", width: 700, height: 520, wraps: false }, { tag: "narrowest", width: 533, height: 700, wraps: true },
+                    { tag: "1000x700 at 160 %", width: 625, height: 437, wraps: true }]
+        }
+        function test_goals_are_never_cut_off(data) {
             t.talkAt("konbini")
-            const picture = t.picture()
-            const strip = t.strip()
-            tryVerify(() => strip.width > 0)
-            // The face ends at dot 86 of 240.
-            verify(strip.x >= picture.width * 86 / 240, strip.x + " of " + picture.width)
-            compare(strip.y + strip.height, picture.height)
+            t.conv.goals = t.goals(t.longGoal)
+            sized(data.width, data.height)
+            const chips = t.chips()
+            tryVerify(() => chips.visible && chips.width > 0 && chips.height > 0)
+            const steps = () => Tree.findAll(chips, i => i.named !== undefined && i.signSize !== undefined)
+            const labelOf = step => Tree.find(step, i => i.text !== undefined && i.text.toUpperCase().indexOf("KIMURA") >= 0)
+            tryVerify(() => steps().length === 4 && steps().every(s => s.width > 0))
+            // Every goal in words, one below the other; a long one breaks into lines.
+            tryVerify(() => steps().every(s => labelOf(s).visible && (labelOf(s).lineCount > 1) === data.wraps), 1000, "a goal without its text")
+            let below = 0
+            for (const step of steps()) {
+                const label = labelOf(step)
+                const at = step.mapToItem(chips, 0, 0)
+                compare(at.x, 0)
+                verify(at.y >= below, "steps overlap")
+                below = at.y + step.height
+                compare(step.width, chips.width)
+                verify(!label.truncated && label.x + label.width <= step.width, "label cut")
+                verify(label.y + label.height <= step.height, "label too high")
+            }
+            tryVerify(() => chips.height >= below)
+            // Inside their parent, so nothing overlaps what follows.
+            tryVerify(() => chips.parent.height >= chips.height)
+            verify(t.head().height <= data.height / 2, "head " + t.head().height)
+        }
+
+        function test_goals_leave_a_head_too_low_for_them() {
+            t.talkAt("konbini")
+            t.conv.goals = t.goals(t.longGoal)
+            sized(1000, 1400)
+            tryVerify(() => inHead(t.chips()))
+            sized(1000, 360)
+            tryVerify(() => !inHead(t.chips()))
+            verify(t.chips().visible)
+            compare(t.titles().length, 1)
         }
 
         function test_the_picture_moves_only_where_it_may_data() {

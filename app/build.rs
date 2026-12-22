@@ -34,6 +34,7 @@ fn main() {
         "qml/GoalChips.qml",
         "qml/Face.qml",
         "qml/CharacterStage.qml",
+        "qml/TalkHead.qml",
         "qml/CharacterHead.qml",
         "qml/ListenAids.qml",
         "qml/LeaveDialog.qml",
