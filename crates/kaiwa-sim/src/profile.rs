@@ -110,6 +110,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "emi_srs_keigo" => srs_keigo(root),
         "hinnerk_own_profile" => own_profile(root),
         "jonas_sick_pause" => sick_pause(),
+        "mara_path_way" => crate::pathway::check(root),
         _ => return None,
     };
     Some(match r {

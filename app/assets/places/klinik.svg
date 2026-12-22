@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80" width="160" height="80">
+<!-- Kaiwa place "klinik" (/LF119/). Kante palette only: bg-void #141312, bg-hard #1d2021, bg1 #3c3836, cyan-bright #5ccfc4, fg1 #ebdbb2, red-bright #fb4934. -->
+<rect x="0" y="0" width="160" height="80" fill="#141312"/><rect x="24" y="22" width="112" height="58" fill="#3c3836"/><rect x="24" y="22" width="112" height="8" fill="#ebdbb2"/><rect x="72" y="34" width="16" height="32" fill="#fb4934"/><rect x="64" y="42" width="32" height="16" fill="#fb4934"/><rect x="36" y="36" width="16" height="18" fill="#5ccfc4" opacity=".4"/><rect x="108" y="36" width="16" height="18" fill="#5ccfc4" opacity=".4"/><rect x="36" y="64" width="20" height="16" fill="#1d2021"/><rect x="104" y="64" width="20" height="16" fill="#1d2021"/>
+</svg>
