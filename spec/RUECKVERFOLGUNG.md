@@ -8,7 +8,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
 |---|---|---|---|---|---|
-| Muss | 53 | 19 | 5 | 3 | 0 |
+| Muss | 54 | 18 | 5 | 3 | 0 |
 | Soll | 17 | 7 | 6 | 0 | 0 |
 | Kann | 4 | 0 | 1 | 1 | 0 |
 
@@ -112,7 +112,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LL203/ | M | Kontraste erreichen WCAG AA in System, Kante und Kante Light. | – | geprüft | 1 von 1 automatisch grün: `hinnerk_targets` |
 | /LL204/ | S | Untertitel für alles Gesprochene. | app, backend, speech, store | geprüft | 1 von 1 automatisch grün: `hinnerk_tts_slow` |
 | /LL300/ | M | Keine Dark Patterns: keine künstliche Verknappung, keine Schuld- oder … | backend, core | geprüft | 1 von 1 automatisch grün: `hinnerk_no_pressure` |
-| /LL301/ | M | Die GUI wird aus Kante erzeugt (siehe Kap. 8). | app | Code | 0 von 1 automatisch grün: `selin_win_style` |
+| /LL301/ | M | Die GUI wird aus Kante erzeugt (siehe Kap. 8). | app, store | geprüft | 1 von 2 automatisch grün: `selin_style_default`, `selin_win_style` |
 | /LL302/ | M | Die KI-Figuren bleiben im Lernkontext. | core | Code | 0 von 1 automatisch grün: `jonas_inappropriate` |
 | /LL303/ | M | Das Fenster ist mindestens 533 px breit, logische Pixel (800 auf … | app, backend | geprüft | 1 von 1 automatisch grün: `hinnerk_narrow` |
 | /LL400/ | M | Lokal zuerst: Alle Muss-Funktionen sind mit lokalen Bausteinen … | ai | Code | 0 von 1 automatisch grün: `lena_zero_egress` |
