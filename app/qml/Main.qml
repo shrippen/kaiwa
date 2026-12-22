@@ -91,11 +91,22 @@ Kirigami.ApplicationWindow {
 
     // The page is made here, under an item: the stack would make it under a plain object, and
     // Qt warns that the graphical object is not in the scene. It is gone with the pop (`done`).
+    // The one voice for the sentence cards, the words and the review: a second `Hearing` would
+    // load the model again and speak over the first. It goes after the profile's idle time
+    // (/LL012/), as the conversation's does.
+    Hearing {
+        id: hearing
+    }
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: hearing.idle()
+    }
+
     function pushTalk(props) {
-        // Whichever page started it: a talk holds the voice, the start page's cards do not.
-        if (startLoader.item) {
-            startLoader.item.release()
-        }
+        // Whichever page started it: a talk holds the voice, the pages' listening does not (/LF510/).
+        hearing.release()
         pageStack.push(talkPage.createObject(pageStack, props))
     }
 
@@ -196,6 +207,7 @@ Kirigami.ApplicationWindow {
                 asynchronous: tabs.currentIndex !== 0
                 sourceComponent: StartPage {
                     kaiwa: root.app
+                    hearing: hearing
                     onTalk: function (scenario, resume) { root.talk(scenario, resume) }
                     onShowTab: function (view) { kaiwa.openReview(""); tabs.currentIndex = root.views.indexOf(view) }
                     onPlace: root.place()
@@ -215,6 +227,7 @@ Kirigami.ApplicationWindow {
                 asynchronous: tabs.currentIndex !== 2
                 sourceComponent: ReviewPage {
                     kaiwa: root.app
+                    hearing: hearing
                     onShowTab: function (view) { tabs.currentIndex = root.views.indexOf(view) }
                     onStartTalk: function (scenario) { root.talk(scenario, false) }
                 }
@@ -224,6 +237,7 @@ Kirigami.ApplicationWindow {
                 asynchronous: tabs.currentIndex !== 3
                 sourceComponent: WordsPage {
                     kaiwa: root.app
+                    hearing: hearing
                     onReviewStarted: tabs.currentIndex = root.views.indexOf("review")
                 }
             }

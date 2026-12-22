@@ -20,6 +20,8 @@ QQC2.ScrollView {
     /** Start a talk (the result's "Gespräch starten"). */
     signal startTalk(string scenario)
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
+    // The app's one `Hearing` (Main.qml): what is said, and the note when it cannot be.
+    required property var hearing
 
     readonly property var items: kaiwa.review.length > 0 ? JSON.parse(kaiwa.review) : []
     // {"done", "right", "left", "total", "finished"}: today's round, counted by the backend.
@@ -209,6 +211,14 @@ QQC2.ScrollView {
                     color: KanteStyle.mutedTextColor
                 }
                 KanteButton {
+                    objectName: "listen"
+                    Layout.alignment: Qt.AlignHCenter
+                    size: KanteButton.Size.Small
+                    emphasis: KanteButton.Emphasis.Quiet
+                    text: page.t("Anhören", "Listen")
+                    onClicked: hearing.say(page.current.markup, page.current.voice)
+                }
+                KanteButton {
                     objectName: "showAnswer"
                     Layout.alignment: Qt.AlignHCenter
                     visible: page.meaning.length > 0 && !page.shown
@@ -374,6 +384,18 @@ QQC2.ScrollView {
                     onClicked: page.kaiwa.answerReview(page.current.text, "", false)
                 }
             }
+        }
+
+        QQC2.Label {
+            objectName: "hearNote"
+            visible: hearing.note.length > 0
+            Layout.fillWidth: true
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.rightMargin: KanteStyle.unit(18)
+            text: hearing.note
+            wrapMode: Text.Wrap
+            font: KanteStyle.smallFont
+            color: KanteStyle.mutedTextColor
         }
 
         KanteCallout {

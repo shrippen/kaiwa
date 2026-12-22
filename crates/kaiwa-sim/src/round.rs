@@ -97,6 +97,20 @@ fn find_ways(all: &Value, find: impl Fn(&str) -> Result<Value>) -> Result<Vec<St
     Ok(found)
 }
 
+/// "Anhören" (/LF611/): the items of the words list or the review without text or voice to say.
+fn unheard(words: &serde_json::Value, due: &serde_json::Value) -> Option<String> {
+    let said = |v: &serde_json::Value| {
+        let (m, voice) = (v["markup"].as_str(), v["voice"].as_str());
+        m.is_some_and(|m| !m.is_empty()) && voice.is_some_and(|v| !v.is_empty())
+    };
+    let rows = words["rows"].as_array().into_iter().flatten();
+    let silent = rows
+        .chain(due.as_array().into_iter().flatten())
+        .filter(|r| !said(r))
+        .count();
+    (silent > 0).then(|| format!("{silent} items have no markup or voice to hear"))
+}
+
 /// /LF611/, F-7: the words page lists every word of the review; firm and unsure split them
 /// without remainder; a search finds a word by its kanji, its kana and its meaning; "review
 /// these" starts a round of exactly the shown words, which counts only them (and leaves the
@@ -125,7 +139,9 @@ pub fn words(root: &Path) -> Result<Option<String>> {
     let first = names[0].clone();
     let hit = texts(&find("all", &first)?);
     let n = b.review_these(now, "all", &first)?;
-    let round = texts(&json!({ "rows": views::review(&b, now, 50)? }));
+    let due = views::review(&b, now, 50)?;
+    found.extend(unheard(&all, &due));
+    let round = texts(&json!({ "rows": due }));
     found.extend(
         (round != hit || n != hit.len())
             .then(|| format!("the round holds {round:?}, the search showed {hit:?}")),

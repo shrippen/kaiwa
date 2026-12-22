@@ -17,8 +17,8 @@ QQC2.ScrollView {
     signal showTab(string view)
     signal place()
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
-    // Every talk loads its own voice (Main.pushTalk); the cards' goes (/LF510/).
-    function release() { dayCards.release() }
+    // The app's one `Hearing` (Main.qml), for the sentence cards.
+    required property var hearing
 
     readonly property var today: kaiwa.today.length > 0 ? JSON.parse(kaiwa.today) : ({})
     readonly property bool compact: applicationWindow().compact
@@ -200,6 +200,7 @@ QQC2.ScrollView {
                     id: dayCards
                     Layout.fillWidth: true
                     kaiwa: page.kaiwa
+                    hearing: page.hearing
                     info: page.today.cards || undefined
                 }
 

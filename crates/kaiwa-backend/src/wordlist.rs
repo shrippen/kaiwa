@@ -59,8 +59,8 @@ fn select(
 }
 
 /// The words page: {"filters": ["all", "unsure", "sure"], "rows": [{"text", "markup", "meaning",
-/// "sure", "lastSure", "kind"}]}; `lastSure` is an ISO date, empty when the word was never
-/// firm. `filter` is one of `filters`.
+/// "sure", "lastSure", "kind", "voice"}]}; `lastSure` is an ISO date, empty when the word was
+/// never firm; `markup` and `voice` are what "Anhören" says (/LF611/). `filter` is one of `filters`.
 pub fn words(st: &Backend, now: Moment, filter: &str, query: &str) -> anyhow::Result<Value> {
     words_in(st, &kaiwa_lang::dictionary_path(), now, filter, query)
 }
@@ -86,6 +86,7 @@ pub fn words_in(
                     "sure": e.item.is_sure(now),
                     "lastSure": e.item.last_sure().map(|d| d.iso()).unwrap_or_default(),
                     "kind": e.item.kind,
+                    "voice": crate::daily::DEFAULT_VOICE,
                 })
             })
             .collect(),
@@ -171,6 +172,10 @@ mod tests {
         assert_eq!(rows[0]["lastSure"], now.day().iso());
         assert_eq!(rows[1]["lastSure"], "", "never firm: no date");
         assert!(rows[0]["markup"].as_str().unwrap().contains("{学校|"));
+        for r in rows.as_array().unwrap() {
+            assert!(!r["markup"].as_str().unwrap().is_empty());
+            assert_eq!(r["voice"], crate::daily::DEFAULT_VOICE, "{r}");
+        }
     }
 
     #[test]

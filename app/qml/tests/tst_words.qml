@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import org.shrippen.kaiwa
 import "tree.js" as Tree
 
 // "Deine Wörter" (WordsPage.qml, /LF611/, F-7): search and filter ask the backend and the list
@@ -13,10 +14,12 @@ Item {
 
     PageWindow { id: appWindow }
     Component { id: appObject; AppObject { } }
+    // The one Hearing of the app (Main.qml), handed to every page.
+    Hearing { id: shared }
 
     readonly property var all: [
-        { text: "学校", markup: "{学校|がっこう}", meaning: "Schule", sure: true, lastSure: "2026-12-18", kind: "word" },
-        { text: "先生", markup: "{先生|せんせい}", meaning: "Lehrer", sure: false, lastSure: "", kind: "word" }
+        { text: "学校", markup: "{学校|がっこう}", meaning: "Schule", sure: true, lastSure: "2026-12-18", kind: "word", voice: "jf_tebukuro" },
+        { text: "先生", markup: "{先生|せんせい}", meaning: "Lehrer", sure: false, lastSure: "", kind: "word", voice: "jf_tebukuro" }
     ]
 
     TestCase {
@@ -25,7 +28,7 @@ Item {
 
         function page(rows) {
             const kaiwa = createTemporaryObject(appObject, root)
-            const p = createTemporaryObject(appWindow.words, root, { kaiwa: kaiwa, width: root.width, height: root.height })
+            const p = createTemporaryObject(appWindow.words, root, { kaiwa: kaiwa, hearing: shared, width: root.width, height: root.height })
             p.book.list = JSON.stringify({ filters: ["all", "unsure", "sure"], rows: rows })
             return p
         }
@@ -41,6 +44,21 @@ Item {
         function test_it_asks_for_all_words_when_shown() {
             const p = page(root.all)
             compare(p.book.last("find"), ["all", ""])
+        }
+
+        function test_listening_says_the_row_with_its_voice() {
+            const p = page(root.all)
+            const buttons = Tree.findAll(p, n => n.objectName === "listen")
+            compare(buttons.length, 2)
+            compare(buttons[0].text, "Anhören")
+            buttons[1].clicked()
+            const stub = shared
+            compare(stub.calls, [["{先生|せんせい}", "jf_tebukuro"]])
+        }
+
+        function test_the_page_uses_the_hearing_it_is_given() {
+            const p = page(root.all)
+            verify(p.hearing === shared)
         }
 
         function test_the_rows_show_the_last_firm_day() {
