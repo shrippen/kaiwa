@@ -21,6 +21,8 @@ const PANEL: u8 = 8;
 // Phases: where it starts to stand, to leave, and is gone.
 const STANDING: f64 = 3.4;
 const LEAVING: f64 = 12.0;
+// How near its face comes before it halts, already outside the picture.
+const HALT_NEAR: f64 = 0.08;
 const GONE: f64 = 15.6;
 // Resting phases: at the platform, and far away.
 const AT_PLATFORM: f64 = 8.0;
@@ -62,7 +64,7 @@ impl Train {
             (false, false) => (3.5 + (e - 7.0) * 0.6).min(AT_PLATFORM),
         };
         let near = if phase < STANDING {
-            1.0 - 0.92 * (1.0 - (1.0 - phase / STANDING).powi(2))
+            1.0 - (1.0 - HALT_NEAR) * (1.0 - (1.0 - phase / STANDING).powi(2))
         } else {
             0.02
         };
@@ -87,7 +89,7 @@ impl Train {
     // How far its picture has moved along.
     pub(super) fn run(&self) -> f64 {
         if self.phase < STANDING {
-            return self.near;
+            return self.near - HALT_NEAR;
         }
         if self.phase > LEAVING {
             return self.far - 1.0;

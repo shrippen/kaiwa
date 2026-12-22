@@ -364,6 +364,11 @@ fn large_events_are_seldom_and_wait_for_silence() {
     }
 }
 
+fn changed_dots(before: &[u8], after: &[u8]) -> usize {
+    let dots = before.chunks(4).zip(after.chunks(4));
+    dots.filter(|(a, b)| a != b).count()
+}
+
 // The steps at which an event begins or ends within the first minutes, with its name.
 fn changes(place: PlaceId) -> Vec<(u32, &'static str)> {
     const STEPS: u32 = 150 * 30;
@@ -394,14 +399,31 @@ fn events_begin_and_end_softly() {
             run(&mut s, 1, Cue::default());
             done = step + 1;
             let after = frame(&mut s);
-            let dots = before.chunks(4).zip(after.chunks(4));
-            let changed = dots.filter(|(a, b)| a != b).count();
+            let changed = changed_dots(&before, &after);
             if changed > JUMP {
                 jumps.push((place, name, step, changed));
             }
         }
     }
     assert!(jumps.is_empty(), "{jumps:?}");
+}
+
+// Windows and passengers keep their places when the train comes to a halt.
+#[test]
+fn the_train_stops_without_a_jump() {
+    // The second event brings it in; it halts 6.8 s later.
+    const HALT: u32 = 1888 + 204;
+    const MOVING: usize = 1000;
+    let mut s = stage(PlaceId::Bahnhof, TimeOfDay::Night);
+    run(&mut s, HALT - 10, Cue::default());
+    let mut before = frame(&mut s);
+    for step in HALT - 10..HALT + 10 {
+        run(&mut s, 1, Cue::default());
+        let after = frame(&mut s);
+        let changed = changed_dots(&before, &after);
+        assert!(changed < MOVING, "step {step}: {changed} dots");
+        before = after;
+    }
 }
 
 #[test]
