@@ -112,7 +112,7 @@ done
 
 # Typing Japanese reaches a text field intact (the dialog is closed first).
 "$s1/qa" press --role "page tab" Heute > /dev/null 2>&1
-"$s1/qa" press "Gespräch starten" > /dev/null 2>&1
+"$s1/qa" press "Hineingehen" > /dev/null 2>&1
 "$s1/qa" wait --role text "Deine Antwort" > /dev/null 2>&1 || fail "no answer field"
 # Click the middle of the field, wherever the page puts it.
 box=$("$s1/qa" find --role text "Deine Antwort" 2> /dev/null | head -1 \
