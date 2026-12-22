@@ -2,7 +2,7 @@
 
 So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF118/, /LF119/). Beschlossen vom Eigentümer am 22.12.2026.
 
-**Stand:** Das ist das Soll. Die App zeigt noch flache Gesichter und flache Ortsbilder; der Umbau läuft. Die beiden Bilder unten sind Entwürfe, keine Screenshots. Wo dieses Konzept über das Lastenheft hinausgeht (Stil „flach“, drei Stimmungen, Größe des Ortsbilds), ändert der PR das Lastenheft, der es baut.
+**Stand:** Das ist das Soll. Die App zeigt flache Ortsbilder und noch keine Gesichter; der Umbau läuft. Die beiden Bilder unten sind Entwürfe, keine Screenshots. Wo dieses Konzept über das Lastenheft hinausgeht (Stil „flach“, Farben, SVG als Format, Größe des Ortsbilds), ändert der PR das Lastenheft, der es baut.
 
 ## Leitsatz
 
@@ -14,7 +14,7 @@ So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF
 
 ## Stil „Ladenlicht“
 
-- **Raster:** 240 × 120 Bildpunkte, ganzzahlig oder ohne Weichzeichnen vergrößert. Ein Punkt ist überall gleich groß, bei Figur, Ort und Schrift.
+- **Raster:** 240 × 120 Bildpunkte, ein Raster für Figur, Ort und Schrift. Vergrößert wird ohne Weichzeichnen; bei krummen Fenstergrößen dürfen sich Punkte um höchstens ein Bildschirmpixel unterscheiden.
 - **Farben:** aus der Kante-Palette, dazu Haut, Holz und Himmel. Sieben Helligkeitsstufen, Übergänge gerastert.
 - **Keine Umrisslinien.** Formen trennen sich durch Hell und Dunkel; um die Figur liegt ein schmaler warmer Lichtsaum.
 - **Licht:** Jeder Ort hat eine feste Tageszeit. Sie färbt Himmel, Schatten und Lichtsaum.
