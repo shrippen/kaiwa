@@ -138,6 +138,7 @@ KanteTabStaff 1.0 KanteTabStaff.qml
 KanteTableHeader 1.0 KanteTableHeader.qml
 KanteTagPicker 1.0 KanteTagPicker.qml
 KanteTalkButton 1.0 KanteTalkButton.qml
+KanteTalkRound 1.0 KanteTalkRound.qml
 KanteTechniqueMark 1.0 KanteTechniqueMark.qml
 KanteTextArea 1.0 KanteTextArea.qml
 KanteTextField 1.0 KanteTextField.qml

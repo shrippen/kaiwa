@@ -145,6 +145,7 @@
   <file>Kante/KanteTableHeader.qml</file>
   <file>Kante/KanteTagPicker.qml</file>
   <file>Kante/KanteTalkButton.qml</file>
+  <file>Kante/KanteTalkRound.qml</file>
   <file>Kante/KanteTechniqueMark.qml</file>
   <file>Kante/KanteTextArea.qml</file>
   <file>Kante/KanteTextField.qml</file>
