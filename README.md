@@ -18,6 +18,7 @@ Voraussetzungen und Sprachmodell: [app/README.md](app/README.md).
 - [Stand und Übergabe](spec/STAND.md): was da ist, was offen ist, Lessons learned
 - [Roadmap](ROADMAP.md)
 - [Lastenheft](spec/LASTENHEFT.md)
+- [Gestaltung der Figuren und Orte](spec/GESTALTUNG.md)
 - [QA-Personas](qa/README.md)
 
 Lizenz: [MIT](LICENSE). Sprachdaten (JMdict, KANJIDIC2 u. a.) stehen unter eigenen Lizenzen, siehe `NOTICE`.
