@@ -102,9 +102,9 @@ Kirigami.ScrollablePage {
         CharacterStage {
             talk: conv; turns: page.turns; shown: !page.placementOver; lang: page.lang
             pageHeight: page.height; pageWidth: page.width
-            // Its edges line up with the talk below.
-            Layout.fillWidth: true; Layout.margins: KanteStyle.unit(10)
-            Layout.leftMargin: page.leftPadding; Layout.rightMargin: page.rightPadding
+            // A drawn place spans the page; a face alone lines up with the talk below.
+            Layout.fillWidth: true; Layout.margins: wide ? 0 : KanteStyle.unit(10)
+            Layout.leftMargin: wide ? 0 : page.leftPadding; Layout.rightMargin: wide ? 0 : page.rightPadding
         }
     }
 

@@ -48,6 +48,21 @@ pub(crate) enum PlaceId {
 }
 
 impl PlaceId {
+    /// The place a scenario names, `None` where none is drawn yet.
+    pub(crate) fn from_name(name: &str) -> Option<PlaceId> {
+        match name {
+            "konbini" => Some(PlaceId::Konbini),
+            _ => None,
+        }
+    }
+
+    /// The time of day the place is seen at.
+    pub(crate) fn time(self) -> TimeOfDay {
+        match self {
+            PlaceId::Konbini => TimeOfDay::Night,
+        }
+    }
+
     fn get(self) -> &'static places::Place {
         match self {
             PlaceId::Konbini => &places::konbini::KONBINI,

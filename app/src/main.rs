@@ -11,9 +11,10 @@ mod conversation;
 mod hearing;
 mod memory;
 mod mic;
-// Not shown yet: the QML side comes next.
+// The engine offers more than the pages use yet (reveal, visemes).
 #[allow(dead_code, unused_imports)]
 mod pixel;
+mod pixelview;
 mod state;
 mod util;
 mod wordbook;

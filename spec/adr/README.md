@@ -20,3 +20,4 @@ Offene Punkte tragen eine Frage-ID (`F-xx`) aus dem jeweiligen Fragenpaket. Die 
 | [008](008-plasmoid-backend.md) | Backend für App und Plasmoid | Angenommen | Dienst `kaiwad` (D-Bus), dünner Client im Plasmoid; nur über Pakete |
 | [009](009-curriculum-format.md) | Curriculum-Format v2 | Angenommen (Q-04, Q-07) | eine Datei je Stufe, Gesamtgraph; Grammatik-Katalog `data/grammar/`; Stufe „N5 · A1“ |
 | [010](010-sync.md) | Sync zwischen Geräten | Angenommen | Journal der Handlungen, neu gefaltet durch dieselben Befehle; eine `age`-Datei je Gerät in Ordner oder WebDAV |
+| [011](011-pixel-zeichnen.md) | Figuren und Orte zeichnen | Angenommen | Rust-Engine `app/src/pixel` als QML-Elemente |
