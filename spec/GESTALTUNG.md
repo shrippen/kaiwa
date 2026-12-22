@@ -8,9 +8,9 @@ So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF
 
 **Jeder Ort ist ein kleines Diorama, jede Figur jemand, dem man gern gegenübersitzt.** Ein Ort muss auch ohne Figur schön und vollständig sein: Man möchte hinsehen und entdeckt etwas. Figur und Ort sind aus einem Guss gezeichnet und stehen im selben Licht.
 
-![Die zwölf Orte ohne Figur](gestaltung/orte.png)
+![Die vierzehn Orte ohne Figur](gestaltung/orte.png)
 
-*Von links oben: Straße, Restaurant, Unterkunft, Matsuri, Konbini, Zuhause, Klassenzimmer, Laden, Café, Bahnhof, Klinik, Büro.*
+*Von links oben: Straße, Restaurant, Unterkunft, Matsuri, Konbini, Zuhause, Klassenzimmer, Laden, Café, Bahnhof, Klinik, Büro, Kleidergeschäft, Izakaya.*
 
 ## Stil „Ladenlicht“
 
@@ -40,7 +40,7 @@ So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF
 
 ### Die Menschen im Hintergrund
 
-Sie sind gezeichnet wie die Figuren: Gesicht, Haare, Kleidung, Hände. Jeder tut etwas (kochen, zahlen, schreiben, warten). Ihre Größe folgt der Entfernung. Niemand steht nur herum, niemand läuft auf die Figur zu.
+Sie sind gezeichnet wie die Figuren: Gesicht, Haare, Kleidung, Hände. Jeder tut etwas (kochen, zahlen, schreiben, warten). Ihre Größe folgt der Entfernung. Niemand steht nur herum, niemand läuft auf die Figur zu. Wer spricht, steht nicht zugleich im Hintergrund; dort vertritt ihn jemand anderes.
 
 ### Platz für die Figur
 
@@ -67,7 +67,7 @@ Die Figur steht links und verdeckt etwa das zweite und dritte Achtel der Breite 
 
 ## Figuren
 
-![Die zwölf Orte mit Figur](gestaltung/figuren.png)
+![Die vierzehn Orte mit Figur](gestaltung/figuren.png)
 
 - **Bildausschnitt:** Kopf und Schultern, fast so hoch wie das Bild. Das Gesicht ist der hellste, ruhigste Teil.
 - **Wiedererkennbar an der Silhouette:** Haarform, ein Merkmal (Brille, Blüte, Bart) und die Kleidung der Rolle. Alter und Körper sind so verschieden wie im Leben.

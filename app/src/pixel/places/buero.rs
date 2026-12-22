@@ -15,6 +15,7 @@ const CAM: Camera = Camera::new([148.0, 36.0], [62.0, 192.0], [6.0, 76.0])
 const WALL_H: i32 = 70;
 const TAU: f64 = std::f64::consts::TAU;
 const COPY_S: f64 = 6.0;
+const FLIGHT_S: f64 = 5.0;
 const SEAT: f64 = 20.0;
 
 pub(in crate::pixel) const BUERO: Place = Place {
@@ -23,6 +24,7 @@ pub(in crate::pixel) const BUERO: Place = Place {
         Secret::new("copy", [164.0, 82.0, 42.0, 38.0]),
         Secret::new("cactus", [138.0, 72.0, 16.0, 18.0]),
         Secret::new("board", [110.0, 10.0, 40.0, 30.0]),
+        Secret::new("plane", [164.0, 70.0, 28.0, 12.0]),
         Secret::new("who", [34.0, 12.0, 52.0, 60.0]),
     ],
     camera: CAM,
@@ -185,6 +187,30 @@ fn live(c: &mut Canvas, scene: &Scene, crowd: &Crowd) {
     furniture(c, scene, crowd);
     let sway = scene.springs.cloth.x * 0.3 + (scene.t * 0.9).sin() * 0.02;
     plant(c, [232.0, 118.0], sway, 1.5);
+    paper_plane(c, scene);
+}
+
+// A paper plane waits on the copier; touched, it flies a round through the office.
+fn paper_plane(c: &mut Canvas, scene: &Scene) {
+    let since = scene.since("plane");
+    let a = if since < FLIGHT_S {
+        since / FLIGHT_S * TAU
+    } else {
+        0.0
+    };
+    let x = 180.0 - (1.0 - a.cos()) * 38.0;
+    let y = 78.0 - a.sin() * 10.0 - (1.0 - a.cos()) * 24.0;
+    // It points where it flies and dips its nose in the turns.
+    let d = if a.sin() < 0.0 { 1.0 } else { -1.0 };
+    let nose = [x + d * 11.0, y + a.cos() * d * 2.0];
+
+    let [u, v] = nose;
+    let wing = [u, v, x - d * 9.0, y - 6.0, x - d * 5.0, y];
+    area(c, &wing, Mat::White, 0.96);
+    let flap = [u, v, x - d * 5.0, y, x - d * 8.0, y + 4.0];
+    area(c, &flap, Mat::White, 0.7);
+    let keel = [u, v, x - d * 5.0, y, x - d * 3.0, y + 6.0];
+    area(c, &keel, Mat::Metal, 0.6);
 }
 
 // Desks, cooler, cactus and copier, the farthest first.
