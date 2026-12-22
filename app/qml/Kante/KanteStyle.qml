@@ -220,6 +220,23 @@ QtObject {
         return "transparent"
     }
     /**
+     * Stripboard colours of a shooting schedule: "int-day" white, "ext-day" yellow, "int-night"
+     * blue, "ext-night" green. Surfaces: fill the whole strip and write on it with `stripInk`
+     * (second line: `stripInkDim`). Always write INT/EXT and day/night on it. Web: `data-strip`.
+     */
+    readonly property var strips: ["int-day", "ext-day", "int-night", "ext-night"]
+    readonly property color stripInk: palette.stripInk
+    readonly property color stripInkDim: palette.stripInkDim
+    function stripColor(name) {
+        switch (name) {
+        case "int-day": return palette.stripIntDay
+        case "ext-day": return palette.stripExtDay
+        case "int-night": return palette.stripIntNight
+        case "ext-night": return palette.stripExtNight
+        }
+        return "transparent"
+    }
+    /**
      * Colour of a name in data (a shape or a track label): a role ("muted", "accent",
      * "focus", "warning", "ground") or a label colour ("blue"); any other name gives the text colour.
      */
