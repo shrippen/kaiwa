@@ -19,6 +19,8 @@ pub mod qobject {
         #[qproperty(QString, review_unit, cxx_name = "reviewUnit")]
         /// That unit as {"id", "title", "due"}; empty when the review is not narrowed.
         #[qproperty(QString, review_scope, cxx_name = "reviewScope")]
+        /// How far today's review round is: {"done", "right", "left", "total", "finished"}.
+        #[qproperty(QString, review_round, cxx_name = "reviewRound")]
         #[qproperty(QString, learner)]
         #[qproperty(QString, stats)]
         #[qproperty(QString, profile)]
@@ -172,6 +174,7 @@ pub struct KaiwaAppRust {
     review: QString,
     review_unit: QString,
     review_scope: QString,
+    review_round: QString,
     learner: QString,
     stats: QString,
     profile: QString,
@@ -195,6 +198,7 @@ impl Default for KaiwaAppRust {
             review: Default::default(),
             review_unit: Default::default(),
             review_scope: Default::default(),
+            review_round: Default::default(),
             learner: Default::default(),
             stats: Default::default(),
             profile: Default::default(),
@@ -272,7 +276,7 @@ impl qobject::KaiwaApp {
         let unit = self.review_unit().to_string();
         let mut failed = None;
         let troubles;
-        let (today, path, review, scope, learner, stats, profile, lang, gam, privacy) = {
+        let (today, path, review, scope, round, learner, stats, profile, lang, gam, privacy) = {
             let st = state();
             troubles = st.take_troubles();
             let p = st.profile().unwrap_or_else(|e| {
@@ -291,6 +295,7 @@ impl qobject::KaiwaApp {
                     true => Ok(serde_json::Value::Null),
                     false => views::review_scope(&st, now, &unit),
                 },
+                st.review_round(now, &unit),
                 views::learner(&st),
                 views::stats(&st, now),
                 views::profile(&st),
@@ -319,6 +324,7 @@ impl qobject::KaiwaApp {
             q(&scope)
         };
         self.as_mut().set_review_scope(scope);
+        self.as_mut().set_review_round(ok(round, &mut failed));
         self.as_mut().set_learner(ok(learner, &mut failed));
         self.as_mut().set_stats(ok(stats, &mut failed));
         // Where the mora check's model belongs and whether it is there (/LF320/, F-08).
@@ -445,6 +451,8 @@ impl qobject::KaiwaApp {
     }
 
     fn open_review(mut self: Pin<&mut Self>, unit: &QString) {
+        // Leaving the result of a finished round ends it.
+        state().close_round(now());
         self.as_mut().set_review_unit(unit.clone());
         self.as_mut().refresh();
     }
