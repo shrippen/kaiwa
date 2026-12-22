@@ -265,8 +265,11 @@ Item {
             const r = page([root.level("N5 · A1", many)], 1000, 700)
             const flick = find(r.page, "pathScroll").contentItem
             tryVerify(() => flick.contentY > 0)
-            const top = at(r, "n5-25").y
-            verify(top >= 0 && top + house(r, "n5-25").height <= flick.height, top + " in " + flick.height)
+            // The tiles lay their words out with the next frames, and the page follows.
+            tryVerify(() => {
+                const top = at(r, "n5-25").y
+                return top >= 0 && top + house(r, "n5-25").height <= flick.height
+            })
             tryVerify(() => picture(r, "n5-25") !== null)
             verify(picture(r, "n5-60") === null)
         }

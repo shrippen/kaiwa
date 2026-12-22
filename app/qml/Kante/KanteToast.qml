@@ -151,7 +151,9 @@ Item {
         anchors.bottom: parent.bottom
         height: 2
         color: toast.tone
-        width: parent.width
+        readonly property real stair: KanteOutline.reach(toast.width, toast.height, KanteStyle.unit(12))
+        x: stair
+        width: parent.width - 2 * stair
         visible: toast.life > 0 && KanteStyle.animate
         transformOrigin: Item.Left
         NumberAnimation on scale {

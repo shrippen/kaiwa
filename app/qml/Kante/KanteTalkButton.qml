@@ -123,8 +123,10 @@ Item {
     Rectangle {
         visible: talk.talkState === KanteTalkButton.State.Error
         anchors.bottom: parent.bottom
-        x: talk.cut
-        width: parent.width - talk.cut
+        // Between the stairs, or beside the bottom-left cut.
+        readonly property real stair: KanteOutline.reach(talk.width, talk.height, talk.cut)
+        x: stair > 0 ? stair : talk.cut
+        width: parent.width - x - stair
         height: KanteStyle.unit(4)
         color: KanteStyle.negativeTextColor
     }

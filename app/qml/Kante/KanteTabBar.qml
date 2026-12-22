@@ -221,6 +221,7 @@ FocusScope {
             fillColor: KanteStyle.accentColor
             visible: tabs.look === KanteTabBar.Look.Notched
             cutTopRight: KanteStyle.chamferSmall
+            steppedSides: KanteOutline.Stepped.Upper
             Behavior on x { NumberAnimation { duration: KanteStyle.animate ? 260 : 0; easing.type: Easing.OutCubic } }
             Behavior on width { NumberAnimation { duration: KanteStyle.animate ? 260 : 0; easing.type: Easing.OutCubic } }
         }
@@ -249,6 +250,7 @@ FocusScope {
                         anchors.fill: parent
                         fillColor: hover.hovered ? KanteStyle.sunkenColor : KanteStyle.cardColor
                         cutTopRight: KanteStyle.chamferSmall
+                        steppedSides: KanteOutline.Stepped.Upper
                         // Shapes entirely outside the flickable are still painted by the software
                         // renderer (it ignores the clip for them): draw only tabs in view.
                         visible: tabs.look === KanteTabBar.Look.Notched && !tab.current && tab.x + tab.width > flick.contentX && tab.x < flick.contentX + flick.width

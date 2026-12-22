@@ -38,6 +38,8 @@ QtObject {
         KanteLight
     }
 
+    enum Corners { Cut, Stepped }
+
     property int kind: KanteStyle.Kind.System
     /** Kante shapes, type and layouts (Kante and Kante Light). */
     readonly property bool active: kind !== KanteStyle.Kind.System
@@ -557,6 +559,9 @@ QtObject {
     /** Text and marks on stageColor (a "No signal" label, a safe-area frame). */
     readonly property color stageTextColor: palette.stageText
 
+    /** How cut surfaces end: the slanted `Cut`, or `Stepped`, a pixel stair on all corners (KanteOutline). */
+    property int corners: KanteStyle.Corners.Cut
+    readonly property int cornerStep: unit(4)
     /** Top-right corner cut of cards (px), scaled with the grid unit; 0 in System. */
     readonly property int chamfer: active ? Math.round(KantePalette.chamfer * Kirigami.Units.gridUnit / 18) : 0
     readonly property int chamferSmall: active ? Math.round(KantePalette.chamferSmall * Kirigami.Units.gridUnit / 18) : 0

@@ -94,6 +94,9 @@ Flow {
         return out
     }
 
+    /** How wide the text is on one line; a Flow's implicit width is the one it wrapped to. */
+    readonly property real lineWidth: Array.from(children).reduce((sum, c) => sum + c.implicitWidth, 0)
+
     readonly property font readingFont: Qt.font({
         family: font.family,
         pointSize: Math.max(6, font.pointSize * readingScale)

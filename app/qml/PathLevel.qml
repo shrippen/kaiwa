@@ -30,7 +30,11 @@ ColumnLayout {
     signal reached()
 
     readonly property var units: levelData.units
-    readonly property int gap: KanteStyle.unit(40)
+    // A house keeps this much around its picture, for the frame of the selection.
+    readonly property int inset: KanteStyle.unit(8)
+    // From picture to picture.
+    readonly property int road: KanteStyle.unit(40)
+    readonly property int gap: road - 2 * inset
 
     function houseOf(state) {
         for (let i = 0; i < houses.count; i++) {
@@ -64,7 +68,9 @@ ColumnLayout {
     GridLayout {
         id: way
         Layout.fillWidth: true
-        Layout.topMargin: KanteStyle.unit(8)
+        // The pictures stand in line with the header.
+        Layout.leftMargin: -level.inset
+        Layout.rightMargin: -level.inset
         columns: level.columns
         columnSpacing: level.gap
         rowSpacing: level.gap
@@ -87,8 +93,10 @@ ColumnLayout {
                 lang: level.lang
                 Layout.row: row
                 Layout.column: back ? level.columns - 1 - step : step
-                Layout.preferredWidth: Math.floor((level.width - (level.columns - 1) * level.gap) / level.columns)
+                Layout.preferredWidth: Math.floor((level.width + 2 * level.inset - (level.columns - 1) * level.gap)
+                                                  / level.columns)
                 Layout.fillHeight: true
+                padding: level.inset
                 Layout.alignment: Qt.AlignTop
                 selected: level.selected === unit.id
                 near: level.inView(y, height, 1)
@@ -101,18 +109,18 @@ ColumnLayout {
                 // Along the row, at the picture's middle.
                 PathRoad {
                     visible: !house.last && !house.turns
-                    x: house.back ? -level.gap : house.width
-                    y: Math.floor((house.width / 2 - height) / 2)
-                    width: level.gap
+                    x: house.back ? level.inset - level.road : house.width - level.inset
+                    y: level.inset + Math.floor((house.availableWidth / 2 - height) / 2)
+                    width: level.road
                     height: dot
                 }
                 // Down at the row's end, below the words.
                 PathRoad {
                     visible: !house.last && house.turns
                     x: Math.floor((house.width - width) / 2)
-                    y: house.implicitHeight
+                    y: house.implicitHeight - level.inset
                     width: dot
-                    height: house.height + level.gap - y
+                    height: house.height + level.gap + level.inset - y
                 }
             }
         }
