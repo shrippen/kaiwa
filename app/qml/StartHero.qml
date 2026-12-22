@@ -31,6 +31,8 @@ Item {
     property real pageHeight: 0
     property real scrolled: 0
     property bool windowActive: Window.active
+    // "Listen" was pressed here, so its note belongs here.
+    property bool asked: false
 
     signal go()
 
@@ -198,7 +200,10 @@ Item {
                 visible: !!hero.waiting
                 text: hero.t("Anhören", "Listen")
                 emphasis: KanteButton.Emphasis.Quiet
-                onClicked: hero.hearing.say(hero.waiting.markup, hero.waiting.voice)
+                onClicked: {
+                    hero.asked = true
+                    hero.hearing.say(hero.waiting.markup, hero.waiting.voice)
+                }
             }
             KanteButton {
                 objectName: "heroGo"
@@ -206,6 +211,16 @@ Item {
                 emphasis: KanteButton.Emphasis.Primary
                 onClicked: hero.go()
             }
+        }
+        // Why nothing is heard, e.g. the voice is not loaded.
+        QQC2.Label {
+            objectName: "heroNote"
+            visible: hero.asked && text.length > 0
+            Layout.fillWidth: true
+            text: hero.hearing.note
+            wrapMode: Text.Wrap
+            font: KanteStyle.smallFont
+            color: KanteStyle.mutedTextColor
         }
     }
 }

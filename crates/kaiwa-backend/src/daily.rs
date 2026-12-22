@@ -1,6 +1,6 @@
 //! What the start page takes from the content in `data/scenarios`: the free-talk topics and,
-//! as "Satz des Tages" and "Wartet auf dich" (/LF607/), a line picked by the day, so the
-//! page shows the same one all day.
+//! as "Satz des Tages" and at the place of the next talk (/LF607/), a line picked by the day,
+//! so the page shows the same one all day.
 
 use kaiwa_core::Lang;
 use kaiwa_core::clock::Moment;

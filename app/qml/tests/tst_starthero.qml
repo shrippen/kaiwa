@@ -36,6 +36,7 @@ Item {
         function init() {
             KanteStyle.motion = true
             shared.calls = []
+            shared.note = ""
         }
 
         function page(view, width, height) {
@@ -97,6 +98,16 @@ Item {
             compare(talks, [["n5-03-a", false]])
             p.kaiwa.lang = "en"
             verify(texts(p).indexOf("Go in") >= 0)
+        }
+
+        function test_a_missing_voice_is_said_at_the_button() {
+            const p = page(view)
+            shared.note = "Die Stimme fehlt."
+            const note = find(p, "heroNote")
+            verify(!note.visible, "nobody asked here")
+            find(p, "heroListen").clicked()
+            verify(note.visible)
+            compare(note.text, "Die Stimme fehlt.")
         }
 
         function test_the_picture_is_whole_data() {

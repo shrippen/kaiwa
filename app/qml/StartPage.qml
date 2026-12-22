@@ -194,7 +194,7 @@ QQC2.ScrollView {
                     }
                 }
 
-                // The sentence of the day and who waits (/LF607/); with or without gamification.
+                // The sentence of the day (/LF607/); with or without gamification.
                 StartCards {
                     id: dayCards
                     Layout.fillWidth: true
