@@ -178,6 +178,12 @@ pub struct Profile {
     /// Where this device syncs (ADR-010); per device. The secrets are in the keyring.
     #[serde(default)]
     pub sync: SyncPlace,
+    /// The Monday on which the review of last week was hidden (/LF612/).
+    #[serde(default)]
+    pub week_hidden: Option<Day>,
+    /// The day the surprise talk was answered (/LF609/).
+    #[serde(default)]
+    pub surprise_used: Option<Day>,
 }
 
 /// The place a device syncs with (ADR-010).
@@ -229,6 +235,8 @@ impl Default for Profile {
             tutor: kaiwa_ai::Tutor::default(),
             microphone: None,
             sync: SyncPlace::None,
+            week_hidden: None,
+            surprise_used: None,
         }
     }
 }

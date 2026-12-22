@@ -161,5 +161,65 @@ Item {
             const grid = Tree.find(p, n => n.hasOwnProperty("columnSpacing") && n.hasOwnProperty("columns"))
             compare(grid.columns, 2)
         }
+
+        // /LF612/: the card shows what the backend gives; a figure that is null is not shown.
+        readonly property var weekReview: ({
+            day: 20443, minutes: 39, newWords: 5, fell: { kind: "particle", text: "Partikel seltener falsch" },
+            line: { name: "田中 · Tanaka", text: "がんばったね！" }
+        })
+
+        function shown(p, name) {
+            const n = Tree.find(p, x => x.objectName === name)
+            return !!n && n.visible
+        }
+
+        function test_last_week_shows_its_figures_and_the_line() {
+            const p = page(Object.assign({}, view, { cards: { weekReview: weekReview } }))
+            const t = texts(p)
+            verify(t.indexOf("Letzte Woche") >= 0, t.join("|"))
+            verify(t.indexOf("39") >= 0 && t.indexOf("5") >= 0)
+            verify(t.indexOf("Partikel seltener falsch") >= 0)
+            verify(t.indexOf("がんばったね！") >= 0)
+            verify(t.indexOf("Ausblenden") >= 0)
+        }
+
+        function test_last_week_leaves_out_a_figure_it_has_not() {
+            const bare = { day: 20443, minutes: 12, newWords: null, fell: null, line: null }
+            const p = page(Object.assign({}, view, { cards: { weekReview: bare } }))
+            verify(shown(p, "weekMinutes"))
+            verify(!shown(p, "weekWords"))
+            verify(!shown(p, "weekFell"))
+            verify(!shown(p, "weekLine"))
+        }
+
+        function test_without_the_review_there_is_no_card() {
+            const p = page(view)
+            verify(!shown(p, "weekMinutes"))
+            verify(texts(p).indexOf("Letzte Woche") < 0)
+        }
+
+        function test_hiding_asks_the_backend() {
+            const p = page(Object.assign({}, view, { cards: { weekReview: weekReview } }))
+            Tree.find(p, n => n.objectName === "weekHide").clicked()
+            compare(p.kaiwa.last("setSetting"), ["weekHidden", "20443"])
+        }
+
+        // /LF609/: the offer names no character; "Antworten" starts the talk it names.
+        function test_the_surprise_names_no_one_and_starts_its_talk() {
+            const p = page(Object.assign({}, view, { cards: { surprise: { talk: "surprise", minutes: 2 } } }))
+            const t = texts(p)
+            verify(t.indexOf("Jemand spricht dich an · 2 min") >= 0, t.join("|"))
+            verify(t.indexOf("aus Einheiten, die du kennst") >= 0)
+            verify(t.indexOf("Antworten") >= 0)
+            const talks = []
+            p.talk.connect((scenario, resume) => talks.push([scenario, resume]))
+            Tree.find(p, n => n.objectName === "surpriseAnswer").clicked()
+            compare(talks, [["surprise", false]])
+        }
+
+        function test_without_an_offer_the_surprise_is_gone() {
+            const p = page(view)
+            verify(!shown(p, "surpriseAnswer"))
+        }
     }
 }
