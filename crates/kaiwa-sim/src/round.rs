@@ -69,10 +69,16 @@ fn texts(v: &Value) -> Vec<String> {
 
 /// A word with a meaning is found by its text, its reading and its meaning; what misses it.
 fn find_ways(all: &Value, find: impl Fn(&str) -> Result<Value>) -> Result<Vec<String>> {
-    let Some(row) = rows(all).into_iter().find(|r| r["meaning"] != "") else {
-        return Ok(vec![
-            "no demo word has a meaning in the dictionary excerpt".into(),
-        ]);
+    let mut found = phrase_meanings(all, &find)?;
+    // A single word: its meaning is the dictionary's.
+    let word =
+        |r: &Value| !kaiwa_backend::lookup::is_phrase(r["text"].as_str().unwrap_or_default());
+    let Some(row) = rows(all)
+        .into_iter()
+        .find(|r| word(r) && r["meaning"] != "")
+    else {
+        found.push("no demo word has a meaning in the dictionary excerpt".into());
+        return Ok(found);
     };
     let text = row["text"].as_str().unwrap_or_default().to_string();
     let reading = kaiwa_lang::words::hiragana(&kaiwa_core::spoken(
@@ -83,7 +89,6 @@ fn find_ways(all: &Value, find: impl Fn(&str) -> Result<Value>) -> Result<Vec<St
         .and_then(|m| m.split(", ").next())
         .unwrap_or_default()
         .to_uppercase();
-    let mut found = Vec::new();
     for (how, query) in [
         ("text", &text),
         ("reading", &reading),
@@ -92,6 +97,46 @@ fn find_ways(all: &Value, find: impl Fn(&str) -> Result<Value>) -> Result<Vec<St
         let hit = texts(&find(query)?);
         found.extend(
             (!hit.contains(&text)).then(|| format!("a search by {how} ({query}) misses {text}")),
+        );
+    }
+    Ok(found)
+}
+
+/// The demo, its phrases translated by the recorded tutor the way a front end asks: one
+/// request at a time (/LF611/, owner 22.12.2026).
+fn demo_with_meanings(now: kaiwa_core::Moment) -> Result<TempBackend> {
+    let b = TempBackend::new("sim-ui-words", true)?;
+    let mut round = b.phrase_round(now)?;
+    while let Some(ask) = round.ask() {
+        if let (_, Some(e)) = b.take_meaning(now, ask.run()) {
+            return Err(anyhow::anyhow!(e));
+        }
+    }
+    Ok(b)
+}
+
+/// /LF611/: every phrase of the list (more than one word) shows a meaning, and a search by
+/// that meaning finds it.
+fn phrase_meanings(all: &Value, find: impl Fn(&str) -> Result<Value>) -> Result<Vec<String>> {
+    let phrases: Vec<Value> = rows(all)
+        .into_iter()
+        .filter(|r| kaiwa_backend::lookup::is_phrase(r["text"].as_str().unwrap_or_default()))
+        .collect();
+    if phrases.is_empty() {
+        return Ok(vec!["the demo has no phrase in its words".into()]);
+    }
+    let mut found = Vec::new();
+    for row in phrases {
+        let text = row["text"].as_str().unwrap_or_default();
+        let meaning = row["meaning"].as_str().unwrap_or_default();
+        if meaning.is_empty() {
+            found.push(format!("the phrase {text} shows no meaning"));
+            continue;
+        }
+        let hit = texts(&find(meaning)?);
+        found.extend(
+            (!hit.iter().any(|t| t == text))
+                .then(|| format!("a search by the meaning ({meaning}) misses {text}")),
         );
     }
     Ok(found)
@@ -119,7 +164,7 @@ fn unheard(words: &serde_json::Value, due: &serde_json::Value) -> Option<String>
 pub fn words(root: &Path) -> Result<Option<String>> {
     let now = kaiwa_backend::now();
     let dict = root.join("data/dict/kaiwa-dict-excerpt.sqlite");
-    let b = TempBackend::new("sim-ui-words", true)?;
+    let b = demo_with_meanings(now)?;
     let find = |filter: &str, query: &str| wordlist::words_in(&b, &dict, now, filter, query);
     let all = find("all", "")?;
     let names = texts(&all);

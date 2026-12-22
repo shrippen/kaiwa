@@ -47,9 +47,15 @@ QQC2.ScrollView {
     }
     onFilterChanged: find()
     onQueryChanged: find()
-    // The words change with every talk: the list is read again when the tab is shown.
-    onVisibleChanged: if (visible) find()
-    Component.onCompleted: find()
+    // The words change with every talk: the list is read again when the tab is shown, and the
+    // tutor translates the phrases without a meaning, one by one, while it is (/LF611/). Leaving
+    // the tab stops the requests.
+    function shown() {
+        find()
+        book.explainPhrases()
+    }
+    onVisibleChanged: if (visible) shown(); else book.stop()
+    Component.onCompleted: if (visible) shown(); else find()
 
     ColumnLayout {
         width: page.availableWidth
@@ -99,6 +105,18 @@ QQC2.ScrollView {
             Layout.leftMargin: KanteStyle.unit(18)
             Layout.rightMargin: KanteStyle.unit(18)
             text: hearing.note
+            wrapMode: Text.Wrap
+            font: KanteStyle.smallFont
+            color: KanteStyle.mutedTextColor
+        }
+
+        QQC2.Label {
+            objectName: "phraseNote"
+            visible: book.note.length > 0
+            Layout.fillWidth: true
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.rightMargin: KanteStyle.unit(18)
+            text: book.note
             wrapMode: Text.Wrap
             font: KanteStyle.smallFont
             color: KanteStyle.mutedTextColor

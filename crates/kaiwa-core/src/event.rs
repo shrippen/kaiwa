@@ -75,6 +75,12 @@ pub enum Event {
     },
     /// The learner deleted what every character remembers (/LF123/).
     ForgotAll,
+    /// The tutor translated a phrase of the word list into `lang` (/LF611/).
+    PhraseMeant {
+        text: String,
+        lang: crate::Lang,
+        meaning: String,
+    },
     /// Back after a break: what is due is spread over the next days (/LF231/).
     BreakSpread,
 }

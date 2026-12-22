@@ -52,6 +52,8 @@ impl Backend {
             StoreError::WrongFormat(_) => ImportError::NotAnExport,
             e => ImportError::Broken(e.to_string()),
         })?;
+        // The profile is another one now: answers on their way are not for it.
+        self.restamp();
         Ok(file)
     }
 }

@@ -23,6 +23,7 @@ mod lastweek;
 pub mod latency;
 pub mod log;
 pub mod lookup;
+pub mod meanings;
 pub mod memory;
 pub mod merge;
 mod mistakes;
@@ -32,6 +33,7 @@ mod path;
 pub mod pause;
 pub mod placing;
 pub mod profiles;
+mod providers;
 pub mod recordings;
 pub mod reminder;
 mod review;
@@ -56,6 +58,7 @@ pub mod words;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use kaiwa_ai::ChatProvider;
@@ -128,6 +131,10 @@ const SCENARIOS: &[&str] = &[
 /// What the recorded tutor says to a sentence it has no answer for.
 #[cfg(any(test, feature = "demo"))]
 const RECORDED_FALLBACK: &str = "すみません、もう一度お願いします。";
+
+/// The recorded translations of the word list's phrases (/LF611/), by phrase and language.
+#[cfg(any(test, feature = "demo"))]
+const PHRASES: &str = include_str!("../../../qa/fixtures/phrases.json");
 
 #[cfg(any(test, feature = "demo"))]
 const FIXTURES: &[(&str, &str)] = &[
@@ -301,6 +308,8 @@ pub fn recorded_tutor(scenario: &str) -> MockProvider {
     fixtures(scenario)
         .and_then(|f| MockProvider::from_json(f).ok())
         .unwrap_or_default()
+        .with_phrases(PHRASES)
+        .expect("qa/fixtures/phrases.json is valid")
         .with_fallback(RECORDED_FALLBACK)
 }
 
@@ -342,12 +351,24 @@ pub struct Backend {
     sync_secrets: Mutex<BTreeMap<&'static str, String>>,
     /// Today's review round (`round.rs`).
     round: Mutex<round::Round>,
+    /// Which profile this is right now ([`Backend::stamp`]).
+    stamp: AtomicU64,
 }
 
 impl Backend {
     /// The profile's file.
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Tells the profile's content from any other: new for each opened profile, after a
+    /// wipe and after an import. What was asked for one stamp is not kept under another.
+    pub(crate) fn stamp(&self) -> u64 {
+        self.stamp.load(Ordering::Relaxed)
+    }
+
+    pub(crate) fn restamp(&self) {
+        self.stamp.store(new_stamp(), Ordering::Relaxed);
     }
 
     /// The curriculum the profile works on.
@@ -465,8 +486,15 @@ impl Backend {
             spare: false,
             sync_secrets: Mutex::default(),
             round: Mutex::default(),
+            stamp: AtomicU64::new(new_stamp()),
         })
     }
+}
+
+/// A number no other profile of this process has had.
+fn new_stamp() -> u64 {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
 /// Where the keys live; tests never touch the real keyring.
@@ -622,46 +650,6 @@ impl Backend {
     /// The keys of this profile.
     pub(crate) fn keys(&self) -> &kaiwa_ai::secrets::Keys {
         &self.keys
-    }
-
-    /// The tutor of the profile (Q-15).
-    pub fn tutor(&self) -> kaiwa_ai::Tutor {
-        self.store.profile().map(|p| p.tutor).unwrap_or_default()
-    }
-
-    /// The tutor's settings as the providers read them, the environment on top (local test).
-    pub fn tutor_env(&self) -> impl Fn(&str) -> Option<String> + use<> {
-        let tutor = self.tutor();
-        move |k: &str| tutor.lookup(|k| std::env::var(k).ok())(k)
-    }
-
-    /// Whether the settings or the environment name a tutor that can be built.
-    pub(crate) fn tutor_set_up(&self) -> bool {
-        kaiwa_ai::provider_from(&self.keys, self.meter.clone(), self.tutor_env())
-            .is_ok_and(|p| p.is_some())
-    }
-
-    /// The tutor for a conversation in `scenario`: the one set up in the settings (or the
-    /// environment). Without one, a demo build replays the recorded answers (`true`); any other
-    /// build says that no tutor is set up.
-    pub fn provider(&self, scenario: &str) -> (Arc<dyn ChatProvider>, bool) {
-        match kaiwa_ai::provider_from(&self.keys, self.meter.clone(), self.tutor_env()) {
-            Ok(Some(p)) => return (p, false),
-            Ok(None) => {}
-            Err(e) => {
-                eprintln!("kaiwa: {e}");
-                self.trouble(Trouble::TutorUnready(e));
-            }
-        }
-        #[cfg(any(test, feature = "demo"))]
-        {
-            (Arc::new(recorded_tutor(scenario)), true)
-        }
-        #[cfg(not(any(test, feature = "demo")))]
-        {
-            let _ = scenario;
-            (Arc::new(kaiwa_ai::NoTutor), false)
-        }
     }
 }
 

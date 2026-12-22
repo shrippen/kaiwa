@@ -88,7 +88,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF608/ | S | Rückblick am Ende eines Gesprächs: die eigenen Sätze, die ohne Hilfe … | – | offen | – |
 | /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_surprise` |
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_progress`, `mara_week_chart` |
-| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_words` |
+| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | ai, app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_words` |
 | /LF612/ | K | Wochenrückblick: Montags zeigt die Startseite eine Karte „Letzte … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_week_review` |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_no_pressure` |
 | /LF700/ | K | Sync zwischen Geräten über eine Ende-zu-Ende-verschlüsselte Datei auf … | app, backend, sync | geprüft | 1 von 1 automatisch grün: `jonas_sync` |
