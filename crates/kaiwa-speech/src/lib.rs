@@ -1,7 +1,8 @@
 //! Speech for Kaiwa: the microphone ([`capture`]), speech recognition ([`stt`],
 //! ReazonSpeech through sherpa-onnx, ADR-002 / H-03) and the character's interim voice
 //! ([`tts`], Kokoro with [`g2p`], H-02) through the speaker ([`playback`]); the mora check
-//! ([`mora`], ADR-005). Models live outside the binary
+//! ([`mora`], ADR-005);
+//! how the mouth moves with that voice ([`mouth`], /LF118/). Models live outside the binary
 //! ([`models`]); the app tells the learner where, when one is missing.
 
 pub mod capture;
@@ -9,6 +10,7 @@ pub mod download;
 pub mod g2p;
 pub mod models;
 pub mod mora;
+pub mod mouth;
 pub mod playback;
 pub mod stt;
 pub mod tts;
@@ -45,6 +47,11 @@ pub trait Synthesizer: Send {
     fn sample_rate(&self) -> u32;
     /// The voice it speaks with.
     fn voice(&self) -> &str;
+    /// The sounds it makes of `text`, for the mouth ([`mouth`]); none where it cannot tell,
+    /// and the mouth then stays closed.
+    fn phonemes(&self, _text: &str) -> String {
+        String::new()
+    }
     /// Speaks with another of its voices from now on (another character); keeps the old one
     /// on an error.
     fn select(&mut self, voice: &str) -> Result<(), SpeechError>;
@@ -65,6 +72,9 @@ impl Synthesizer for tts::Voice {
     }
     fn voice(&self) -> &str {
         self.name()
+    }
+    fn phonemes(&self, text: &str) -> String {
+        tts::Voice::phonemes(self, text)
     }
     fn select(&mut self, voice: &str) -> Result<(), SpeechError> {
         tts::Voice::select(self, voice)
