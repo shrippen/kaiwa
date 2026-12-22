@@ -16,6 +16,8 @@ QQC2.ScrollView {
     signal showTab(int index)
     signal place()
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
+    // Every talk loads its own voice (Main.pushTalk); the cards' goes (/LF510/).
+    function release() { dayCards.release() }
 
     readonly property var today: kaiwa.today.length > 0 ? JSON.parse(kaiwa.today) : ({})
     readonly property bool compact: applicationWindow().compact
@@ -181,11 +183,6 @@ QQC2.ScrollView {
                     Layout.fillWidth: true
                     kaiwa: page.kaiwa
                     info: page.today.cards || undefined
-                }
-                // A talk loads its own voice.
-                Connections {
-                    target: page
-                    function onTalk() { dayCards.release() }
                 }
 
                 // Free talk on a topic (/LF116/), outside the path, at the learner's difficulty.

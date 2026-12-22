@@ -18,6 +18,8 @@ ColumnLayout {
 
     readonly property var sentence: info ? info.sentence : undefined
     readonly property var waiting: info ? info.waiting : undefined
+    // Another sentence comes with a hidden meaning.
+    onSentenceChanged: meaning.visible = false
 
     spacing: KanteStyle.unit(14)
 
@@ -26,12 +28,13 @@ ColumnLayout {
     }
     // A talk loads its own voice; this one goes.
     function release() { hearing.release() }
-    // The voice stays loaded for the next click; it goes after a quiet while.
+    // The voice stays loaded for the next click; it goes after the idle time of the profile
+    // (/LL012/), as the conversation's does.
     Timer {
-        interval: 5 * 60 * 1000
+        interval: 60000
         running: true
         repeat: true
-        onTriggered: if (!hearing.playing) { hearing.release() }
+        onTriggered: hearing.idle()
     }
 
     KanteCard {

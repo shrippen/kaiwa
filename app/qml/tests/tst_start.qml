@@ -113,6 +113,25 @@ Item {
                                  ["では、{質問|しつもん}です。", "jf_a"]])
         }
 
+        function test_a_talk_lets_the_cards_voice_go() {
+            const p = page(cardsView)
+            const stub = Tree.find(p, n => n.hasOwnProperty("calls") && n.hasOwnProperty("note"))
+            compare(stub.releases, 0)
+            p.release()
+            compare(stub.releases, 1)
+        }
+
+        function test_a_new_sentence_hides_the_meaning() {
+            const p = page(cardsView)
+            const meaning = Tree.find(p, n => n.objectName === "sentenceMeaning")
+            Tree.find(p, n => n.objectName === "sentenceMeaningButton").clicked()
+            verify(meaning.visible)
+            p.kaiwa.today = JSON.stringify(Object.assign({}, cardsView, { cards: Object.assign({}, cardsView.cards, {
+                sentence: Object.assign({}, cardsView.cards.sentence, { markup: "{雨|あめ}ですね。", meaning: "Es regnet." }) }) }))
+            verify(!meaning.visible)
+            compare(meaning.text, "Es regnet.")
+        }
+
         function test_the_cards_stay_without_gamification() {
             const p = page(Object.assign({}, cardsView, { gamification: false }))
             verify(Tree.find(p, n => n.objectName === "sentenceText").visible)

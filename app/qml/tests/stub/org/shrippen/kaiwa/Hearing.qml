@@ -6,5 +6,7 @@ QtObject {
     property bool playing: false
     property string note: ""
     function say(markup, voice) { calls = calls.concat([[markup, voice]]) }
-    function release() { }
+    property int releases: 0
+    function release() { releases++ }
+    function idle() { }
 }
