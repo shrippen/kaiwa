@@ -59,12 +59,13 @@ impl Backend {
     }
 }
 
-/// The mistakes of the talks of `week` (first day, day after the last), per kind.
-fn mistakes(talks: &[Talk], week: (Day, Day)) -> BTreeMap<String, u32> {
-    let mut sum: BTreeMap<String, u32> = BTreeMap::new();
+/// The talks of `week` (first day, day after the last) and their mistakes per kind.
+fn mistakes(talks: &[Talk], week: (Day, Day)) -> recap::Mistakes {
+    let mut sum = recap::Mistakes::default();
     for t in talks.iter().filter(|t| t.day >= week.0 && t.day < week.1) {
+        sum.talks += 1;
         for (kind, n) in &t.made {
-            *sum.entry(kind.clone()).or_default() += n;
+            *sum.kinds.entry(kind.clone()).or_default() += n;
         }
     }
     sum

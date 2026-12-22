@@ -11,7 +11,7 @@ use kaiwa_backend::{TempBackend, views};
 use kaiwa_core::clock::{Day, Moment};
 use kaiwa_core::difficulty::Knob;
 use kaiwa_core::progress::DayRecord;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 const DAY_SECS: i64 = 86_400;
 const NOON_SECS: i64 = 12 * 3600;
@@ -169,6 +169,10 @@ fn surprise() -> Result<(), Finding> {
     b.seed().set_learning(&learning)?;
     let offered = offer(&b, now)?;
     ensure(!offered.is_null(), || "no offer with units done".into())?;
+    // Nothing but the talk's kind and length: no scenario, no character.
+    ensure(offered == json!({"talk": "surprise", "minutes": 2}), || {
+        format!("the offer says more than it may: {offered}")
+    })?;
     ensure(offered == offer(&b, now.plus_secs(3600))?, || {
         "the offer changes within a day".into()
     })?;

@@ -36,15 +36,6 @@ QQC2.ScrollView {
             pageTitle: true
         }
 
-        // Last week, on Mondays (/LF612/).
-        StartWeek {
-            Layout.fillWidth: true
-            Layout.leftMargin: KanteStyle.unit(18)
-            Layout.rightMargin: KanteStyle.unit(18)
-            kaiwa: page.kaiwa
-            info: page.today.cards ? page.today.cards.weekReview || undefined : undefined
-        }
-
         // Without a tutor there are no conversations (Q-15): the way to set one up comes first.
         KanteCallout {
             Layout.fillWidth: true
@@ -62,6 +53,15 @@ QQC2.ScrollView {
             text: page.t("Tutor einrichten", "Set up a tutor")
             emphasis: KanteButton.Emphasis.Primary
             onClicked: page.showTab(4)
+        }
+
+        // Last week, on Mondays (/LF612/).
+        StartWeek {
+            Layout.fillWidth: true
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.rightMargin: KanteStyle.unit(18)
+            kaiwa: page.kaiwa
+            info: page.today.cards ? page.today.cards.weekReview || undefined : undefined
         }
 
         // Placement (/LF200/): a short talk that gets harder while it goes well, or start at

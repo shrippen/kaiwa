@@ -10,18 +10,36 @@ use crate::scenario::Register;
 const MONDAY: u32 = 0;
 const WEEK_DAYS: i64 = 7;
 
-/// The kind of mistake that fell most from the week before to the week of the review: the
-/// biggest drop, ties by name. `None` when none fell.
-pub fn fell_most(before: &BTreeMap<String, u32>, week: &BTreeMap<String, u32>) -> Option<String> {
+/// The mistakes of a week's finished talks: how many talks, and the mistakes per kind.
+#[derive(Debug, Default)]
+pub struct Mistakes {
+    pub talks: u32,
+    pub kinds: BTreeMap<String, u32>,
+}
+
+impl Mistakes {
+    /// Mistakes of `kind` per talk; 0 without a talk.
+    fn rate(&self, kind: &str) -> f64 {
+        if self.talks == 0 {
+            return 0.0;
+        }
+        f64::from(self.kinds.get(kind).copied().unwrap_or(0)) / f64::from(self.talks)
+    }
+}
+
+/// The kind of mistake that fell most per talk from the week before to the week of the
+/// review: the biggest drop, ties by name. `None` when none fell or a week had no talk, so a
+/// week with less practice is not praised for fewer mistakes (4 in 5 talks, then 2 in 1).
+pub fn fell_most(before: &Mistakes, week: &Mistakes) -> Option<String> {
+    if before.talks == 0 || week.talks == 0 {
+        return None;
+    }
     before
-        .iter()
-        .filter_map(|(kind, was)| {
-            let now = week.get(kind).copied().unwrap_or(0);
-            was.checked_sub(now)
-                .filter(|drop| *drop > 0)
-                .map(|drop| (drop, kind))
-        })
-        .max_by(|(a, ka), (b, kb)| a.cmp(b).then(kb.cmp(ka)))
+        .kinds
+        .keys()
+        .map(|kind| (before.rate(kind) - week.rate(kind), kind))
+        .filter(|(drop, _)| *drop > 0.0)
+        .max_by(|(a, ka), (b, kb)| a.total_cmp(b).then(kb.cmp(ka)))
         .map(|(_, kind)| kind.clone())
 }
 
@@ -82,12 +100,30 @@ mod tests {
 
     #[test]
     fn the_biggest_drop_wins_and_a_rise_never() {
-        let before = kinds(&[("particle", 5), ("counter", 3), ("polite", 1)]);
-        let week = kinds(&[("particle", 4), ("counter", 0), ("polite", 4)]);
+        let m = |kinds| Mistakes { talks: 1, kinds };
+        let before = m(kinds(&[("particle", 5), ("counter", 3), ("polite", 1)]));
+        let week = m(kinds(&[("particle", 4), ("counter", 0), ("polite", 4)]));
         assert_eq!(fell_most(&before, &week).as_deref(), Some("counter"));
-        let worse = kinds(&[("particle", 6)]);
-        assert_eq!(fell_most(&kinds(&[("particle", 5)]), &worse), None);
-        assert_eq!(fell_most(&kinds(&[]), &kinds(&[("particle", 1)])), None);
+        let worse = m(kinds(&[("particle", 6)]));
+        assert_eq!(fell_most(&m(kinds(&[("particle", 5)])), &worse), None);
+        assert_eq!(
+            fell_most(&m(kinds(&[])), &m(kinds(&[("particle", 1)]))),
+            None
+        );
+    }
+
+    #[test]
+    fn fewer_mistakes_in_fewer_talks_is_no_drop() {
+        // 4 in 5 talks before, 2 in 1 talk now: more per talk.
+        let before = Mistakes {
+            talks: 5,
+            kinds: kinds(&[("particle", 4)]),
+        };
+        let week = Mistakes {
+            talks: 1,
+            kinds: kinds(&[("particle", 2)]),
+        };
+        assert_eq!(fell_most(&before, &week), None);
     }
 
     #[test]
