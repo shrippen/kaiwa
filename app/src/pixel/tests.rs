@@ -384,9 +384,9 @@ fn changes(place: PlaceId) -> Vec<(u32, &'static str)> {
 // Nobody stands there from one frame to the next, or is gone: who comes, walks in.
 #[test]
 fn events_begin_and_end_softly() {
-    const JUMP: usize = 300;
+    const JUMP: usize = 350;
     let mut jumps = Vec::new();
-    for place in [PlaceId::Kleidung, PlaceId::Izakaya] {
+    for place in PLACES {
         let (mut s, mut done) = (stage(place, TimeOfDay::Night), 0);
         for (step, name) in changes(place) {
             run(&mut s, step - done, Cue::default());
@@ -423,10 +423,10 @@ fn masks_and_bubbles_keep_their_place() {
 }
 
 const PLACE_SUMS: [u64; 56] = [
-    0x0c52_c6bd_256a_600b,
-    0x0301_00ad_18ed_8238,
-    0x250f_5f20_0715_843e,
-    0xc379_e920_9408_4753,
+    0xd169_2350_402c_bc43,
+    0x634b_3ce2_189a_bc35,
+    0x1121_aa50_72c4_fefd,
+    0x42cb_024d_1140_c23c,
     0x8ab8_b21e_d261_956a,
     0x5534_309a_f4e1_94d3,
     0xca5a_ae2d_a8dd_7661,
@@ -481,7 +481,7 @@ const PLACE_SUMS: [u64; 56] = [
     0xfdca_2cf2_2684_2c86,
 ];
 const POKE_SUMS: [u64; 14] = [
-    0x4f2b_aaa3_fc55_3e90,
+    0x07e5_d0c9_f510_da5f,
     0x02d4_582f_9401_608a,
     0xeb54_59fb_bfc9_4b6a,
     0xc6b4_6a98_bf47_71e3,

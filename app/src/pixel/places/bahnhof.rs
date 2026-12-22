@@ -3,7 +3,7 @@
 
 mod train;
 
-use self::train::{Doors, Guest, Rider, Train, capybara, passenger, picture};
+use self::train::{Guest, Rider, Train, capybara, passenger, picture};
 use super::*;
 use crate::pixel::canvas::on_sky;
 use crate::pixel::crowd::{Facing, Joy, Skirt, Talk};
@@ -36,8 +36,8 @@ pub(in crate::pixel) const BAHNHOF: Place = Place {
 };
 
 // The train's pictures, as `still` returns them.
-const SHUT: usize = 0;
-const OPEN: usize = 1;
+// The first has its doors shut, the last open.
+const DOOR_STEPS: usize = 4;
 
 fn still(c: &mut Canvas) -> Vec<Sheet> {
     sky(c, 66.0);
@@ -45,7 +45,8 @@ fn still(c: &mut Canvas) -> Vec<Sheet> {
     houses(c, [100.0, 246.0], 65.0, 12.0);
     ground(c);
     far_side(c);
-    vec![picture(c, Doors::Shut), picture(c, Doors::Open)]
+    let open = |step| step as f64 / DOOR_STEPS as f64;
+    (0..=DOOR_STEPS).map(|s| picture(c, open(s))).collect()
 }
 
 fn mountain(c: &mut Canvas) {
@@ -211,12 +212,47 @@ fn guest(scene: &Scene) -> Guest {
     }
 }
 
-// How far the man who takes this train has walked to it, 0..1.
-fn boarding(train: Train) -> f64 {
-    if !train.stands() || train.phase <= 5.0 {
-        return 0.0;
+// The man who takes this train: he comes along the platform while it pulls in, waits,
+// walks to the door and rides away.
+#[derive(Clone, Copy)]
+enum Boarder {
+    Walking(f64),
+    Waiting,
+    Aboard(f64),
+    Gone,
+}
+
+impl Boarder {
+    // Hidden behind the person in front, where he waits, and at the door.
+    const FROM: f64 = 116.0;
+    const WAITS: f64 = 146.0;
+    const DOOR: f64 = 155.0;
+    const Z: f64 = 0.42;
+
+    fn of(train: Train) -> Self {
+        let (p, between) = (train.phase, |a: f64, b: f64, q: f64| a + (b - a) * q);
+        let z = Self::Z + train.run();
+        match p {
+            _ if p < 3.2 => Self::Walking(between(Self::FROM, Self::WAITS, p / 3.2)),
+            _ if p <= 5.0 => Self::Waiting,
+            _ if p <= BOARDED => {
+                let way = (p - 5.0) / (BOARDED - 5.0);
+                Self::Walking(between(Self::WAITS, Self::DOOR, way))
+            }
+            _ if train.here() && z > 0.13 => Self::Aboard(z),
+            _ => Self::Gone,
+        }
     }
-    ((train.phase - 5.0) / 2.4).clamp(0.0, 1.0)
+
+    // Where he stands, unless he is gone.
+    fn at(self) -> Option<[f64; 2]> {
+        match self {
+            Self::Walking(x) => Some([x, Self::Z]),
+            Self::Waiting => Some([Self::WAITS, Self::Z]),
+            Self::Aboard(z) => Some([Self::DOOR + 2.0, z]),
+            Self::Gone => None,
+        }
+    }
 }
 
 fn people(scene: &Scene) -> Vec<Folk> {
@@ -248,7 +284,6 @@ fn people(scene: &Scene) -> Vec<Folk> {
 // Those on the platform.
 fn waiting(scene: &Scene, train: Train) -> Vec<Folk> {
     let t = scene.t;
-    let away = boarding(train);
     let glad = if t % 7.0 > 5.0 {
         Joy::Delighted
     } else {
@@ -279,14 +314,15 @@ fn waiting(scene: &Scene, train: Train) -> Vec<Folk> {
             ..Folk::new("e", "tanaka-yui", [128.0, 0.5])
         },
     ];
-    if train.phase <= BOARDED {
-        let walking = away > 0.0 && away < 1.0;
+    let boarder = Boarder::of(train);
+    if let Some(at) = boarder.at() {
+        let walking = matches!(boarder, Boarder::Walking(_));
         people.push(Folk {
             yaw: Some(0.5),
             look: [0.8, 0.0],
             stride: if walking { (t * 7.0).sin() } else { 0.0 },
             trousers: Some(Mat::Dark),
-            ..Folk::new(BOARDER, "sato-ken", [146.0 + away * 9.0, 0.42])
+            ..Folk::new(BOARDER, "sato-ken", at)
         });
     }
     people
@@ -309,7 +345,7 @@ fn live(c: &mut Canvas, scene: &Scene, crowd: &Crowd) {
 
 // The train with everybody in it.
 fn arriving(c: &mut Canvas, scene: &Scene, crowd: &Crowd, train: Train) {
-    let doors = if train.open() { OPEN } else { SHUT };
+    let doors = (train.open() * DOOR_STEPS as f64).round() as usize;
     train.side(c, &scene.sheets[doors]);
     // Passengers sit behind the windows.
     c.through(
@@ -323,6 +359,9 @@ fn arriving(c: &mut Canvas, scene: &Scene, crowd: &Crowd, train: Train) {
                     }
                 }
             }
+            if matches!(Boarder::of(train), Boarder::Aboard(_)) {
+                crowd.draw(c, BOARDER);
+            }
         },
     );
     train.front(c);
@@ -334,17 +373,19 @@ fn platform_life<'a>(c: &mut Canvas, scene: &'a Scene, crowd: &'a Crowd, train: 
     for z in [0.92, 0.62, 0.4] {
         list.add(z, move |c| post(c, z));
     }
-    for (id, x, z) in [
+    let mut standing = vec![
         ("a", 146.0, 0.84),
         ("b", 142.0, 0.66),
         ("c", 146.5, 0.64),
-        (BOARDER, 146.0 + boarding(train) * 9.0, 0.42),
         ("e", 128.0, 0.5),
-    ] {
-        // Who has boarded casts no shadow.
-        if id == BOARDER && train.phase > BOARDED {
-            continue;
-        }
+    ];
+    // Who has boarded is drawn with the train.
+    match Boarder::of(train) {
+        Boarder::Walking(x) => standing.push((BOARDER, x, Boarder::Z)),
+        Boarder::Waiting => standing.push((BOARDER, Boarder::WAITS, Boarder::Z)),
+        Boarder::Aboard(_) | Boarder::Gone => {}
+    }
+    for (id, x, z) in standing {
         list.add(z, move |c| {
             CAM.floor_shadow(c, x, z, 2.0, 0.24);
             crowd.draw(c, id);

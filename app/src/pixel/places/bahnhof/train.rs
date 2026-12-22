@@ -7,8 +7,9 @@
 //! ```
 
 use super::CAM;
+use crate::pixel::STAGE_W;
 use crate::pixel::canvas::{Canvas, Sheet, paint};
-use crate::pixel::look::Mat;
+use crate::pixel::look::{Mat, fade_order};
 use crate::pixel::places::{oval, point, rect};
 use crate::pixel::scene::Scene;
 
@@ -54,7 +55,8 @@ impl Train {
         let phase = match (away, e < 0.0) {
             (true, true) => AWAY,
             (false, true) => AT_PLATFORM,
-            (true, false) if e < 1.2 => 11.4,
+            // The doors close.
+            (true, false) if e < 1.2 => 10.6 + e / 1.2 * 0.8,
             (true, false) => (11.4 + (e - 1.2) * 0.5).min(AWAY),
             (false, false) if e < 7.0 => e * 0.5,
             (false, false) => (3.5 + (e - 7.0) * 0.6).min(AT_PLATFORM),
@@ -72,20 +74,18 @@ impl Train {
         Self { phase, near, far }
     }
 
-    pub(super) fn stands(&self) -> bool {
-        (STANDING..LEAVING).contains(&self.phase)
-    }
-
     pub(super) fn here(&self) -> bool {
         self.phase < GONE
     }
 
-    pub(super) fn open(&self) -> bool {
-        self.phase > 4.2 && self.phase < 11.2
+    /// How far its doors stand open, 0..1.
+    pub(super) fn open(&self) -> f64 {
+        let (opening, closing) = ((self.phase - 4.2) / 0.5, (11.4 - self.phase) / 0.8);
+        opening.min(closing).clamp(0.0, 1.0)
     }
 
     // How far its picture has moved along.
-    fn run(&self) -> f64 {
+    pub(super) fn run(&self) -> f64 {
         if self.phase < STANDING {
             return self.near;
         }
@@ -121,6 +121,15 @@ impl Train {
         if self.phase >= STANDING || self.near <= 0.13 {
             return;
         }
+        // Out of the distance: more and more of its dots show.
+        let shown = self.phase / 0.5;
+        c.through(
+            |_, k| fade_order(k, STAGE_W as usize) < shown,
+            |c| self.face(c),
+        );
+    }
+
+    fn face(&self, c: &mut Canvas) {
         let (ax, ay) = CAM.project([156.0, 34.0, self.near]);
         let (bx, by) = CAM.project([178.0, 71.0, self.near]);
         let (w, h) = (bx - ax, by - ay);
@@ -222,14 +231,8 @@ pub(super) fn capybara(c: &mut Canvas, z: f64) {
     oval(c, leaf, Mat::Leaf, 0.5);
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Doors {
-    Shut,
-    Open,
-}
-
-/// The train as a long picture, with its doors shut or open.
-pub(super) fn picture(c: &mut Canvas, doors: Doors) -> Sheet {
+/// The train as a long picture, its doors `open` 0..1.
+pub(super) fn picture(c: &mut Canvas, open: f64) -> Sheet {
     c.sheet(SIZE, |c| {
         let width = f64::from(SIZE[0]);
         let body = paint(Mat::Body, |_, y| 0.74 - y * 0.001);
@@ -244,13 +247,13 @@ pub(super) fn picture(c: &mut Canvas, doors: Doors) -> Sheet {
             rect(c, [0.0, y, width, h], mat, light);
         }
         for i in 0..8 {
-            car_part(c, f64::from(i) * 95.0 + 6.0, doors);
+            car_part(c, f64::from(i) * 95.0 + 6.0, open);
         }
     })
 }
 
 // A window and the door beside it.
-fn car_part(c: &mut Canvas, x: f64, doors: Doors) {
+fn car_part(c: &mut Canvas, x: f64, open: f64) {
     rect(c, [x, 36.0, 54.0, 36.0], Mat::Dark, 0.4);
     c.rect(
         [x + 2.0, 38.0, 50.0, 32.0],
@@ -259,20 +262,31 @@ fn car_part(c: &mut Canvas, x: f64, doors: Doors) {
 
     let d = x + 60.0;
     rect(c, [d - 1.0, 26.0, 30.0, 74.0], Mat::Metal, 0.5);
-    let lamp = match doors {
-        Doors::Open => {
-            c.rect([d, 28.0, 28.0, 70.0], paint(Mat::Lit, 0.86).on(WINDOW));
-            rect(c, [d, 90.0, 28.0, 8.0], Mat::Metal, 0.6);
-            Mat::Red
-        }
-        Doors::Shut => {
-            for leaf in [d, d + 14.6] {
-                rect(c, [leaf, 28.0, 13.4, 70.0], Mat::Body, 0.66);
-                rect(c, [leaf + 3.0, 37.0, 7.4, 30.0], Mat::Glass, 0.74);
-                rect(c, [leaf, 78.0, 13.4, 9.0], Mat::Teal, 0.5);
-            }
-            Mat::Metal
-        }
-    };
+    if open > 0.0 {
+        c.rect([d, 28.0, 28.0, 70.0], paint(Mat::Lit, 0.86).on(WINDOW));
+        rect(c, [d, 90.0, 28.0, 8.0], Mat::Metal, 0.6);
+    }
+    if open < 1.0 {
+        door_leaves(c, d, open);
+    }
+    let lamp = if open > 0.0 { Mat::Red } else { Mat::Metal };
     rect(c, [d + 11.0, 20.0, 6.0, 3.0], lamp, 0.8);
+}
+
+// The two halves slide apart into the wall on both sides of the opening at `d`.
+fn door_leaves(c: &mut Canvas, d: f64, open: f64) {
+    const LEAF_W: f64 = 13.4;
+    let gone = LEAF_W * open;
+    for (leaf, slide) in [(d, -gone), (d + 14.6, gone)] {
+        let mut part = |x: f64, y: f64, w: f64, h: f64, mat, light| {
+            let from = (leaf + x + slide).max(leaf);
+            let to = (leaf + x + w + slide).min(leaf + LEAF_W);
+            if to > from {
+                rect(c, [from, y, to - from, h], mat, light);
+            }
+        };
+        part(0.0, 28.0, LEAF_W, 70.0, Mat::Body, 0.66);
+        part(3.0, 37.0, 7.4, 30.0, Mat::Glass, 0.74);
+        part(0.0, 78.0, LEAF_W, 9.0, Mat::Teal, 0.5);
+    }
 }

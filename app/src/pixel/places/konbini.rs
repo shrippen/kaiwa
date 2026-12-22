@@ -271,7 +271,7 @@ fn people(scene: &Scene) -> Vec<Folk> {
             yaw: Some(-0.55),
             look: [-0.6, 0.0],
             stride: (t * 5.0).sin(),
-            ..Folk::new("pass", "misaki", [250.0 - pass * 220.0, 0.8])
+            ..Folk::new("pass", "misaki", [250.0 - pass * 240.0, 0.8])
         });
     }
     people
