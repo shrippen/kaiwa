@@ -150,8 +150,8 @@ Item {
             compare(streak.value, "13")
             const all = []
             Tree.find(r.page, n => { if (n.hasOwnProperty("value") && n.hasOwnProperty("label") && n.visible) { all.push(n.value + " " + n.label) } return false })
-            verify(all.indexOf("39 Minuten diese Woche") >= 0, all.join("|"))
-            verify(all.indexOf("85 Wörter") >= 0, all.join("|"))
+            verify(all.indexOf("39 Minuten, letzte 7 Tage") >= 0, all.join("|"))
+            verify(all.indexOf("85 Wörter und Wendungen") >= 0, all.join("|"))
             r.kaiwa.profile = JSON.stringify({ gamification: false })
             verify(!streak.visible)
         }

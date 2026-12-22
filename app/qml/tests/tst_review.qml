@@ -87,5 +87,11 @@ Item {
             verify(!byName(p, "showAnswer").visible)
             verify(button(p, "Ging gut"))
         }
+
+        function test_a_finished_round_shows_no_card_even_with_items_left() {
+            const p = page({ done: 3, right: 3, left: 0, total: 3, finished: true }, [root.item])
+            verify(byName(p, "result").visible)
+            verify(!button(p, "Ging gut"))
+        }
     }
 }

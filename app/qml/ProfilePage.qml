@@ -70,11 +70,11 @@ QQC2.ScrollView {
             }
             KanteKpi {
                 value: String((page.stats.week || {}).minutes || 0)
-                label: page.t("Minuten diese Woche", "minutes this week")
+                label: page.t("Minuten, letzte 7 Tage", "minutes, last 7 days")
             }
             KanteKpi {
                 value: String(page.stats.items || 0)
-                label: page.t("Wörter", "words")
+                label: page.t("Wörter und Wendungen", "words and phrases")
             }
         }
 

@@ -27,12 +27,22 @@ impl Store {
     }
 
     /// How many items are due on `day` or earlier, without reading them (/LL020/).
-    pub(crate) fn due_count(&self, day: Day) -> Result<usize> {
+    pub fn due_count(&self, day: Day) -> Result<usize> {
         let n: i64 =
             self.db
                 .query_row("SELECT COUNT(*) FROM items WHERE due <= ?1", [day.0], |r| {
                     r.get(0)
                 })?;
+        Ok(n as usize)
+    }
+
+    /// How many items of `unit` are due on `day` or earlier, without reading them.
+    pub fn due_count_in(&self, day: Day, unit: &str) -> Result<usize> {
+        let n: i64 = self.db.query_row(
+            "SELECT COUNT(*) FROM items WHERE due <= ?1 AND json_extract(value, '$.unit') = ?2",
+            params![day.0, unit],
+            |r| r.get(0),
+        )?;
         Ok(n as usize)
     }
 
