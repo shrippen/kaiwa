@@ -122,6 +122,13 @@ struct Checks {
     fail: usize,
 }
 
+/// The outcome of every check of a persona. Untimed: the table must be the same on a busy
+/// machine.
+fn outcomes(root: &Path, pid: &str) -> Result<BTreeMap<String, Outcome>> {
+    let reports = crate::profile::untimed(|| crate::run::run_persona(root, pid, false))?;
+    Ok(reports.into_iter().flat_map(|j| j.checks).collect())
+}
+
 pub fn table(root: &Path) -> Result<String> {
     let spec = fs::read_to_string(root.join("spec/LASTENHEFT.md"))
         .context("reading spec/LASTENHEFT.md")?;
@@ -133,10 +140,7 @@ pub fn table(root: &Path) -> Result<String> {
     for file in persona_files(&root.join("qa/personas"))? {
         let persona: Value = serde_json::from_str(&fs::read_to_string(&file)?)?;
         let pid = persona["id"].as_str().unwrap_or_default();
-        let mut outcomes = BTreeMap::new();
-        for journey in crate::run::run_persona(root, pid, false)? {
-            outcomes.extend(journey.checks);
-        }
+        let outcomes = outcomes(root, pid)?;
         for journey in persona["journeys"].as_array().into_iter().flatten() {
             for check in journey["checks"].as_array().into_iter().flatten() {
                 let cid = check["id"].as_str().unwrap_or_default();
@@ -225,7 +229,8 @@ pub fn table(root: &Path) -> Result<String> {
          die Anforderung ganz erfüllt ist: Prüfregeln für Audio, GUI und den echten Tutor laufen \
          noch nicht automatisch. Die Prüfregeln an der gebauten App (`hinnerk_narrow`, \
          `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`, `lena_app_start`) laufen im Qt-Job der CI \
-         (`kaiwa-sim run --app`) und zählen darum als grün.\n\
+         (`kaiwa-sim run --app`) und zählen darum als grün. Zeitgrenzen (`lena_stats_fast`) prüft \
+         `kaiwa-sim run` in der CI, nicht diese Tabelle.\n\
          - Was bewusst ruht (Plasmoid auf dem Zweig `later/plasmoid`), steht in \
          [`STAND.md`](STAND.md).\n\
          \n\
@@ -257,6 +262,24 @@ mod tests {
         let s = short(long);
         assert!(s.ends_with(" …"), "{s}");
         assert!(s.chars().count() <= 72, "{s}");
+    }
+
+    #[test]
+    fn the_table_ignores_machine_speed() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let current = fs::read_to_string(root.join(FILE)).unwrap_or_default();
+        crate::profile::SLOWDOWN_MS.with(|s| s.set(10_000));
+        let table = table(&root).unwrap();
+        assert!(
+            current == table,
+            "a slow machine changes {FILE}:\n{}",
+            table
+                .lines()
+                .filter(|l| !current.lines().any(|c| c == *l))
+                .take(5)
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
     }
 
     #[test]

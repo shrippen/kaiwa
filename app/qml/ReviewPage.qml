@@ -27,8 +27,11 @@ QQC2.ScrollView {
     readonly property bool finished: round.finished === true
     readonly property var next: kaiwa.today.length > 0 ? JSON.parse(kaiwa.today).next : null
     // The width of the card in a round: narrow and centred.
+    // The word of a card in a round: a heading size, above the study size of a line.
+    readonly property real wordScale: 1.5
     readonly property real cardWidth: KanteStyle.unit(560)
-    readonly property var current: items.length > 0 ? items[0] : null
+    // A finished round shows its result, not the next cards (a unit's round ends with others due).
+    readonly property var current: items.length > 0 && !finished ? items[0] : null
     // Narrowed to one unit (its path node): its title and count.
     readonly property var scope: kaiwa.reviewScope.length > 0 ? JSON.parse(kaiwa.reviewScope) : null
     // The item on screen by its text: every refresh parses a new object for the same item.
@@ -193,7 +196,7 @@ QQC2.ScrollView {
                         width: Math.min(implicitWidth, parent.width)
                         markup: page.current ? page.current.text : ""
                         density: KanteRubyText.Density.All
-                        font: KanteStyle.studyFont(KanteStyle.headingFont(KanteStyle.defaultFont.pointSize * 1.5))
+                        font: KanteStyle.studyFont(KanteStyle.headingFont(KanteStyle.defaultFont.pointSize * page.wordScale))
                     }
                 }
                 QQC2.Label {

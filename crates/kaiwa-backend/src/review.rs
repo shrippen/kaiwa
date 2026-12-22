@@ -14,6 +14,7 @@ impl Backend {
     /// Checks a review answer (/LF502/): spoken or typed, compared without punctuation.
     pub fn answer_review(&self, text: &str, said: &str, helped: bool, now: Moment) -> Value {
         let item = self.store.item(text);
+        let unit = item.as_ref().ok().and_then(|i| i.as_ref()?.unit.clone());
         let v = answer(text, said, helped, item, |grade| {
             let event = Event::Review {
                 text: text.into(),
@@ -23,15 +24,16 @@ impl Backend {
             self.store.item(text).map_err(anyhow::Error::from)
         });
         if v.get("error").is_none() {
-            self.answered_pick(text);
-            self.count_answer(v["right"] == true, now);
+            let firm = v["right"] == true && !helped;
+            self.answered_pick(text, firm);
+            self.count_answer(firm, unit, now);
         }
         v
     }
 
     /// Back after a break (/LF231/): what is due is spread over the next days, journaled.
     /// Called before anything shows what is due.
-    fn spread_break(&self, now: Moment) -> anyhow::Result<()> {
+    pub(crate) fn spread_break(&self, now: Moment) -> anyhow::Result<()> {
         let (last, reentered) = (self.store.last_practice()?, self.store.reentered()?);
         if kaiwa_core::srs::new_break(now, last, reentered) {
             journal::record(self, &Event::BreakSpread, now)?;
