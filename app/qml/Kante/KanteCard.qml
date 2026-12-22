@@ -48,8 +48,8 @@ Item {
         // The software renderer draws a Shape outside the clip of its ancestors (a card out of
         // view in a scroll area showed over what lies below). As a layer it is an image and
         // clipped. Only the Shape: a layer around a scroll area's content turned its transparent
-        // parts black when the content held underlined text.
-        layer.enabled: GraphicsInfo.api === GraphicsInfo.Software
+        // parts black when the content held underlined text. A card nobody sees needs no image.
+        layer.enabled: visible && GraphicsInfo.api === GraphicsInfo.Software
         transform: Scale { xScale: card.mirrored ? -1 : 1; origin.x: card.width / 2 }
 
         ShapePath {
