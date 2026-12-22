@@ -1,8 +1,9 @@
-//! Loading the voice for a talk.
+//! Loading the voice and the mora check for a talk.
 
 use cxx_qt::{CxxQtThread, CxxQtType};
 use cxx_qt_lib::QString;
 use kaiwa_backend::Lang;
+use kaiwa_backend::ears::{self, MoraFailure, Moras};
 use kaiwa_backend::voice::{self, Owed, Speaker};
 
 use super::qobject;
@@ -45,4 +46,18 @@ pub(super) fn load_voice(thread: &CxxQtThread<qobject::Conversation>, name: &str
             Owed::Nothing => q.listen_again(),
         }
     });
+}
+
+/// Loads the mora check (/LF320/). Without its model there are no hints; the settings say where
+/// it comes from (`models::mora_model`).
+pub(super) fn load_mora(thread: &CxxQtThread<qobject::Conversation>) {
+    match Moras::load() {
+        Ok(check) => {
+            let _ = thread.queue(move |mut q| q.as_mut().rust_mut().ears.set_moras(check));
+        }
+        Err(e) if ears::model_missing(&e) => {}
+        Err(e) => {
+            let _ = thread.queue(move |mut q| q.as_mut().say_mora_failed(&e, MoraFailure::Load));
+        }
+    }
 }

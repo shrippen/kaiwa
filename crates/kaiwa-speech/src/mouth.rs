@@ -33,6 +33,16 @@ pub struct Mouth {
     pub round: f32,
 }
 
+impl Mouth {
+    /// Closed and quiet.
+    pub const SILENT: Mouth = Mouth {
+        amp: 0.0,
+        open: 0.0,
+        wide: 0.5,
+        round: 0.0,
+    };
+}
+
 /// The shape a mora gives the mouth.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Shape {
@@ -192,9 +202,7 @@ impl Track {
             .iter()
             .map(|&amp| Mouth {
                 amp,
-                open: 0.0,
-                wide: 0.5,
-                round: 0.0,
+                ..Mouth::SILENT
             })
             .collect();
 

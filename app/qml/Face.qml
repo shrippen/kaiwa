@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import org.kde.kirigami as Kirigami
 import Kante
 import "faces"
 import "faces/cast.js" as Cast
@@ -42,7 +43,9 @@ Item {
     readonly property var character: Cast.character(face)
     /** The voice moves the mouth, or is about to. */
     readonly property bool voiced: speaking || mouth.amp > 0 || mouth.open > 0
-    readonly property bool animating: live && visible && KanteStyle.animate && windowActive && character !== null
+    // Not `KanteStyle.animate`: a living face moves in the System style too.
+    readonly property bool moves: KanteStyle.motion && Kirigami.Units.longDuration > 0
+    readonly property bool animating: live && visible && moves && windowActive && character !== null
     /** Frames are drawn (`ticking`), or the next blink is awaited (`waiting`). */
     readonly property alias ticking: frames.running
     readonly property alias waiting: nextBlink.running

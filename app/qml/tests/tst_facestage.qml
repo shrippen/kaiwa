@@ -53,10 +53,32 @@ ConversationTest {
             const face = t.stageFace()
             compare(face.speaking, false)
             compare(face.mouth.open, 0)
-            t.conv.talkState = KanteTalkButton.State.Speaking
+            t.conv.calls = []
+            wait(100)
+            compare(t.conv.count("pollMouth"), 0, "no polling while silent")
             t.conv.mouth = JSON.stringify({ amp: 0.6, open: 0.8, wide: 0.4, round: 0.1 })
             compare(face.speaking, true)
             compare(face.mouth.open, 0.8)
+            tryVerify(() => t.conv.count("pollMouth") > 1)
+            t.conv.mouth = ""
+            compare(face.speaking, false)
+            compare(face.mouth.open, 0)
+        }
+
+        function test_the_place_stands_beside_it_on_a_wide_page() {
+            t.conv.figure = JSON.stringify({ name: "Yamada", role: "", face: "tanaka-sensei", place: "konbini" })
+            const stage = t.stageFace().parent
+            const place = t.find(i => i.objectName === "stagePlace")
+            stage.pageWidth = KanteStyle.unit(560)
+            tryVerify(() => place.visible)
+            compare(String(place.source), "qrc:/kaiwa/places/konbini.svg")
+            tryCompare(place, "height", t.stageFace().height)
+            verify(place.Accessible.ignored)
+            stage.pageWidth = KanteStyle.unit(559)
+            verify(!place.visible, "narrow")
+            stage.pageWidth = KanteStyle.unit(560)
+            t.conv.figure = JSON.stringify({ name: "Figur", role: "", face: "tanaka-sensei", place: "" })
+            verify(!place.visible, "no place")
         }
 
         function test_it_takes_the_look_of_the_settings() {

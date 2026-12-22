@@ -135,6 +135,20 @@ Item {
             tryVerify(() => !face.ticking, 3000)
         }
 
+        // Kante's own animations stop in the System style; a living face does not.
+        function test_a_live_face_moves_in_both_styles_data() {
+            return [{ tag: "Kante", kind: KanteStyle.Kind.Kante }, { tag: "System", kind: KanteStyle.Kind.System }]
+        }
+        function test_a_live_face_moves_in_both_styles(data) {
+            KanteStyle.kind = data.kind
+            const face = make({ face: "kenta", live: true })
+            face.windowActive = true
+            face.speaking = true
+            verify(face.ticking)
+            KanteStyle.motion = false
+            verify(!face.ticking)
+        }
+
         function test_no_timer_where_nothing_may_move_data() {
             return [{ tag: "motion off" }, { tag: "inactive window" }, { tag: "hidden" }]
         }

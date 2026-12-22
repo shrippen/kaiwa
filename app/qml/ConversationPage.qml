@@ -100,8 +100,11 @@ Kirigami.ScrollablePage {
         }
         // /LF118/: the character, large and in view while the talk scrolls.
         CharacterStage {
-            talk: conv; turns: page.turns; shown: !page.placementOver; pageHeight: page.height; lang: page.lang
+            talk: conv; turns: page.turns; shown: !page.placementOver; lang: page.lang
+            pageHeight: page.height; pageWidth: page.width
+            // Its edges line up with the talk below.
             Layout.fillWidth: true; Layout.margins: KanteStyle.unit(10)
+            Layout.leftMargin: page.leftPadding; Layout.rightMargin: page.rightPadding
         }
     }
 

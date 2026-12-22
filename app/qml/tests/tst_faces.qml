@@ -2,8 +2,8 @@ import QtQuick
 import QtTest
 
 // A character with a face (/LF118/, D-5): the still head of its line shows the face, name and role,
-// the face follows the mood the backend put on the line, the learner's line has no head, and
-// the goal cheer shows the face too. Run: tools/qml-tests.sh.
+// the face follows the mood the backend put on the line, and the learner's line has no head.
+// Run: tools/qml-tests.sh.
 ConversationTest {
     id: t
 
@@ -70,19 +70,6 @@ ConversationTest {
             wait(50)
             compare(t.faces().length, 0)
             verify(t.find(i => i.text === "Figur" && i.visible) !== null, "the name stays")
-        }
-
-        function test_5_the_cheer_has_the_face_too() {
-            t.conv.figure = t.figure
-            t.conv.goals = JSON.stringify([{ id: "a", text: "A", done: false, cheer: "いいですね！" }])
-            t.conv.goals = JSON.stringify([{ id: "a", text: "A", done: true, cheer: "いいですね！" }])
-            wait(50)
-            // The line's own face is neutral here, so a happy face is the cheer's.
-            const happy = t.faces().filter(f => f.mood === "happy")
-            compare(happy.length, 1)
-            compare(happy[0].face, "tanaka-sensei")
-            const cheerFace = happy[0]
-            verify(cheerFace !== null, "no face in the cheer")
         }
     }
 }

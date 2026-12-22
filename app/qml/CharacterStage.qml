@@ -4,8 +4,8 @@ import Kante
 import "lang.js" as Lang
 
 // The character the learner talks with, large and always in view above the talk (/LF118/):
-// the living face with name and role. It looks as the newest line was said, thoughtful while
-// the tutor answers, and its mouth follows the voice.
+// the living face with name and role, and the picture of the place (/LF119/). It looks as the
+// newest line was said, thoughtful while the tutor answers, and its mouth follows the voice.
 RowLayout {
     id: stage
 
@@ -15,8 +15,9 @@ RowLayout {
     property var turns: []
     /** False where the talk is over for the page (the placement's result). */
     property bool shown: true
-    /** A low page gets a small stage. */
+    /** A low page gets a small stage, a narrow one no place picture. */
     property real pageHeight: 0
+    property real pageWidth: 0
     property string lang: "de"
 
     function t(de, en) { return Lang.pick(lang, de, en) }
@@ -30,6 +31,8 @@ RowLayout {
         return lines.length > 0 ? lines[lines.length - 1].mood ?? "neutral" : "neutral"
     }
     readonly property bool low: pageHeight < KanteStyle.unit(640)
+    readonly property int faceSize: KanteStyle.unit(low ? 64 : 120)
+    readonly property bool speaking: (talk?.mouth ?? "") !== ""
 
     visible: shown && (who.face ?? "") !== ""
     spacing: KanteStyle.unit(14)
@@ -44,14 +47,13 @@ RowLayout {
         live: true
         face: stage.who.face ?? ""
         mood: stage.mood
-        // `faceLook` and `mouth` are missing on a `Conversation` without them: pixel, silent.
         look: stage.talk?.faceLook || "pixel"
-        speaking: stage.talk?.talkState === KanteTalkButton.State.Speaking
-        mouth: stage.talk?.mouth ? JSON.parse(stage.talk.mouth) : living.silent
+        speaking: stage.speaking
+        mouth: stage.speaking ? JSON.parse(stage.talk.mouth) : living.silent
         lang: stage.lang
         named: false
-        Layout.preferredWidth: KanteStyle.unit(stage.low ? 64 : 120)
-        Layout.preferredHeight: Layout.preferredWidth
+        Layout.preferredWidth: stage.faceSize
+        Layout.preferredHeight: stage.faceSize
     }
     Column {
         Layout.fillWidth: true
@@ -68,5 +70,27 @@ RowLayout {
             font: KanteStyle.labelFont()
             Accessible.ignored: true
         }
+    }
+    // Like on the path: a picture beside what is said in words, ignored by screen readers.
+    Image {
+        objectName: "stagePlace"
+        visible: (stage.who.place ?? "") !== "" && stage.pageWidth >= KanteStyle.unit(560)
+        source: stage.who.place ? "qrc:/kaiwa/places/" + stage.who.place + ".svg" : ""
+        // The pictures are twice as wide as high.
+        Layout.preferredWidth: stage.faceSize * 2
+        Layout.preferredHeight: stage.faceSize
+        sourceSize.height: stage.faceSize
+        fillMode: Image.PreserveAspectFit
+        Accessible.ignored: true
+    }
+
+    // Only while the character speaks.
+    Timer {
+        objectName: "mouthPoll"
+        // About 25 times a second.
+        interval: 40
+        repeat: true
+        running: stage.speaking && stage.visible
+        onTriggered: stage.talk.pollMouth()
     }
 }
