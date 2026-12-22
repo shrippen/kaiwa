@@ -624,3 +624,30 @@ fn a_second_import_is_refused() {
     let sum: serde_json::Value = b.state_value("cost.2026-11").unwrap().unwrap();
     assert_eq!(sum["cents"], 60.0, "counted once");
 }
+
+/// Every kind of event the journal writes is one the export's schema knows.
+#[test]
+fn the_export_schema_lists_every_event_kind() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../spec/export.schema.json");
+    let schema: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let listed = &schema["properties"]["events"]["items"]["properties"]["body"]["properties"];
+    let listed: Vec<&str> = listed["kind"]["enum"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(serde_json::Value::as_str)
+        .collect();
+    // serde names all kinds when it rejects one: "unknown variant `?`, expected one of `a`, …".
+    let error = serde_json::from_str::<kaiwa_core::Event>(r#"{"kind":"?"}"#)
+        .unwrap_err()
+        .to_string();
+    let (_, expected) = error.split_once("expected one of").unwrap();
+    let missing: Vec<&str> = expected
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .filter(|kind| !listed.contains(kind))
+        .collect();
+    assert!(missing.is_empty(), "not in the schema: {missing:?}");
+}

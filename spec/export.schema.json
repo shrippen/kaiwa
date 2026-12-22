@@ -117,7 +117,7 @@
             "type": "object",
             "description": "What the learner did; `kind` names it.",
             "required": ["kind"],
-            "properties": { "kind": { "enum": ["base", "review", "setting", "talk_begun", "talk_saved", "talk_finished", "talk_corrected", "placed", "placement_left_out", "nudged", "skipped", "word_added", "paused", "pause_ended", "disputed", "costs_booked", "break_spread", "phrase_meant"] } }
+            "properties": { "kind": { "enum": ["base", "review", "setting", "talk_begun", "talk_saved", "talk_finished", "talk_corrected", "placed", "placement_left_out", "nudged", "skipped", "word_added", "paused", "pause_ended", "disputed", "costs_booked", "break_spread", "phrase_meant", "forgot", "forgot_all"] } }
           }
         }
       }
