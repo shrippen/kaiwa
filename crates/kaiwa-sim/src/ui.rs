@@ -27,7 +27,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "lena_suggest_smaller" => suggest_smaller(),
         "mara_word_lookup" => word_lookup(root),
         "hinnerk_plain_words" => plain_words(root),
-        _ => return crate::offers::check(id),
+        _ => return crate::offers::check(id).or_else(|| crate::cheer::check(id)),
     };
     Some(match r {
         Ok(None) => Outcome::Pass,

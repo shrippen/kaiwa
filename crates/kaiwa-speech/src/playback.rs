@@ -160,6 +160,29 @@ impl Drop for Player {
     }
 }
 
+/// Sample rate of the chime.
+pub const CHIME_RATE: u32 = 24_000;
+/// The chime's two notes in Hz (a rising fifth) and how long each sounds.
+const CHIME_NOTES: [f32; 2] = [660.0, 990.0];
+const CHIME_NOTE_SECS: f32 = 0.09;
+const CHIME_LEVEL: f32 = 0.25;
+
+/// A short rising two-note tone at [`CHIME_RATE`] for a goal reached (/LF124/), made here so no
+/// audio file ships. Each note fades in and out so it does not click.
+pub fn chime() -> Vec<f32> {
+    let n = (CHIME_NOTE_SECS * CHIME_RATE as f32) as usize;
+    CHIME_NOTES
+        .iter()
+        .flat_map(|hz| {
+            (0..n).map(move |i| {
+                let t = i as f32 / CHIME_RATE as f32;
+                let fade = (std::f32::consts::PI * i as f32 / n as f32).sin();
+                CHIME_LEVEL * fade * (2.0 * std::f32::consts::PI * hz * t).sin()
+            })
+        })
+        .collect()
+}
+
 /// Easier listening (/LL204/): `clear` lifts the consonants with a high shelf (about +6 dB
 /// above 1.5 kHz), `louder` doubles the level and limits softly instead of clipping.
 pub fn enhance(samples: &mut [f32], rate: u32, louder: bool, clear: bool) {
@@ -183,6 +206,16 @@ pub fn enhance(samples: &mut [f32], rate: u32, louder: bool, clear: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_chime_is_short_quiet_and_starts_and_ends_silent() {
+        let c = chime();
+        let secs = c.len() as f32 / CHIME_RATE as f32;
+        assert!((0.15..0.3).contains(&secs), "{secs} s");
+        assert!(c.iter().all(|s| s.abs() <= CHIME_LEVEL));
+        assert!(c.iter().any(|s| s.abs() > CHIME_LEVEL / 2.0));
+        assert!(c[0].abs() < 1e-3 && c[c.len() - 1].abs() < 0.01);
+    }
 
     #[test]
     fn resampling_keeps_the_duration() {

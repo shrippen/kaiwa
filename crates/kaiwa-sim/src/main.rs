@@ -6,6 +6,7 @@
 //! app; `run --app` also checks the built app (`app`).
 
 mod app;
+mod cheer;
 mod days;
 mod engine;
 mod hands_free;
