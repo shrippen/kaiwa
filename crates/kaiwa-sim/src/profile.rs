@@ -667,6 +667,37 @@ fn no_audio(root: &Path) -> Result<Option<String>> {
     Ok((!audio.is_empty()).then(|| format!("audio without opt-in: {audio:?}")))
 }
 
+/// Whether a check's time limits count. `trace` writes a table that must not depend on how busy
+/// the machine is, so it runs the checks untimed; `run` stays strict.
+#[derive(Clone, Copy, PartialEq)]
+enum Timing {
+    Strict,
+    Skip,
+}
+
+thread_local! {
+    static TIMING: std::cell::Cell<Timing> = const { std::cell::Cell::new(Timing::Strict) };
+    /// Test hook: milliseconds added to every measurement, as a slow machine would.
+    #[cfg(test)]
+    pub(crate) static SLOWDOWN_MS: std::cell::Cell<u128> = const { std::cell::Cell::new(0) };
+}
+
+/// Runs `f` with the time limits of the checks off (see [`Timing`]).
+pub fn untimed<T>(f: impl FnOnce() -> T) -> T {
+    let before = TIMING.replace(Timing::Skip);
+    let out = f();
+    TIMING.set(before);
+    out
+}
+
+/// A measured time in ms, plus the test hook's slowdown.
+fn measured(t: Instant) -> u128 {
+    let ms = t.elapsed().as_millis();
+    #[cfg(test)]
+    let ms = ms + SLOWDOWN_MS.with(|s| s.get());
+    ms
+}
+
 /// /LL020/: start page, learning path and profile with 10 000 sessions and 20 000 items in ≤ 500 ms.
 fn fast(root: &Path) -> Result<Option<String>> {
     let dir = temp_dir("fast");
@@ -705,7 +736,7 @@ fn fast(root: &Path) -> Result<Option<String>> {
         let _path = c.path(&learning.course, Lang::De);
         let _words = learning.model.describe(Lang::De);
         let _recent = store.sessions(30)?;
-        ms = ms.min(t.elapsed().as_millis());
+        ms = ms.min(measured(t));
         due = today.due;
     }
     if due == 0 {
@@ -728,7 +759,8 @@ const TODAY_AGAIN_MS: u128 = 50;
 /// spread (/LF231/; that one-off work on 20 000 due items is not part of this). Each of three
 /// rounds works on a fresh copy; the fastest round counts, as above.
 fn slow_views(dir: &Path, path: &Path, store_ms: u128) -> Result<Option<String>> {
-    if store_ms > 500 {
+    let strict = TIMING.get() == Timing::Strict;
+    if strict && store_ms > 500 {
         return Ok(Some(format!("{store_ms} ms")));
     }
     let now = at(2501, 9 * 3600);
@@ -750,14 +782,14 @@ fn slow_views(dir: &Path, path: &Path, store_ms: u128) -> Result<Option<String>>
         for (name, view) in timed {
             let t = Instant::now();
             view()?;
-            let ms = t.elapsed().as_millis();
+            let ms = measured(t);
             let slot = best.entry(name).or_insert(u128::MAX);
             *slot = (*slot).min(ms);
         }
         for _ in 0..3 {
             let t = Instant::now();
             views::today(&b, now)?;
-            again = again.min(t.elapsed().as_millis());
+            again = again.min(measured(t));
         }
     }
     if std::env::var_os("KAIWA_SIM_VERBOSE").is_some() {
@@ -766,12 +798,12 @@ fn slow_views(dir: &Path, path: &Path, store_ms: u128) -> Result<Option<String>>
     // The start page again: it opens on every start and after every talk, so it gets a budget
     // far under /LL020/ (it read all 20 000 items to count the due ones: 34 to 73 ms in release).
     let mut over: Vec<String> = Vec::new();
-    if again > TODAY_AGAIN_MS {
+    if strict && again > TODAY_AGAIN_MS {
         over.push(format!("today again {again} ms"));
     }
     over.extend(
         best.iter()
-            .filter(|(_, ms)| **ms > 500)
+            .filter(|(_, ms)| strict && **ms > 500)
             .map(|(name, ms)| format!("{name} {ms} ms")),
     );
     Ok((!over.is_empty()).then(|| over.join(", ")))
