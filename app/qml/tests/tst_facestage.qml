@@ -258,10 +258,9 @@ ConversationTest {
         }
 
         function test_goals_are_never_cut_off_data() {
-            return [{ tag: "wide", width: 1000, height: 700, wraps: true }, { tag: "very tall", width: 1000, height: 1400, wraps: true },
-                    // Below into the page: there the goal fits on one line.
-                    { tag: "low", width: 700, height: 520, wraps: false }, { tag: "narrowest", width: 533, height: 700, wraps: true },
-                    { tag: "1000x700 at 160 %", width: 625, height: 437, wraps: true }]
+            return [{ tag: "wide", width: 1000, height: 700 }, { tag: "very tall", width: 1000, height: 1400 },
+                    { tag: "low", width: 700, height: 520 }, { tag: "narrowest", width: 533, height: 700 },
+                    { tag: "1000x700 at 160 %", width: 625, height: 437 }]
         }
         function test_goals_are_never_cut_off(data) {
             t.talkAt("konbini")
@@ -272,8 +271,11 @@ ConversationTest {
             const steps = () => Tree.findAll(chips, i => i.named !== undefined && i.signSize !== undefined)
             const labelOf = step => Tree.find(step, i => i.text !== undefined && i.text.toUpperCase().indexOf("KIMURA") >= 0)
             tryVerify(() => steps().length === 4 && steps().every(s => s.width > 0))
-            // Every goal in words, one below the other; a long one breaks into lines.
-            tryVerify(() => steps().every(s => labelOf(s).visible && (labelOf(s).lineCount > 1) === data.wraps), 1000, "a goal without its text")
+            // Every goal in words, one below the other; one too long for its line breaks. Which one
+            // that is depends on the font, and the CI has another one.
+            const broken = label => label.lineCount > 1
+            const tooLong = label => label.implicitWidth > label.width
+            tryVerify(() => steps().every(s => labelOf(s).visible && broken(labelOf(s)) === tooLong(labelOf(s))), 1000, "a goal without its text")
             let below = 0
             for (const step of steps()) {
                 const label = labelOf(step)
