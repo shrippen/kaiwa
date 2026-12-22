@@ -13,6 +13,7 @@ mod pathway;
 mod profile;
 mod qml;
 mod review;
+mod round;
 mod run;
 mod steps;
 mod sync;
