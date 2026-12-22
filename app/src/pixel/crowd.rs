@@ -29,6 +29,9 @@ const LONGEST_GAP: f64 = 0.1;
 const WIND_SHARE: f64 = 0.6;
 // Since when a delighted face has been delighted.
 const DELIGHT_AGE: f64 = 1.0;
+// Who takes the speaker's part in the background.
+const STAND_IN_MAN: &str = "tanaka-sensei";
+const STAND_IN_WOMAN: &str = "nakamura-aki";
 
 #[derive(Clone, Copy, PartialEq, Default)]
 pub(super) enum Stance {
@@ -211,20 +214,40 @@ pub(super) struct Crowd {
     members: Vec<Member>,
     now: Vec<Folk>,
     t: f64,
+    // The person in front, and who stands behind them in their place.
+    speaker: &'static str,
+    stand_in: &'static str,
 }
 
 impl Crowd {
-    pub(super) fn new(camera: &'static Camera) -> Self {
+    pub(super) fn new(camera: &'static Camera, speaker: &Person) -> Self {
         Self {
             camera,
             members: Vec::new(),
             now: Vec::new(),
             t: 0.0,
+            speaker: speaker.id,
+            stand_in: if speaker.face.man {
+                STAND_IN_MAN
+            } else {
+                STAND_IN_WOMAN
+            },
         }
     }
 
+    // Everybody who has had a part.
+    #[cfg(test)]
+    pub(super) fn cast(&self) -> Vec<&'static str> {
+        self.members.iter().map(|m| m.actor.person.id).collect()
+    }
+
     /// Takes who is there at scene time `t` and lets them live up to it.
-    pub(super) fn gather(&mut self, people: Vec<Folk>, t: f64, wind: f64) {
+    pub(super) fn gather(&mut self, mut people: Vec<Folk>, t: f64, wind: f64) {
+        // Nobody is there twice: a place may have cast the person in front.
+        for folk in people.iter_mut().filter(|f| f.who == self.speaker) {
+            folk.who = self.stand_in;
+        }
+
         for folk in &people {
             let Some(member) = self.member(folk, t) else {
                 continue;

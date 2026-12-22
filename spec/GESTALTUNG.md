@@ -2,7 +2,7 @@
 
 So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF118/, /LF119/). Beschlossen vom Eigentümer am 22.12.2026.
 
-**Stand:** Im Gespräch zeigt die App alle zwölf Orte und alle Figuren so (ADR-011). Auf dem Lernpfad stehen noch die flachen Ortsbilder. Die beiden Bilder unten sind Entwürfe, keine Screenshots.
+**Stand:** Im Gespräch zeigt die App alle vierzehn Orte und alle Figuren so (ADR-011). Auf dem Lernpfad stehen noch die flachen Ortsbilder. Die beiden Bilder unten sind Entwürfe, keine Screenshots.
 
 ## Leitsatz
 
@@ -23,8 +23,8 @@ So sollen die Figuren und die Orte der Gespräche aussehen und sich bewegen (/LF
 |---|---|---|
 | Morgen | tiefe Sonne, lange Lichtflecken, Pfirsich und Graublau | Zuhause, Bahnhof, Klinik |
 | Tag | hell, klare Farben, kühle Schatten | Büro, Klassenzimmer, Straße, Laden, Café |
-| Abend | glühender Himmel, Lampen gehen an | Unterkunft, Restaurant |
-| Nacht | dunkler Himmel, Fenster und Laternen leuchten | Matsuri, Konbini |
+| Abend | glühender Himmel, Lampen gehen an | Unterkunft, Restaurant, Kleidergeschäft |
+| Nacht | dunkler Himmel, Fenster und Laternen leuchten | Matsuri, Konbini, Izakaya |
 
 ## Orte
 
@@ -46,7 +46,7 @@ Sie sind gezeichnet wie die Figuren: Gesicht, Haare, Kleidung, Hände. Jeder tut
 
 Die Figur steht links und verdeckt etwa das zweite und dritte Achtel der Breite von oben bis unten. Der Mittelpunkt des Ortes liegt rechts davon. Hinter ihr geht das Bild sinnvoll weiter; nichts Großes fährt oder läuft in sie hinein.
 
-### Die zwölf Ideen
+### Die vierzehn Ideen
 
 | Ort | Idee | Blick |
 |---|---|---|
@@ -62,6 +62,8 @@ Die Figur steht links und verdeckt etwa das zweite und dritte Achtel der Breite 
 | Bahnhof | Morgens am Gleis, der Zug steht bereit | den Bahnsteig entlang |
 | Klinik | Ein Untersuchungszimmer, das keine Angst macht | über Eck, von der Tür aus |
 | Büro | Ein Arbeitstag über der Stadt | über die Tische zum Fenster, Aktenwand rechts |
+| Kleidergeschäft | Die Anprobe vor dem Spiegel, draußen wird es Abend | aus der Umkleide in den Laden |
+| Izakaya | Der letzte Platz am Tresen in einer Regennacht | den Tresen entlang zur Tür |
 
 ## Figuren
 

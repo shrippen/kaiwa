@@ -79,7 +79,9 @@
 pub(super) mod bahnhof;
 pub(super) mod buero;
 pub(super) mod cafe;
+pub(super) mod izakaya;
 pub(super) mod klassenzimmer;
+pub(super) mod kleidung;
 pub(super) mod klinik;
 pub(super) mod konbini;
 pub(super) mod laden;

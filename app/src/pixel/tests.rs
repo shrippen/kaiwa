@@ -17,7 +17,7 @@ const CLOCK: Clock = Clock {
     minute: 8,
     second: 36,
 };
-const PLACES: [PlaceId; 12] = [
+const PLACES: [PlaceId; 14] = [
     PlaceId::Bahnhof,
     PlaceId::Buero,
     PlaceId::Cafe,
@@ -30,6 +30,8 @@ const PLACES: [PlaceId; 12] = [
     PlaceId::Strasse,
     PlaceId::Unterkunft,
     PlaceId::Zuhause,
+    PlaceId::Kleidung,
+    PlaceId::Izakaya,
 ];
 const TIMES: [TimeOfDay; 4] = [
     TimeOfDay::Morning,
@@ -135,6 +137,44 @@ fn small_figures_look_like_the_reference() {
     assert_eq!(sum(&rgba), CROWD_SUM, "{:#x}", sum(&rgba));
 }
 
+// The speaker never stands behind themselves; a stand-in of their sex does.
+#[test]
+fn the_speaker_is_not_in_the_background() {
+    // Long enough for every large event, the train and the couple on the stairs.
+    const VISIT: u32 = 3000;
+    const MAN: &str = "tanaka-sensei";
+    const WOMAN: &str = "nakamura-aki";
+    // Sakura only rides the train at the station. The festival casts no Aoi, its host: there
+    // nobody has to stand in.
+    const DOUBLES: [(PlaceId, &str, Option<&str>); 10] = [
+        (PlaceId::Cafe, "sakura", Some(WOMAN)),
+        (PlaceId::Buero, "kimura", Some(MAN)),
+        (PlaceId::Buero, "endo", Some(WOMAN)),
+        (PlaceId::Buero, "nishida", Some(MAN)),
+        (PlaceId::Zuhause, "yui", Some(WOMAN)),
+        (PlaceId::Zuhause, "suzuki-father", Some(MAN)),
+        (PlaceId::Bahnhof, "hayashi", Some(MAN)),
+        (PlaceId::Bahnhof, "sakura", Some(WOMAN)),
+        (PlaceId::Matsuri, "aoi", None),
+        (PlaceId::Kleidung, "aoi", Some(WOMAN)),
+    ];
+    let (mut doubled, mut unfilled) = (Vec::new(), Vec::new());
+    for (place, who, stand_in) in DOUBLES {
+        let mut s = Stage::new(place, Some(who), TimeOfDay::Day).expect("a known id");
+        run(&mut s, VISIT, Cue::default());
+        frame(&mut s);
+
+        let behind = s.background();
+        if behind.contains(&who) {
+            doubled.push((place, who));
+        } else if stand_in.is_some_and(|s| !behind.contains(&s)) {
+            unfilled.push((place, who));
+        }
+    }
+    assert!(doubled.is_empty(), "doubled: {doubled:?}");
+    assert!(unfilled.is_empty(), "no stand-in: {unfilled:?}");
+}
+
 #[test]
 fn unknown_people_are_refused() {
     assert!(Stage::new(PlaceId::Konbini, Some("nobody"), TimeOfDay::Day).is_none());
@@ -222,6 +262,8 @@ fn places_go_by_the_names_of_the_scenarios() {
         "restaurant",
         "matsuri",
         "konbini",
+        "kleidung",
+        "izakaya",
     ];
     for name in names {
         assert!(PlaceId::from_name(name).is_some(), "{name}");
@@ -321,7 +363,7 @@ fn masks_and_bubbles_keep_their_place() {
     assert!(c.is(at(89, 24), Mat::White));
 }
 
-const PLACE_SUMS: [u64; 48] = [
+const PLACE_SUMS: [u64; 56] = [
     0x0c52_c6bd_256a_600b,
     0x0301_00ad_18ed_8238,
     0x250f_5f20_0715_843e,
@@ -370,8 +412,16 @@ const PLACE_SUMS: [u64; 48] = [
     0x84f2_672d_e06f_4a7a,
     0xb5cf_4628_16ab_6351,
     0x8f89_6d48_13fb_7733,
+    0x4a1b_7051_2f8b_7c9b,
+    0xecbf_4bd0_cf70_7a09,
+    0x3510_b8ae_dbbe_c610,
+    0xebb2_d947_f149_c027,
+    0x7ba2_dd44_16b1_ea75,
+    0x2f1a_6801_79bc_d3e8,
+    0x5e1e_09d5_0049_7cc5,
+    0xfdca_2cf2_2684_2c86,
 ];
-const POKE_SUMS: [u64; 12] = [
+const POKE_SUMS: [u64; 14] = [
     0x4f2b_aaa3_fc55_3e90,
     0x4572_ca33_4e8c_b083,
     0xeb54_59fb_bfc9_4b6a,
@@ -384,6 +434,8 @@ const POKE_SUMS: [u64; 12] = [
     0xac27_7e52_be92_8ef5,
     0xd9f0_08ab_8ec6_45d3,
     0xaa49_565f_08bd_7b39,
+    0xf58e_21d1_37ec_4c20,
+    0x04b6_0215_424f_c7b5,
 ];
 const FACES_SUM: u64 = 0x5fdd_4676_7e79_748b;
 const CROWD_SUM: u64 = 0x7c67_b2e3_edfb_ab14;

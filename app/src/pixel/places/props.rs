@@ -4,6 +4,7 @@
 use super::*;
 use crate::pixel::Clock;
 use crate::pixel::crowd::Stance;
+use crate::pixel::space::Surface;
 
 const HOURS: f64 = 12.0;
 const TAU: f64 = std::f64::consts::TAU;
@@ -297,4 +298,28 @@ pub(in crate::pixel) fn seated(folk: Folk, (x, y): (f64, f64), k: f64) -> Folk {
         screen: Some([x, y + HIPS_UP * k, k]),
         ..folk
     }
+}
+
+/// Somebody drawn as large as their depth asks, the soles at `at` of the room; soles
+/// below the floor lift a seated one's hips to a seat.
+pub(in crate::pixel) fn sized(folk: Folk, camera: &Camera, at: [f64; 3]) -> Folk {
+    // Eye height of a grown-up in a room measured in 32 dots to a metre.
+    const EYES: f64 = 48.0;
+    let (x, y) = camera.project(at);
+    Folk {
+        screen: Some([x, y, seat_scale(EYES, at[2])]),
+        ..folk
+    }
+}
+
+/// A floor of boards `width` wide and `length` deep, each with its own tone and joints.
+pub(in crate::pixel) fn planks(width: f64, length: f64) -> Surface<'static> {
+    Surface::dots(move |u, v, _| {
+        let x = u * width;
+        let row = (x / 7.0).floor();
+        let gap = if (x / 7.0) % 1.0 < 0.07 { 0.16 } else { 0.0 };
+        let joint = (v * length + hash(row) * 20.0) % 17.0 < 0.5;
+        let light = 0.58 + hash(row) * 0.1 - gap - if joint { 0.14 } else { 0.0 };
+        (Mat::Wood, light)
+    })
 }

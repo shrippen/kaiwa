@@ -26,6 +26,12 @@ PAIRS="$PAIRS,"'["キヨスク",7],["かいわ",11],["あおば",11],["みどり
 PAIRS="$PAIRS,"'["なかよく",10],["か",13]'
 # the greengrocer's signs
 PAIRS="$PAIRS,"'["パン",7],["花",7],["百円",7],["百円",9],["や",7],["お",7],["福",7],["くじ",7],["大当たり",9]'
+# the clothes shop's price tag
+PAIRS="$PAIRS,"'["半額",9],["新作",9]'
+# the izakaya: its curtain, lantern, barrel and the menu, letter by letter
+PAIRS="$PAIRS,"'["居",9],["酒",9],["屋",9],["酒",14],["寿",16]'
+PAIRS="$PAIRS,"'["や",9],["き",9],["と",9],["り",9],["え",9],["だ",9],["ま",9],["め",9],["さ",9],["し",9]'
+PAIRS="$PAIRS,"'["み",9],["か",9],["ら",9],["あ",9],["げ",9]'
 CSS='https://fonts.googleapis.com/css2?family=DotGothic16'
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -60,6 +66,8 @@ new FontFace('DotGothic16', `url(${FONT})`).load().then((face) => {
     '//! Letters of DotGothic16 (c) The DotGothic16 Project Authors, SIL Open Font License 1.1.',
     '',
     '/// Text, size, and the set dots as `x, y` pairs.',
+    '// One line a glyph, so that the file stays within the structure limits.',
+    '#[rustfmt::skip]',
     "pub(super) const GLYPHS: &[(&str, u32, &[u8])] = &[",
     ...rows,
     '];',
