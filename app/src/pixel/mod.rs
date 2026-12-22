@@ -209,8 +209,6 @@ impl Default for Mouth {
 pub(crate) struct Cue {
     pub(crate) mood: Mood,
     pub(crate) mouth: Mouth,
-    /// A pointer in stage dots that the person and the cat look at.
-    pub(crate) gaze: Option<(f64, f64)>,
     pub(crate) motion: Motion,
 }
 

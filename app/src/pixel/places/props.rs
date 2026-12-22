@@ -76,11 +76,10 @@ pub(in crate::pixel) fn cat_of(c: &mut Canvas, scene: &Scene, [x, y]: [f64; 2], 
     let y_now = y - jump + squash;
     let breath = (t * 1.7).sin() * 0.3;
     let blink = t % 4.3 < 0.16 || (e > 1.0 && e < 2.2);
-    let look = (scene.gaze_x * 1.4).clamp(-1.0, 1.0);
 
     cat_tail(c, scene, [x, y_now], mat);
-    cat_body(c, [x, y_now], mat, [breath, look, t]);
-    cat_face(c, x, y_now, blink, look);
+    cat_body(c, [x, y_now], mat, [breath, t]);
+    cat_face(c, x, y_now, blink);
     if e < 1.8 {
         c.say("にゃ！", x + 7.0, y_now - 31.0);
     }
@@ -98,14 +97,14 @@ fn cat_tail(c: &mut Canvas, scene: &Scene, [x, y]: [f64; 2], mat: Mat) {
     c.stroke(&tail, 1.8, paint(mat, 0.45).on(9), &flat);
 }
 
-fn cat_body(c: &mut Canvas, [x, y]: [f64; 2], mat: Mat, [br, look, t]: [f64; 3]) {
+fn cat_body(c: &mut Canvas, [x, y]: [f64; 2], mat: Mat, [br, t]: [f64; 2]) {
     let fur = |light| paint(mat, light).on(9);
     #[rustfmt::skip]
     let body = [[
         x - 6.0, y, x - 5.5, y - 7.0 - br, x - 1.0, y - 11.0 - br, x + 3.4, y - 9.0, x + 4.4, y,
     ]];
     c.fill(&body, fur(0.5), &flat);
-    let head = [x + 1.0 + look * 0.7, y - 13.0 - br, 4.6, 3.9];
+    let head = [x + 1.0, y - 13.0 - br, 4.6, 3.9];
     c.oval(head, fur(0.56), &flat);
 
     // One ear twitches.
@@ -113,35 +112,35 @@ fn cat_body(c: &mut Canvas, [x, y]: [f64; 2], mat: Mat, [br, look, t]: [f64; 3])
     #[rustfmt::skip]
     let (left, right) = (
         [[
-            x - 3.4 + look * 0.5, y - 15.0, x - 3.2 + look * 0.5 - ear, y - 20.0 + ear,
+            x - 3.4, y - 15.0, x - 3.2 - ear, y - 20.0 + ear,
             x + 0.2, y - 16.4,
         ]],
         [[
-            x + 2.0, y - 16.4, x + 5.2 + look * 0.5, y - 20.0, x + 5.4 + look * 0.5, y - 15.0,
+            x + 2.0, y - 16.4, x + 5.2, y - 20.0, x + 5.4, y - 15.0,
         ]],
     );
     c.fill(&left, fur(0.5), &flat);
     c.fill(&right, fur(0.5), &flat);
 }
 
-fn cat_face(c: &mut Canvas, x: f64, y: f64, blink: bool, look: f64) {
+fn cat_face(c: &mut Canvas, x: f64, y: f64, blink: bool) {
     for s in [-1.0, 1.0] {
         if blink {
             let lid = [
-                x + 1.0 + look + s * 2.2 - 0.8,
+                x + 1.0 + s * 2.2 - 0.8,
                 y - 13.0,
-                x + 1.0 + look + s * 2.2 + 0.6,
+                x + 1.0 + s * 2.2 + 0.6,
                 y - 13.0,
             ];
             line(c, &lid, 0.6, Mat::Ink, 0.5);
             continue;
         }
-        let eye = [x + 0.4 + look * 1.3 + s * 2.0, y - 14.0, 1.3, 1.7];
+        let eye = [x + 0.4 + s * 2.0, y - 14.0, 1.3, 1.7];
         rect(c, eye, Mat::EyeCat, 0.85);
-        let pupil = x + 0.9 + look * 1.8 + s * 2.0;
+        let pupil = x + 0.9 + s * 2.0;
         point(c, pupil, y - 13.4, Mat::Ink, 0.5);
     }
-    point(c, x + 1.2 + look * 1.3, y - 11.8, Mat::Purple, 0.7);
+    point(c, x + 1.2, y - 11.8, Mat::Purple, 0.7);
     rect(c, [x - 1.4, y - 9.8, 5.0, 1.0], Mat::Red, 0.55);
     point(c, x + 1.2, y - 8.6, Mat::Yellow, 0.9);
 }

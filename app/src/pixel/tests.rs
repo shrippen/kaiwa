@@ -191,7 +191,6 @@ fn without_motion_nothing_changes() {
     let cue = Cue {
         mood: Mood::Thinking,
         mouth: Viseme::O.mouth(0.7),
-        gaze: Some((200.0, 30.0)),
         motion: Motion::Off,
     };
     for place in PLACES {
@@ -203,6 +202,26 @@ fn without_motion_nothing_changes() {
         for i in 0..300 {
             s.step(if i % 2 == 0 { DT } else { 0.2 }, cue);
             assert_eq!(frame(&mut s), first, "{place:?}, step {i}");
+        }
+    }
+}
+
+// A surprise lasts a while; where time stands still it would stay for good.
+#[test]
+fn without_motion_no_surprise_stays() {
+    let still = Cue {
+        motion: Motion::Off,
+        ..Cue::default()
+    };
+    for place in PLACES {
+        let mut s = stage(place, TimeOfDay::Night);
+        run(&mut s, 45, Cue::default());
+        s.step(DT, still);
+        let calm = frame(&mut s);
+        for secret in s.secrets() {
+            s.poke(secret.id);
+            s.step(0.0, still);
+            assert_eq!(frame(&mut s), calm, "{place:?}, {}", secret.id);
         }
     }
 }

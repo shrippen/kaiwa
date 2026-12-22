@@ -21,8 +21,7 @@ const SPOT: Spot = Spot {
 // The time the glasses' reflection is taken at.
 const GLINT_T: f64 = 2.0;
 
-/// RGBA, [`PORTRAIT`] x [`PORTRAIT`]; `None` for an unknown id. The gaze of `cue` is
-/// not used.
+/// RGBA, [`PORTRAIT`] x [`PORTRAIT`]; `None` for an unknown id.
 pub(crate) fn portrait(who: &str, time: TimeOfDay, cue: Cue) -> Option<Vec<u8>> {
     let mut actor = Actor::new(Person::find(who)?, SEED);
     for _ in 0..SETTLE_STEPS {

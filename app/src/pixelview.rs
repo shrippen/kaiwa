@@ -136,7 +136,6 @@ fn cue(mood: &QString, mouth: &QVector4D, moving: bool) -> Cue {
             wide: f64::from(mouth.z()),
             round: f64::from(mouth.w()),
         },
-        gaze: None,
         motion: if moving { Motion::On } else { Motion::Off },
     }
 }

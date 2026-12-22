@@ -33,8 +33,6 @@ pub(super) struct Scene {
     /// Seconds the place has been moving.
     pub(super) t: f64,
     pub(super) wind: f64,
-    /// Where an animal looks, -1 left to 1 right.
-    pub(super) gaze_x: f64,
     /// How far the person in front is up in a hop, negative upwards.
     pub(super) hop: f64,
     pub(super) clock: Clock,
@@ -53,6 +51,11 @@ impl Scene {
     pub(super) fn poke(&mut self, id: &'static str) {
         self.pokes.retain(|p| p.0 != id);
         self.pokes.push((id, self.t));
+    }
+
+    /// Ends every surprise at once.
+    pub(super) fn calm(&mut self) {
+        self.pokes.clear();
     }
 
     /// Seconds since a secret was poked; long if never.

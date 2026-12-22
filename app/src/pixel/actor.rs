@@ -103,4 +103,10 @@ impl Actor {
         self.poked = self.rig.t;
         self.hop.v = HOP_KICK;
     }
+
+    /// Ends a poke at once, back on the ground.
+    pub(super) fn calm(&mut self) {
+        self.poked = NEVER;
+        self.hop = Spring::default();
+    }
 }
