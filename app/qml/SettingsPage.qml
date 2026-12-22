@@ -367,7 +367,7 @@ Item {
         sideMargin: page.side
         model: page.titles
         targets: [profileGroup, practiceGroup, speechGroup, lookGroup, tutorGroup, privacyGroup,
-                  modelsGroup, dataGroup, aboutGroup]
+                  modelsGroup, dataGroup, syncGroup, aboutGroup]
     }
 
     function addProfile() {
