@@ -24,7 +24,6 @@ fn main() {
         "qml/SpeechMissingLine.qml",
         "qml/ConversationBar.qml",
         "qml/GoalChips.qml",
-        "qml/DemoLine.qml",
         "qml/LeaveDialog.qml",
         "qml/lang.js",
         "qml/leave.js",

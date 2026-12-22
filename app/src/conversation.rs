@@ -134,10 +134,6 @@ pub mod qobject {
         #[cxx_name = "bargeIn"]
         fn barge_in(self: Pin<&mut Conversation>);
 
-        /// A short tone for a goal reached (/LF124/); nothing when muted or without a voice.
-        #[qinvokable]
-        fn chime(self: &Conversation);
-
         /// After a microphone error: the talk button works again, the next press tries the
         /// microphone anew. Without a recogniser there is nothing to try.
         #[qinvokable]
@@ -304,22 +300,26 @@ impl qobject::Conversation {
         self.as_mut().set_turns(QString::from(&text));
     }
 
-    /// Shows the goals and, once the goals are reached, the summary. Keeping the talk is the
-    /// backend's (`Talk::take`).
+    /// Shows the goals (those the last turn met marked new, with a short tone unless muted or
+    /// without a voice, /LF124/) and, once reached, the summary. Keeping is the backend's.
     fn publish_goals(mut self: Pin<&mut Self>) {
         let Some(talk) = self.talk.clone() else {
             return;
         };
         let lang = self.lang;
-        let (goals, done, summary) = {
-            let talk = talk.lock().expect("talk lock");
+        let (goals, done, summary, fresh) = {
+            let mut talk = talk.lock().expect("talk lock");
+            let fresh = talk.take_fresh();
             let session = talk.session();
-            let goals = kaiwa_backend::summary::goals_view(session, lang);
+            let goals = kaiwa_backend::summary::goals_view(session, lang, &fresh);
             let summary = kaiwa_backend::summary::summary_view(session, lang).to_string();
-            (goals, session.done(), summary)
+            (goals, session.done(), summary, !fresh.is_empty())
         };
         self.as_mut()
             .set_goals(QString::from(&Value::Array(goals).to_string()));
+        if fresh {
+            self.chime();
+        }
         if done && self.placement.is_none() {
             self.as_mut().set_summary(QString::from(&summary));
             self.as_mut().set_finished(true);

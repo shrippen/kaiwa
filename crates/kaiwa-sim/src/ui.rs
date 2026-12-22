@@ -768,13 +768,13 @@ fn goal_cheer() -> Result<Option<String>> {
         ("n4-02-kaze", "いいね！"),
     ] {
         let session = crate::talk::open(id, kaiwa_core::Amount::Little)?;
-        let goals = kaiwa_backend::summary::goals_view(&session, Lang::De);
+        let goals = kaiwa_backend::summary::goals_view(&session, Lang::De, &[]);
         if goals.is_empty() {
             return Ok(Some(format!("{id}: no goals")));
         }
         if let Some(g) = goals
             .iter()
-            .find(|g| g["cheer"] != word || g["done"] != false)
+            .find(|g| g["cheer"] != word || g["done"] != false || g["new"] != false)
         {
             return Ok(Some(format!(
                 "{id}: unexpected goal {g}, want the word {word}"

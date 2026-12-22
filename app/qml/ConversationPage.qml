@@ -90,12 +90,12 @@ Kirigami.ScrollablePage {
     // D-4: one slim line for the demo build.
     header: ColumnLayout {
         spacing: 0
-        DemoLine {
-            Layout.fillWidth: true
-            visible: conv.demo
-            lang: page.lang
+        KanteBanner {
+            Layout.fillWidth: true; visible: conv.demo; slim: true; title: "DEMO"
+            text: page.t("aufgezeichnete Antworten ·", "recorded answers ·")
+            linkText: page.t("Tutor wählen →", "Choose a tutor →")
             // Leaves like Back, to the settings (the tutor's group is there).
-            onTutorRequested: { page.settingsNext = true; page.leave() }
+            onLinkActivated: { page.settingsNext = true; page.leave() }
         }
     }
 
@@ -179,7 +179,6 @@ Kirigami.ScrollablePage {
             goals: page.goals
             character: conv.character
             lang: page.lang
-            onChimeRequested: conv.chime()
         }
 
         Repeater {

@@ -50,6 +50,8 @@ pub struct Talk {
     /// The line of a translation that arrived while a turn was with the tutor: it counts if
     /// that turn fails (the line stays open), not if it is taken.
     held: Option<usize>,
+    /// The goals the last turn met, until [`Talk::take_fresh`] hands them out (/LF124/).
+    fresh: Vec<String>,
 }
 
 /// A talk that opened, with what went wrong on the way: the brake not armed, the talk not
@@ -124,6 +126,7 @@ impl Talk {
             finished: false,
             asking: false,
             held: None,
+            fresh: Vec::new(),
         };
         Ok(Some(Opened { talk, failed }))
     }
@@ -177,6 +180,7 @@ impl Talk {
             finished: false,
             asking: false,
             held: None,
+            fresh: Vec::new(),
         };
         Ok(Opened { talk, failed })
     }
@@ -191,6 +195,7 @@ impl Talk {
             finished: false,
             asking: false,
             held: None,
+            fresh: Vec::new(),
         };
         let failed = b.arm_brake(now).err().into_iter().collect();
         Opened { talk, failed }
@@ -320,6 +325,7 @@ impl Talk {
         self.asking = false;
         self.held = None;
         let outcome = self.session.take(text, input, answer);
+        self.fresh.clone_from(&outcome.goals_met_now);
         let mut failed = Vec::new();
         let recorded = self.keep(b, now, &mut failed);
         failed.extend(b.book_costs(now, self.finished).err());
@@ -329,6 +335,12 @@ impl Talk {
             recorded,
             failed,
         }
+    }
+
+    /// The goals the last turn met, once: a talk reopened has none, and the next call is empty
+    /// (a goal is new for one showing, /LF124/).
+    pub fn take_fresh(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.fresh)
     }
 
     /// The learner marks `turn` as not what was said (/LF113/) and the mark is kept.
@@ -471,6 +483,24 @@ mod tests {
         t.say(b, text, Input::Spoken, now)
             .unwrap()
             .expect("may say")
+    }
+
+    /// /LF124/: the goals a turn met are handed out once, in the order they are met.
+    #[test]
+    fn the_goals_a_turn_met_are_handed_out_once() {
+        let b = backend("flow-fresh");
+        let now = Moment::new(1_791_100_000, 120);
+        let mut t = open(&b, SCENARIO, now, Length::Short);
+        let goals = t.session().goals().to_vec();
+        assert!(t.take_fresh().is_empty(), "a talk just opened");
+
+        // The second goal first: it is the new one, then the first.
+        let second = say(&b, &mut t, &goals[1].help.example, now);
+        assert_eq!(second.outcome.goals_met_now, vec![goals[1].id.clone()]);
+        assert_eq!(t.take_fresh(), vec![goals[1].id.clone()]);
+        assert!(t.take_fresh().is_empty(), "handed out once");
+        say(&b, &mut t, &goals[0].help.example, now);
+        assert_eq!(t.take_fresh(), vec![goals[0].id.clone()]);
     }
 
     #[test]

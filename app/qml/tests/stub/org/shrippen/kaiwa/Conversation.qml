@@ -53,7 +53,6 @@ QtObject {
     function startTalk() { record("startTalk", []); talkState = 1 }
     function stopTalk() { record("stopTalk", []); talkState = 0 }
     function interrupt() { record("interrupt", []) }
-    function chime() { record("chime", []) }
     function bargeIn() { record("bargeIn", []) }
     function retryTalk() { record("retryTalk", []) }
     function pollLevel() { }
