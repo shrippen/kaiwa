@@ -123,6 +123,9 @@ pub enum Script {
     Hidden,
 }
 
+/// The style a new profile starts in: Kante (owner, 22.12.2026, /LL301/).
+pub const STYLE_KANTE: u8 = 1;
+
 /// The profile (/LD010/).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Profile {
@@ -140,7 +143,7 @@ pub struct Profile {
     pub end_pause_secs: f32,
     /// Keep recordings this many days; `None` keeps none (/LF712/).
     pub keep_recordings_days: Option<u32>,
-    /// 0 system, 1 Kante, 2 Kante Light.
+    /// 0 system, 1 Kante, 2 Kante Light; a new profile starts in Kante (/LL301/).
     pub style: u8,
     /// The placement ran or was skipped (/LF200/).
     pub placed: bool,
@@ -222,7 +225,7 @@ impl Default for Profile {
             script: Script::Furigana,
             end_pause_secs: kaiwa_core::turn_end::DEFAULT_PAUSE,
             keep_recordings_days: None,
-            style: 0,
+            style: STYLE_KANTE,
             placed: false,
             reminder: None,
             cost_limit_cents: None,

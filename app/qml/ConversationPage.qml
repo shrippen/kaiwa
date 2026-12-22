@@ -40,7 +40,7 @@ Kirigami.ScrollablePage {
 
     title: conv.title
     background: Rectangle { color: KanteStyle.backgroundColor }
-    KanteScope { target: page }
+    KanteScope { target: page; shallow: true } // as in Main.qml
 
     Conversation {
         id: conv
