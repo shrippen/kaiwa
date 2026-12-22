@@ -1,6 +1,7 @@
 {
   "id": "frei-mainichi",
   "unit": "frei",
+  "place": "cafe",
   "name": "小林 · Kobayashi",
   "face": "kobayashi-mei",
   "role": { "de": "Bekannte", "en": "Acquaintance" },

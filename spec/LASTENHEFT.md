@@ -4,7 +4,7 @@
 |---|---|
 | Produkt | Kaiwa (会話), Arbeitstitel |
 | Auftraggeber | shrippen |
-| Stand | 2026-10-12, Version 0.3 (Entwurf, Entscheidungen der Fragenpakete eingearbeitet) |
+| Stand | 2026-12-21, Version 0.4 (Entwurf, Entscheidungen der Fragenpakete und der Skizzen eingearbeitet) |
 | Bezug | [Roadmap](../ROADMAP.md), [QA-Personas](../qa/personas/), [Rückverfolgung](RUECKVERFOLGUNG.md), [Stand](STAND.md) |
 
 Das Lastenheft beschreibt, **was** das Produkt leisten soll und **warum**. Das **Wie** steht im Pflichtenheft und in den ADRs (`spec/adr/`). Die Nummerierung folgt Balzert:
@@ -206,6 +206,7 @@ Oberflächen:
 | /LF609/ | K | **Überraschung**: Höchstens einmal am Tag, solange das Tagesziel offen ist, bietet die Startseite ein kurzes Gespräch (etwa 2 min) mit einer vorher nicht genannten Figur an, nur mit Stoff aus Einheiten, die schon dran waren. *Skizzen 21.12.2026, F-6 (a).* | Anlass zum spontanen Sprechen. |
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit, häufigste Fehlerarten im Verlauf. | Selbstreflexion. |
 | /LF611/ | S | **Deine Wörter**: ein eigener Reiter mit allen gelernten Wörtern, Suche und Filter (alle, unsicher, sicher), je Wort Lesung, Bedeutung, zuletzt sicher und Anhören; „Diese wiederholen“ startet eine Wiederholung mit der gefilterten Auswahl. *Skizzen 21.12.2026, F-7 (a).* | Nachschlagen und gezielt üben. |
+| /LF612/ | K | **Wochenrückblick**: Montags zeigt die Startseite eine Karte „Letzte Woche“ mit Sprechminuten, neuen Wörtern und der Fehlerart, die seltener wurde, dazu eine Zeile der Figur, mit der man in der Woche am meisten gesprochen hat; „Ausblenden“ blendet sie bis zum nächsten Montag aus. Bei abgeschalteter Gamification ohne Lob. *Skizzen 21.12.2026, F-4.* | Man sieht, was eine Woche gebracht hat. |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne Schuldformulierungen („Dein Japanisch vermisst dich“ ist verboten). | Respekt vor der Aufmerksamkeit (/LL300/). |
 
 ### 4.6 Daten, Profile, Datenschutz
@@ -380,3 +381,4 @@ Die Personas in [`qa/personas/`](../qa/personas/) sind **ausführbare Spezifikat
 | 0.2 | 2026-10-11 | Entscheidungen der Fragenpakete bei den Anforderungen vermerkt (H-02, H-03, F-03, F-05, F-08, F-09, G-08, I-05 bis I-09, J-05, K-01 bis K-06); Modelle in Kap. 8; Rückverfolgung erzeugt |
 | 0.3 | 2026-10-12 | Fragenpaket 7: Moren-Hinweise standardmäßig an (L-01, /LF320/), Pitch nach 1.0 und Kurve ohne Urteil (L-02 bis L-04, /LF321/), Datenpaket und JLPT-Listen (L-06, L-09, /LD050/) |
 | 0.4 | 2026-12-21 | Polish-Runde, Skizzen 21.12.2026: /LF118/, /LF119/, /LF123/, /LF124/, /LF607/ bis /LF609/, /LF611/ |
+| 0.5 | 2026-12-22 | /LF612/ Wochenrückblick (Skizzen 21.12.2026, F-4) |

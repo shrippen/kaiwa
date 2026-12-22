@@ -15,6 +15,10 @@ QQC2.ScrollView {
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
 
     readonly property var learner: kaiwa.learner.length > 0 ? JSON.parse(kaiwa.learner) : ({ skills: [], weak: [], knobs: [] })
+    readonly property var today: kaiwa.today.length > 0 ? JSON.parse(kaiwa.today) : ({})
+    readonly property bool gamification: kaiwa.profile.length > 0 && JSON.parse(kaiwa.profile).gamification === true
+    // "How Kaiwa sees you" is folded until asked for (D-8).
+    property bool einschaetzung: false
     readonly property var stats: kaiwa.stats.length > 0 ? JSON.parse(kaiwa.stats) : ({ heat: [] })
     // Narrow (/LL303/): figures in two columns, the settings Kaiwa chose in one.
     readonly property bool compact: applicationWindow().compact
@@ -51,6 +55,35 @@ QQC2.ScrollView {
             onClicked: page.place()
         }
 
+        // The three figures first (D-8, /LF610/); the streak only with gamification (/LF605/).
+        GridLayout {
+            objectName: "figures"
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.rightMargin: KanteStyle.unit(18)
+            columns: 3
+            columnSpacing: KanteStyle.unit(24)
+            KanteKpi {
+                objectName: "streakFigure"
+                visible: page.gamification
+                value: String(page.today.streakDays || 0)
+                label: page.t("Tage Serie", "days streak")
+            }
+            KanteKpi {
+                value: String((page.stats.week || {}).minutes || 0)
+                label: page.t("Minuten, letzte 7 Tage", "minutes, last 7 days")
+            }
+            KanteKpi {
+                value: String(page.stats.items || 0)
+                label: page.t("Wörter und Wendungen", "words and phrases")
+            }
+        }
+
+        KanteSectionLabel {
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.topMargin: KanteStyle.unit(8)
+            text: page.t("Fertigkeiten", "Skills")
+            rule: true
+        }
         SkillRows {
             Layout.fillWidth: true
             Layout.leftMargin: KanteStyle.unit(6)
@@ -71,92 +104,122 @@ QQC2.ScrollView {
             color: KanteStyle.textColor
         }
 
-        // Grammar points (/LF201/): how many sit, which are still practised, with explanations.
-        KanteSectionLabel {
-            Layout.leftMargin: KanteStyle.unit(18)
-            Layout.topMargin: KanteStyle.unit(8)
-            visible: !!page.learner.grammar && page.learner.grammar.seen > 0
-            text: page.t("Grammatik", "Grammar")
-            rule: true
-        }
-        QQC2.Label {
-            Layout.leftMargin: KanteStyle.unit(18)
-            Layout.rightMargin: KanteStyle.unit(18)
+        // "How Kaiwa sees you" (D-8): the settings Kaiwa chose and the mistakes' course, folded
+        // away until asked for.
+        KanteListRow {
             Layout.fillWidth: true
-            visible: !!page.learner.grammar && page.learner.grammar.seen > 0
-            wrapMode: Text.Wrap
-            text: page.learner.grammar ? page.t(page.learner.grammar.firm + " von " + page.learner.grammar.seen + " benutzten Punkten sitzen.",
-                                                page.learner.grammar.firm + " of " + page.learner.grammar.seen + " points used are firm.") : ""
-            font: KanteStyle.defaultFont
-            color: KanteStyle.textColor
+            Layout.leftMargin: KanteStyle.unit(6)
+            Layout.rightMargin: KanteStyle.unit(6)
+            Layout.topMargin: KanteStyle.unit(8)
+            text: page.t("Wie Kaiwa dich einschätzt", "How Kaiwa sees you")
+            meta: page.einschaetzung ? page.t("zuklappen", "fold") : page.t("aufklappen", "unfold")
+            selected: page.einschaetzung
+            Accessible.role: Accessible.Button
+            Accessible.description: page.t("Regler und Fehlerverläufe", "Settings and the course of mistakes")
+            onClicked: page.einschaetzung = !page.einschaetzung
         }
-        Repeater {
-            model: page.learner.grammar ? page.learner.grammar.practising : []
-            delegate: KanteListRow {
-                required property var modelData
-                Layout.fillWidth: true
+        ColumnLayout {
+            objectName: "einschaetzung"
+            Layout.fillWidth: true
+            visible: page.einschaetzung
+            spacing: KanteStyle.unit(12)
+            // Grammar points (/LF201/): how many sit, which are still practised, with explanations.
+            KanteSectionLabel {
+                Layout.leftMargin: KanteStyle.unit(18)
+                Layout.topMargin: KanteStyle.unit(8)
+                visible: !!page.learner.grammar && page.learner.grammar.seen > 0
+                text: page.t("Grammatik", "Grammar")
+                rule: true
+            }
+            QQC2.Label {
                 Layout.leftMargin: KanteStyle.unit(18)
                 Layout.rightMargin: KanteStyle.unit(18)
-                text: modelData.label
-                subtitle: modelData.explain
-                minTextWidth: Math.max(KanteStyle.unit(160), explainWidth.advanceWidth)
-                TextMetrics { id: explainWidth; font: KanteStyle.smallFont; text: modelData.explain }
-                meta: page.t(modelData.wrong + "× verbessert", modelData.wrong + "× corrected")
+                Layout.fillWidth: true
+                visible: !!page.learner.grammar && page.learner.grammar.seen > 0
+                wrapMode: Text.Wrap
+                text: page.learner.grammar ? page.t(page.learner.grammar.firm + " von " + page.learner.grammar.seen + " benutzten Punkten sitzen.",
+                                                    page.learner.grammar.firm + " of " + page.learner.grammar.seen + " points used are firm.") : ""
+                font: KanteStyle.defaultFont
+                color: KanteStyle.textColor
             }
-        }
-
-        KanteSectionLabel {
-            Layout.leftMargin: KanteStyle.unit(18)
-            Layout.topMargin: KanteStyle.unit(8)
-            visible: page.learner.weak.length > 0
-            text: page.t("Daran arbeitest du gerade", "What you are working on")
-            rule: true
-        }
-        QQC2.Label {
-            Layout.leftMargin: KanteStyle.unit(18)
-            visible: page.learner.weak.length > 0
-            text: page.learner.weak.map(function (w) { return w.word }).join(" · ")
-            font: KanteStyle.defaultFont
-            color: KanteStyle.textColor
-        }
-
-        KanteSectionLabel {
-            Layout.leftMargin: KanteStyle.unit(18)
-            Layout.topMargin: KanteStyle.unit(8)
-            text: page.t("So stellt Kaiwa die Gespräche gerade ein", "How Kaiwa sets up the talks now")
-            rule: true
-        }
-        GridLayout {
-            Layout.leftMargin: KanteStyle.unit(18)
-            Layout.rightMargin: KanteStyle.unit(18)
-            columns: page.compact ? 1 : 2
-            columnSpacing: KanteStyle.unit(16)
-            rowSpacing: KanteStyle.unit(4)
             Repeater {
-                model: page.learner.knobs
-                delegate: RowLayout {
+                model: page.learner.grammar ? page.learner.grammar.practising : []
+                delegate: KanteListRow {
                     required property var modelData
-                    spacing: KanteStyle.unit(8)
-                    QQC2.Label {
-                        Layout.preferredWidth: KanteStyle.unit(150)
-                        text: modelData.word
-                        font: KanteStyle.smallFont
-                        color: KanteStyle.textColor
-                    }
-                    KanteProgressBar {
-                        Layout.preferredWidth: KanteStyle.unit(120)
-                        value: modelData.step / Math.max(1, modelData.steps - 1)
-                        Accessible.name: modelData.word
-                    }
-                    QQC2.Label {
-                        text: page.t("Stufe ", "step ") + (modelData.step + 1) + page.t(" von ", " of ") + modelData.steps
-                        font: KanteStyle.smallFont
-                        color: KanteStyle.mutedTextColor
+                    Layout.fillWidth: true
+                    Layout.leftMargin: KanteStyle.unit(18)
+                    Layout.rightMargin: KanteStyle.unit(18)
+                    text: modelData.label
+                    subtitle: modelData.explain
+                    minTextWidth: Math.max(KanteStyle.unit(160), explainWidth.advanceWidth)
+                    TextMetrics { id: explainWidth; font: KanteStyle.smallFont; text: modelData.explain }
+                    meta: page.t(modelData.wrong + "× verbessert", modelData.wrong + "× corrected")
+                }
+            }
+
+            KanteSectionLabel {
+                Layout.leftMargin: KanteStyle.unit(18)
+                Layout.topMargin: KanteStyle.unit(8)
+                visible: page.learner.weak.length > 0
+                text: page.t("Daran arbeitest du gerade", "What you are working on")
+                rule: true
+            }
+            QQC2.Label {
+                Layout.leftMargin: KanteStyle.unit(18)
+                visible: page.learner.weak.length > 0
+                text: page.learner.weak.map(function (w) { return w.word }).join(" · ")
+                font: KanteStyle.defaultFont
+                color: KanteStyle.textColor
+            }
+
+            KanteSectionLabel {
+                Layout.leftMargin: KanteStyle.unit(18)
+                Layout.topMargin: KanteStyle.unit(8)
+                text: page.t("So stellt Kaiwa die Gespräche gerade ein", "How Kaiwa sets up the talks now")
+                rule: true
+            }
+            GridLayout {
+                Layout.leftMargin: KanteStyle.unit(18)
+                Layout.rightMargin: KanteStyle.unit(18)
+                columns: page.compact ? 1 : 2
+                columnSpacing: KanteStyle.unit(16)
+                rowSpacing: KanteStyle.unit(4)
+                Repeater {
+                    model: page.learner.knobs
+                    delegate: RowLayout {
+                        required property var modelData
+                        spacing: KanteStyle.unit(8)
+                        QQC2.Label {
+                            Layout.preferredWidth: KanteStyle.unit(150)
+                            text: modelData.word
+                            font: KanteStyle.smallFont
+                            color: KanteStyle.textColor
+                        }
+                        KanteProgressBar {
+                            Layout.preferredWidth: KanteStyle.unit(120)
+                            value: modelData.step / Math.max(1, modelData.steps - 1)
+                            Accessible.name: modelData.word
+                        }
+                        QQC2.Label {
+                            text: page.t("Stufe ", "step ") + (modelData.step + 1) + page.t(" von ", " of ") + modelData.steps
+                            font: KanteStyle.smallFont
+                            color: KanteStyle.mutedTextColor
+                        }
                     }
                 }
             }
-        }
 
+            MistakeCharts {
+                Layout.fillWidth: true
+                Layout.leftMargin: KanteStyle.unit(18)
+                Layout.rightMargin: KanteStyle.unit(18)
+                visible: (page.stats.mistakes || []).length > 0
+                kaiwa: page.kaiwa
+                talks: page.stats.talks || []
+                mistakes: page.stats.mistakes || []
+                compact: page.compact
+            }
+        }
         // The weekly review (/LF604/): the last seven days against the seven before.
         KanteSectionLabel {
             Layout.leftMargin: KanteStyle.unit(18)
@@ -242,16 +305,6 @@ QQC2.ScrollView {
                     label: page.t("Wörter und Wendungen ", "words and phrases ") + modelData.level
                 }
             }
-        }
-        MistakeCharts {
-            Layout.fillWidth: true
-            Layout.leftMargin: KanteStyle.unit(18)
-            Layout.rightMargin: KanteStyle.unit(18)
-            visible: (page.stats.mistakes || []).length > 0
-            kaiwa: page.kaiwa
-            talks: page.stats.talks || []
-            mistakes: page.stats.mistakes || []
-            compact: page.compact
         }
         // Minutes spoken per day over the twelve weeks: weekdays and months on the axes, the
         // minutes of a day on hover, the levels in the legend (charts carry their labels).

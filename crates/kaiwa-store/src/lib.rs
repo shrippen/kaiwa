@@ -30,8 +30,9 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
 /// The export format: 2 tutor preset (migration 3), 3 monthly costs (V-04), 4 journal and
-/// text talk ids (ADR-010). Only the current format is read (no release yet).
-pub const EXPORT_SCHEMA: &str = "kaiwa-export/4";
+/// text talk ids (ADR-010), 5 what the characters remember (/LF123/). Only the current
+/// format is read (no release yet).
+pub const EXPORT_SCHEMA: &str = "kaiwa-export/5";
 
 /// The device state of a month's costs is `cost.<year>-<month>`; the export keeps the months.
 pub const COST_STATE_PREFIX: &str = "cost.";
@@ -177,6 +178,12 @@ pub struct Profile {
     /// Where this device syncs (ADR-010); per device. The secrets are in the keyring.
     #[serde(default)]
     pub sync: SyncPlace,
+    /// The Monday on which the review of last week was hidden (/LF612/).
+    #[serde(default)]
+    pub week_hidden: Option<Day>,
+    /// The day the surprise talk was answered (/LF609/).
+    #[serde(default)]
+    pub surprise_used: Option<Day>,
 }
 
 /// The place a device syncs with (ADR-010).
@@ -228,6 +235,8 @@ impl Default for Profile {
             tutor: kaiwa_ai::Tutor::default(),
             microphone: None,
             sync: SyncPlace::None,
+            week_hidden: None,
+            surprise_used: None,
         }
     }
 }
@@ -735,6 +744,7 @@ impl Store {
 mod cards;
 mod days;
 mod events;
+mod memory;
 mod migrations;
 mod shared;
 mod talks;

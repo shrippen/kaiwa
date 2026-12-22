@@ -1,6 +1,7 @@
 {
   "id": "n5-13-kaimono",
   "unit": "n5-13",
+  "place": "laden",
   "name": "店員 · Verkäufer",
   "face": "verkaeufer",
   "role": { "de": "Verkäufer", "en": "Shop assistant" },

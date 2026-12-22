@@ -1,6 +1,7 @@
 {
   "id": "n4-10-hoteru",
   "unit": "n4-10",
+  "place": "unterkunft",
   "name": "中島 · Nakajima",
   "face": "nakajima",
   "role": { "de": "Rezeption", "en": "Front desk" },

@@ -1,6 +1,7 @@
 {
   "id": "n4-07-ryokan",
   "unit": "n4-07",
+  "place": "unterkunft",
   "name": "小川 · Ogawa",
   "face": "ogawa",
   "role": { "de": "Ryokan-Wirtin", "en": "Ryokan owner" },

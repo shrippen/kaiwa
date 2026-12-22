@@ -1,6 +1,7 @@
 {
   "id": "n5-04-konbini",
   "unit": "n5-04",
+  "place": "konbini",
   "name": "店員 · Kasse",
   "face": "kasse",
   "role": { "de": "Kassiererin", "en": "Cashier" },

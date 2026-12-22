@@ -18,9 +18,11 @@ KanteButton 1.0 KanteButton.qml
 KanteCalendarGrid 1.0 KanteCalendarGrid.qml
 KanteCalendarHeatmap 1.0 KanteCalendarHeatmap.qml
 KanteCallout 1.0 KanteCallout.qml
+KanteCanvas 1.0 KanteCanvas.qml
 KanteCard 1.0 KanteCard.qml
 KanteCheckSkin 1.0 KanteCheckSkin.qml
 KanteChip 1.0 KanteChip.qml
+KanteChoiceText 1.0 KanteChoiceText.qml
 KanteClock 1.0 KanteClock.qml
 KanteComboBox 1.0 KanteComboBox.qml
 KanteCommandBox 1.0 KanteCommandBox.qml
@@ -50,12 +52,14 @@ KanteFretboard 1.0 KanteFretboard.qml
 KanteGear 1.0 KanteGear.qml
 KanteGlassPanel 1.0 KanteGlassPanel.qml
 KanteGoalMeter 1.0 KanteGoalMeter.qml
+KanteHatch 1.0 KanteHatch.qml
 KanteHazard 1.0 KanteHazard.qml
 KanteHeading 1.0 KanteHeading.qml
 KanteHeardLine 1.0 KanteHeardLine.qml
 KanteHeatGrid 1.0 KanteHeatGrid.qml
 KanteHeatmap 1.0 KanteHeatmap.qml
 KanteHintCard 1.0 KanteHintCard.qml
+KanteHoverTip 1.0 KanteHoverTip.qml
 KanteHud 1.0 KanteHud.qml
 KanteIcon 1.0 KanteIcon.qml
 KanteInfoTip 1.0 KanteInfoTip.qml

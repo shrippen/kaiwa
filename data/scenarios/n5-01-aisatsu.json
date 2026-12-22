@@ -1,6 +1,7 @@
 {
   "id": "n5-01-aisatsu",
   "unit": "n5-01",
+  "place": "zuhause",
   "name": "山田 · Yamada",
   "face": "yamada-elder",
   "role": { "de": "Nachbar", "en": "Neighbour" },

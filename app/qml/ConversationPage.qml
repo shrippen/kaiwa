@@ -44,6 +44,7 @@ Kirigami.ScrollablePage {
 
     Conversation {
         id: conv
+        moving: KanteStyle.animate
         // The talk ended meanwhile: nothing left to leave.
         onFinishedChanged: if (finished) leaveDialog.close()
         Component.onCompleted: page.placement ? startPlacement() : page.resume ? resume() : start(page.scenarioId)
@@ -90,12 +91,12 @@ Kirigami.ScrollablePage {
     // D-4: one slim line for the demo build.
     header: ColumnLayout {
         spacing: 0
-        DemoLine {
-            Layout.fillWidth: true
-            visible: conv.demo
-            lang: page.lang
+        KanteBanner {
+            Layout.fillWidth: true; visible: conv.demo; slim: true; title: "DEMO"
+            text: page.t("aufgezeichnete Antworten ·", "recorded answers ·")
+            linkText: page.t("Tutor wählen →", "Choose a tutor →")
             // Leaves like Back, to the settings (the tutor's group is there).
-            onTutorRequested: { page.settingsNext = true; page.leave() }
+            onLinkActivated: { page.settingsNext = true; page.leave() }
         }
     }
 
@@ -179,7 +180,6 @@ Kirigami.ScrollablePage {
             goals: page.goals
             figure: conv.figure
             lang: page.lang
-            onChimeRequested: conv.chime()
         }
 
         Repeater {
@@ -218,14 +218,7 @@ Kirigami.ScrollablePage {
                 }
                 // /LF111/: again, slower, translated; each counts as help (/LF212/).
                 ListenAids { talk: conv; line: msg.modelData; index: msg.index; lang: page.lang }
-                Text {
-                    visible: msg.modelData.who === "character" && msg.modelData.translation !== undefined
-                    Layout.fillWidth: true
-                    text: msg.modelData.translation || ""
-                    wrapMode: Text.Wrap
-                    color: KanteStyle.mutedTextColor
-                    font: KanteStyle.defaultFont
-                }
+                LineNotes { line: msg.modelData; opening: msg.index === 0; lang: page.lang; Layout.fillWidth: true }
                 KanteLoader { visible: modelData.pending === true }
                 Repeater {
                     model: modelData.who === "learner" ? modelData.corrections : []

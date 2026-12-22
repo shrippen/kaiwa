@@ -53,21 +53,11 @@ pub fn today(st: &Backend, now: Moment) -> anyhow::Result<Value> {
     let DailyGoal::Minutes(goal_value) = p.daily_goal;
     let (spoken, rest) = crate::week::goal_words(lang, goal_value, t.record.speaking_secs);
     let week = crate::week::bars(st, now, p.daily_goal, lang)?;
-    // Free talk (/LF116/): the topic scenarios outside the path, at the learner's difficulty.
-    let free: Vec<Value> = st
-        .scenarios
-        .values()
-        .filter(|s| s.unit == "frei")
-        .map(|s| {
-            let topic = s.title.get(lang);
-            let topic = topic.rsplit(": ").next().unwrap_or(topic);
-            json!({ "id": s.id, "topic": topic })
-        })
-        .collect();
     // No tutor and no recordings (a package without a tutor set up): say so first (Q-15).
     let needs_tutor = !crate::DEMO && !st.tutor_set_up();
     Ok(json!({
-        "free": free,
+        "cards": crate::daily::cards(st, &learning.course, now, lang, needs_tutor)?,
+        "free": crate::daily::free_talk(st, lang),
         "needsTutor": needs_tutor,
         "name": p.name,
         "gamification": p.gamification,
@@ -95,7 +85,7 @@ pub fn today(st: &Backend, now: Moment) -> anyhow::Result<Value> {
 /// The items to review now, at most `limit` (/LF230/, /LF502/: five in the plasmoid).
 pub fn review(st: &Backend, now: Moment, limit: usize) -> anyhow::Result<Value> {
     let due = st.due(None, now, limit)?;
-    review_rows(st, &due)
+    crate::review::rows(st, &due)
 }
 
 /// The review of one unit, what its path node opens; all due items when none of it is due.
@@ -104,7 +94,7 @@ pub fn review_unit(st: &Backend, now: Moment, limit: usize, unit: &str) -> anyho
     if due.is_empty() {
         return review(st, now, limit);
     }
-    review_rows(st, &due)
+    crate::review::rows(st, &due)
 }
 
 /// The unit a review is narrowed to, {"id", "title", "due"}; null when none of it is due.
@@ -123,33 +113,6 @@ pub fn review_scope(st: &Backend, now: Moment, unit: &str) -> anyhow::Result<Val
         .map(|u| u.title)
         .unwrap_or_default();
     Ok(json!({ "id": unit, "title": title, "due": due }))
-}
-
-fn review_rows(st: &Backend, due: &[kaiwa_core::srs::Item]) -> anyhow::Result<Value> {
-    let lang = st.store.profile()?.ui_lang;
-    Ok(Value::Array(
-        due.iter()
-            .map(|i| {
-                json!({
-                    "text": i.text,
-                    "kind": i.kind,
-                    "unit": i.unit,
-                    "reps": i.reps,
-                    "fromMistake": matches!(i.source, kaiwa_core::srs::Source::Correction { .. }),
-                    // Taken over from the word lookup (/LF112/).
-                    "fromLookup": i.source == kaiwa_core::srs::Source::Lookup,
-                    // The character's line to answer: a mini conversation (/LF230/).
-                    // The line it answered, with furigana over every kanji like in the talk.
-                    "cue": i.cue.as_deref().map(|c| kaiwa_lang::complete(crate::lookup::words(), c)),
-                    // What the correction was about, in words (Höflichkeit, Partikel …).
-                    "practises": match &i.source {
-                        kaiwa_core::srs::Source::Correction { kind } => kind_word(kind, lang),
-                        _ => "",
-                    },
-                })
-            })
-            .collect(),
-    ))
 }
 
 /// The learner model in words (/LF202/), the difficulty in words, weak spots.
@@ -651,7 +614,7 @@ mod tests {
         let b = crate::TempBackend::new("privacy", false).unwrap();
         let rows = privacy(&b, Lang::De);
         let rows = rows.as_array().unwrap();
-        assert_eq!(rows.len(), 3);
+        assert_eq!(rows.len(), 4);
         if std::env::var_os("KAIWA_PROVIDER").is_none() {
             assert!(
                 rows.iter()

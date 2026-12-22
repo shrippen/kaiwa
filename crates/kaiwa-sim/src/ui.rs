@@ -18,6 +18,8 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "theo_ui_en" => ui_en(root),
         "lena_retention" => retention(),
         "hinnerk_gamification_off" => gamification_off(root),
+        "mara_day_sentence" => day_sentence(),
+        "mara_review_round" | "mara_words" => crate::round::check(id, root),
         "hinnerk_a11y_names" => a11y_names(root),
         "hinnerk_targets" => targets(root),
         "theo_keyboard" => keyboard(root),
@@ -25,9 +27,8 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "lena_suggest_smaller" => suggest_smaller(),
         "mara_word_lookup" => word_lookup(root),
         "hinnerk_plain_words" => plain_words(root),
-        "mara_goal_cheer" => goal_cheer(),
         "mara_faces" => crate::faces::check(root),
-        _ => return None,
+        _ => return crate::offers::check(id).or_else(|| crate::cheer::check(id)),
     };
     Some(match r {
         Ok(None) => Outcome::Pass,
@@ -291,6 +292,33 @@ fn retention() -> Result<Option<String>> {
     }
     Ok((turns_after != turns_before || turns_before == 0)
         .then(|| format!("transcripts {turns_before} → {turns_after}")))
+}
+
+/// /LF607/: the start page offers a sentence with its meaning and the character who waits,
+/// the same all day, and with gamification off too.
+fn day_sentence() -> Result<Option<String>> {
+    let b = demo("day-sentence", Lang::De)?;
+    let first = views::today(&b, NOW)?;
+    let later = views::today(&b, NOW.plus_secs(3600))?;
+    let (s, w) = (&first["cards"]["sentence"], &first["cards"]["waiting"]);
+    if s["markup"].as_str().is_none_or(str::is_empty)
+        || s["meaning"].as_str().is_none_or(str::is_empty)
+    {
+        return Ok(Some(format!("no sentence with a meaning: {s}")));
+    }
+    if w["name"].as_str().is_none_or(str::is_empty)
+        || w["markup"].as_str().is_none_or(str::is_empty)
+    {
+        return Ok(Some(format!("no character who waits: {w}")));
+    }
+    if first["cards"] != later["cards"] {
+        return Ok(Some("the cards change within a day".into()));
+    }
+    let mut p = b.profile()?;
+    p.gamification = false;
+    b.seed().set_profile(&p)?;
+    let off = views::today(&b, NOW)?;
+    Ok((off["cards"] != first["cards"]).then(|| "the cards depend on gamification".into()))
 }
 
 /// /LF605/: with gamification off nothing shows XP, the streak or the goal meter: the views
@@ -757,30 +785,4 @@ fn annotate_markup(line: &Value) -> String {
             }
         })
         .collect()
-}
-
-/// /LF124/: the goals a talk page gets from the backend carry the character's word for a goal
-/// reached (Japanese, in the scenario's register), none of them reached yet at the start. The
-/// pulse, the bubble and the tone are tried by `tst_goalchips.qml` (see [`crate::qml`]).
-fn goal_cheer() -> Result<Option<String>> {
-    // A polite and a casual scenario: the word follows the register.
-    for (id, word) in [
-        ("n5-02-jikoshoukai", "いいですね！"),
-        ("n4-02-kaze", "いいね！"),
-    ] {
-        let session = crate::talk::open(id, kaiwa_core::Amount::Little)?;
-        let goals = kaiwa_backend::summary::goals_view(&session, Lang::De);
-        if goals.is_empty() {
-            return Ok(Some(format!("{id}: no goals")));
-        }
-        if let Some(g) = goals
-            .iter()
-            .find(|g| g["cheer"] != word || g["done"] != false)
-        {
-            return Ok(Some(format!(
-                "{id}: unexpected goal {g}, want the word {word}"
-            )));
-        }
-    }
-    Ok(None)
 }

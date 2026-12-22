@@ -6,12 +6,12 @@ import Kante
 import org.shrippen.kaiwa
 import "lang.js" as Lang
 
-// Kaiwa's window (Lastenheft Kap. 7): tabs for today, the learning path, review, profile and
+// Kaiwa's window (Lastenheft Kap. 7): tabs for today, the learning path, review, words, profile and
 // settings; a conversation opens as its own page on top. The GUI comes from Kante (/LL301/;
 // the CI checks that the copy matches Kante main). Style follows the Kante rule: System by
 // default, Kante and Kante Light from the settings.
 //
-// Screenshot mode: --shot out.png [--view start|path|review|profile|settings|talk|place]
+// Screenshot mode: --shot out.png [--view start|path|review|words|profile|settings|talk|place]
 // [--scenario id] [--resume] [--say "a|b|wav:file|?|!|~|read:KK|translate:N"] [--kind 0|1|2]
 // [--light 0|1] [--check-text]. Only in a build with the feature `demo` (kaiwa.demoBuild); a
 // package has none of these switches.
@@ -78,6 +78,8 @@ Kirigami.ApplicationWindow {
         id: kaiwa
         Component.onCompleted: refresh()
     }
+    // For the pages built in a Loader: there the name `kaiwa` would be the page's own property.
+    readonly property var app: kaiwa
     readonly property var profile: kaiwa.profile.length > 0 ? JSON.parse(kaiwa.profile) : ({})
 
     readonly property int styleKind: arg("--kind", "") !== "" ? Number(arg("--kind", "0")) : (profile.style || 0)
@@ -85,11 +87,26 @@ Kirigami.ApplicationWindow {
     Binding { target: KanteStyle; property: "preferDark"; value: root.arg("--light", "0") !== "1" }
 
     readonly property string shot: arg("--shot", "")
-    readonly property var views: ["start", "path", "review", "profile", "settings"]
+    readonly property var views: ["start", "path", "review", "words", "profile", "settings"]
 
     // The page is made here, under an item: the stack would make it under a plain object, and
     // Qt warns that the graphical object is not in the scene. It is gone with the pop (`done`).
+    // The one voice for the sentence cards, the words and the review: a second `Hearing` would
+    // load the model again and speak over the first. It goes after the profile's idle time
+    // (/LL012/), as the conversation's does.
+    Hearing {
+        id: hearing
+    }
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: hearing.idle()
+    }
+
     function pushTalk(props) {
+        // Whichever page started it: a talk holds the voice, the pages' listening does not (/LF510/).
+        hearing.release()
         pageStack.push(talkPage.createObject(pageStack, props))
     }
 
@@ -139,8 +156,14 @@ Kirigami.ApplicationWindow {
                     id: tabs
                     anchors.fill: parent
                     anchors.margins: KanteStyle.unit(8)
-                    model: [root.t("Heute", "Today"), root.t("Lernpfad", "Path"), root.t("Wiederholen", "Review"), root.t("Profil", "Profile"), root.t("Einstellungen", "Settings")]
-                    counts: ["", "", reviewCount > 0 ? String(reviewCount) : "", "", ""]
+                    // Compact: the settings tab keeps only its icon, so six tabs fit; `names`
+                    // keeps its name for screen readers and as its tooltip.
+                    readonly property var labels: [root.t("Heute", "Today"), root.t("Lernpfad", "Path"), root.t("Wiederholen", "Review"), root.t("Wörter", "Words"), root.t("Profil", "Profile"), root.t("Einstellungen", "Settings")]
+                    names: labels
+                    model: root.compact ? labels.slice(0, -1).concat([""]) : labels
+                    signs: root.compact ? [null, null, null, null, null, gear] : []
+                    Component { id: gear; KanteGear { } }
+                    counts: ["", "", reviewCount > 0 ? String(reviewCount) : "", "", "", ""]
                     // Everything due, as the start page counts it (the review page holds ten at a time).
                     readonly property int reviewCount: kaiwa.today.length > 0 ? (JSON.parse(kaiwa.today).due || 0) : 0
                     currentIndex: Math.max(0, root.views.indexOf(root.arg("--view", "start")))
@@ -162,23 +185,72 @@ Kirigami.ApplicationWindow {
             NoticeLine { width: parent.width; kaiwa: kaiwa; wanted: tabs.currentIndex < root.views.indexOf("profile") }
         }
 
+        // The page of the tab shown is built first, the others after the first frame: the start
+        // does not wait for five pages (/LL020/). A page stays built once it was shown.
         StackLayout {
+            id: stack
             anchors.fill: parent
             currentIndex: tabs.currentIndex
-            StartPage {
-                kaiwa: kaiwa
-                onTalk: function (scenario, resume) { root.talk(scenario, resume) }
-                onShowTab: function (i) { kaiwa.openReview(""); tabs.currentIndex = i }
-                onPlace: root.place()
+            // Set once the window has swapped its first frame; then the other pages are
+            // built, one after the other without blocking the window.
+            property bool idle: false
+            Connections {
+                target: root
+                function onFrameSwapped() {
+                    stack.idle = true
+                }
             }
-            PathPage {
-                kaiwa: kaiwa
-                onTalk: function (scenario) { root.talk(scenario, false) }
-                onShowTab: function (i) { tabs.currentIndex = i }
+
+            Loader {
+                id: startLoader
+                active: stack.idle || tabs.currentIndex === 0
+                asynchronous: tabs.currentIndex !== 0
+                sourceComponent: StartPage {
+                    kaiwa: root.app
+                    hearing: hearing
+                    onTalk: function (scenario, resume) { root.talk(scenario, resume) }
+                    onShowTab: function (view) { kaiwa.openReview(""); tabs.currentIndex = root.views.indexOf(view) }
+                    onPlace: root.place()
+                }
             }
-            ReviewPage { kaiwa: kaiwa }
-            ProfilePage { kaiwa: kaiwa; onPlace: root.place() }
-            SettingsPage { kaiwa: kaiwa }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 1
+                asynchronous: tabs.currentIndex !== 1
+                sourceComponent: PathPage {
+                    kaiwa: root.app
+                    onTalk: function (scenario) { root.talk(scenario, false) }
+                    onShowTab: function (view) { tabs.currentIndex = root.views.indexOf(view) }
+                }
+            }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 2
+                asynchronous: tabs.currentIndex !== 2
+                sourceComponent: ReviewPage {
+                    kaiwa: root.app
+                    hearing: hearing
+                    onShowTab: function (view) { tabs.currentIndex = root.views.indexOf(view) }
+                    onStartTalk: function (scenario) { root.talk(scenario, false) }
+                }
+            }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 3
+                asynchronous: tabs.currentIndex !== 3
+                sourceComponent: WordsPage {
+                    kaiwa: root.app
+                    hearing: hearing
+                    onReviewStarted: tabs.currentIndex = root.views.indexOf("review")
+                }
+            }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 4
+                asynchronous: tabs.currentIndex !== 4
+                sourceComponent: ProfilePage { kaiwa: root.app; onPlace: root.place() }
+            }
+            Loader {
+                active: stack.idle || tabs.currentIndex === 5
+                asynchronous: tabs.currentIndex !== 5
+                sourceComponent: SettingsPage { kaiwa: root.app }
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 {
   "id": "n5-14-kazoku",
   "unit": "n5-14",
+  "place": "zuhause",
   "name": "鈴木 · Suzuki",
   "face": "suzuki-mother",
   "role": { "de": "Gastmutter", "en": "Host mother" },

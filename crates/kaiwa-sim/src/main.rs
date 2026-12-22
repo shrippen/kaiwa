@@ -6,13 +6,18 @@
 //! app; `run --app` also checks the built app (`app`).
 
 mod app;
+mod cheer;
 mod days;
 mod engine;
 mod faces;
 mod hands_free;
+mod memory;
+mod offers;
+mod pathway;
 mod profile;
 mod qml;
 mod review;
+mod round;
 mod run;
 mod steps;
 mod sync;

@@ -3,7 +3,7 @@ import QtQuick.Shapes
 import "."
 
 /**
- * The round talk button (for Kaiwa's talk bar; web: `.talk`, round variant): a disc with a mark
+ * The round talk button (for Kaiwa's talk bar; web: none yet): a disc with a mark
  * per state and one line of words under it. It shares the states, the logic and the words of
  * KanteTalkButton (`KanteTalkButton.State`, `.Mode`, the same `titles`, `hints`, `hint`), only
  * drawn as a disc. Each state has a shape of its own next to its colour, so it never hangs on

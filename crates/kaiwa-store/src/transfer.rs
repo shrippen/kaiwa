@@ -41,6 +41,7 @@ impl Store {
             "days": days,
             "pauses": self.pauses()?,
             "disputes": self.disputes()?,
+            "memory": self.memories()?,
             "costs": self.state_values(COST_STATE_PREFIX)?,
             "events": self.events_json()?,
         }))
@@ -106,6 +107,22 @@ impl Store {
         for d in array(v, "disputes")? {
             self.add_dispute(&serde_json::from_value(d.clone())?)?;
         }
+        self.import_memory(v)?;
+        self.import_costs(v)?;
+        Ok(())
+    }
+
+    /// What the characters remember, as the file has it (/LF123/).
+    fn import_memory(&self, v: &serde_json::Value) -> Result<()> {
+        let memories = array(v, "memory")?
+            .iter()
+            .map(|m| serde_json::from_value(m.clone()))
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        self.set_memories(&memories)
+    }
+
+    /// The months' costs of an export, added to what this profile booked already.
+    fn import_costs(&self, v: &serde_json::Value) -> Result<()> {
         // A placement may have booked costs before the import: the file's month adds to them.
         let wrong = || StoreError::WrongFormat("costs".into());
         for (month, m) in v["costs"].as_object().ok_or_else(wrong)? {

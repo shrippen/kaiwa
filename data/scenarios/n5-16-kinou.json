@@ -1,6 +1,7 @@
 {
   "id": "n5-16-kinou",
   "unit": "n5-16",
+  "place": "klassenzimmer",
   "name": "田中先生 · Tanaka-sensei",
   "face": "tanaka-sensei",
   "role": { "de": "Japanischlehrer", "en": "Japanese teacher" },

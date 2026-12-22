@@ -3,14 +3,14 @@
 Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft, dass die Datei aktuell ist. Nicht von Hand bearbeiten.
 
 - **Code:** Crates (`core` = `kaiwa-core` …) und `app`, deren Quelltext die ID nennt.
-- **Stand:** *geprüft* = mindestens eine Prüfregel läuft automatisch und ist grün; *Code* = der Code nennt die ID, aber keine Prüfregel läuft automatisch; *offen* = weder noch; *Vorgabe* = Plattform- oder Architekturvorgabe (/LL5xx/) ohne Prüfregel, geprüft über CI und Pakete; *rot* = eine automatische Prüfregel scheitert. *Geprüft* heißt nicht, dass die Anforderung ganz erfüllt ist: Prüfregeln für Audio, GUI und den echten Tutor laufen noch nicht automatisch. Die Prüfregeln an der gebauten App (`hinnerk_narrow`, `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`) laufen im Qt-Job der CI (`kaiwa-sim run --app`) und zählen darum als grün.
+- **Stand:** *geprüft* = mindestens eine Prüfregel läuft automatisch und ist grün; *Code* = der Code nennt die ID, aber keine Prüfregel läuft automatisch; *offen* = weder noch; *Vorgabe* = Plattform- oder Architekturvorgabe (/LL5xx/) ohne Prüfregel, geprüft über CI und Pakete; *rot* = eine automatische Prüfregel scheitert. *Geprüft* heißt nicht, dass die Anforderung ganz erfüllt ist: Prüfregeln für Audio, GUI und den echten Tutor laufen noch nicht automatisch. Die Prüfregeln an der gebauten App (`hinnerk_narrow`, `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`, `lena_app_start`) laufen im Qt-Job der CI (`kaiwa-sim run --app`) und zählen darum als grün. Zeitgrenzen (`lena_stats_fast`) prüft `kaiwa-sim run` in der CI, nicht diese Tabelle.
 - Was bewusst ruht (Plasmoid auf dem Zweig `later/plasmoid`), steht in [`STAND.md`](STAND.md).
 
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
 |---|---|---|---|---|---|
 | Muss | 53 | 19 | 5 | 3 | 0 |
-| Soll | 15 | 7 | 8 | 0 | 0 |
-| Kann | 1 | 0 | 3 | 1 | 0 |
+| Soll | 17 | 7 | 6 | 0 | 0 |
+| Kann | 4 | 0 | 1 | 1 | 0 |
 
 | ID | Prio | Anforderung | Code | Stand | Prüfregeln |
 |---|---|---|---|---|---|
@@ -33,12 +33,12 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF115/ | M | Es gibt Szenarien mit Rolle, Ort, Ziel und Erfolgsbedingung (z. B. … | core | Code | 0 von 1 automatisch grün: `jonas_follow_up` |
 | /LF116/ | S | Freies Gespräch zu einem gewählten Thema auf dem eigenen Niveau. | app, backend, core | geprüft | 1 von 1 automatisch grün: `theo_free_talk` |
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `selin_register_flag` |
-| /LF118/ | S | Jede Figur hat ein Gesicht (flache Zeichnung in den Kante-Farben … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_faces` |
-| /LF119/ | K | Jeder Ort eines Szenarios hat ein kleines flaches Bild in den … | – | offen | – |
+| /LF118/ | S | Jede Figur hat ein Gesicht (flache Zeichnung in den Kante-Farben … | – | offen | – |
+| /LF119/ | K | Jeder Ort eines Szenarios hat ein kleines flaches Bild in den … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_path_way` |
 | /LF120/ | M | Tippen statt Sprechen (Kana-IME oder Rōmaji mit Umwandlung). | app, backend, core | geprüft | 2 von 2 automatisch grün: `jonas_typed_marked`, `mara_ptt` |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_resume` |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). | core | Code | 0 von 2 automatisch grün: `hinnerk_german_word_help`, `mara_codeswitch` |
-| /LF123/ | S | Figuren erinnern sich: Eine Figur greift ein Stichwort aus einem … | – | offen | – |
+| /LF123/ | S | Figuren erinnern sich: Eine Figur greift ein Stichwort aus einem … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_remembers` |
 | /LF124/ | S | Ein erreichtes Ziel im Gespräch wird sichtbar bestätigt: Es pulsiert … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `mara_goal_cheer` |
 | /LF200/ | M | Einstufung per Gespräch (5–8 min) mit steigender Schwierigkeit. | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_ceiling`, `selin_profile_split` |
 | /LF201/ | M | Das Lernermodell führt getrennte Fähigkeiten: Hörverstehen (Tempo … | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_ceiling`, `selin_profile_split` |
@@ -51,7 +51,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF215/ | S | Starke Unterforderung (z. B. Erfolg ≥ 95 % über drei Sitzungen) führt … | app, backend, core | geprüft | 2 von 2 automatisch grün: `emi_skip`, `emi_skip_once` |
 | /LF220/ | M | Das Curriculum ist ein Graph aus Einheiten. | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_path` |
 | /LF221/ | M | Inhalte (Szenarien, Beispielsätze, Erklärungen) werden geprüft … | core, lang | Code | – |
-| /LF230/ | M | Wiederholung (SRS) für Wörter, Wendungen und Grammatikmuster aus … | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_srs_keigo`, `mara_srs_errors` |
+| /LF230/ | M | Wiederholung (SRS) für Wörter, Wendungen und Grammatikmuster aus … | app, backend, core, store | geprüft | 3 von 3 automatisch grün: `emi_srs_keigo`, `mara_review_round`, `mara_srs_errors` |
 | /LF231/ | S | Wer eine Pause einlegt (≥ 7 Tage), steigt mit einer Auffrischung … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_comeback` |
 | /LF300/ | M | Nach jedem eigenen Zug bewertet das System Grammatik, Wortwahl … | – | geprüft | 2 von 3 automatisch grün: `emi_keigo_detect`, `jonas_analysis_gaps`, `selin_register_flag` |
 | /LF301/ | M | Jeder Vorschlag zeigt: eigene Form → bessere Form (als Diff), eine … | app | geprüft | 1 von 1 automatisch grün: `mara_diff_audio` |
@@ -73,26 +73,27 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF505/ | M | Push-to-Talk funktioniert im Plasmoid per Klick und per globalem … | – | offen | 0 von 1 automatisch grün: `mara_ptt_shortcut` |
 | /LF506/ | M | Das Plasmoid funktioniert ohne geöffnete App. | – | offen | 0 von 1 automatisch grün: `mara_plasmoid_fast` |
 | /LF507/ | S | Eine Plasmoid-Sitzung lässt sich in der App fortsetzen und umgekehrt. | backend, core | geprüft | 2 von 2 automatisch grün: `jonas_sync`, `mara_resume` |
-| /LF510/ | S | App und Plasmoid teilen Modelle, Profil und Mikrofon (ein Dienst … | backend | Code | – |
+| /LF510/ | S | App und Plasmoid teilen Modelle, Profil und Mikrofon (ein Dienst … | app, backend | Code | – |
 | /LF520/ | S | Erinnerungen über das Benachrichtigungssystem (KNotification), zur … | backend, store | Code | – |
 | /LF521/ | S | Globales Tastenkürzel für Push-to-Talk und „Kurzsitzung starten“ … | – | offen | 0 von 1 automatisch grün: `mara_ptt_shortcut` |
 | /LF522/ | K | KRunner-Plugin: Wort nachschlagen, vorsprechen lassen, in die … | – | offen | – |
-| /LF600/ | M | Lernpfad mit Einheiten, Szenarien und Wiederholungsknoten. | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_path` |
-| /LF601/ | M | Tagesziel in Minuten Sprechzeit, selbst wählbar (Standard 5 min). | app, core, store | geprüft | 1 von 1 automatisch grün: `mara_daily_goal` |
+| /LF600/ | M | Lernpfad mit Einheiten, Szenarien und Wiederholungsknoten. | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_path`, `mara_path_way` |
+| /LF601/ | M | Tagesziel in Minuten Sprechzeit, selbst wählbar (Standard 5 min). | app, core, store | geprüft | 2 von 2 automatisch grün: `mara_daily_goal`, `mara_week_chart` |
 | /LF602/ | M | Serie (Tage mit erreichtem Tagesziel), mit Freeze (zwei pro Monat … | app, backend, core, store | geprüft | 5 von 5 automatisch grün: `jonas_freeze`, `jonas_midnight`, `jonas_sick_pause`, `jonas_timezone`, `mara_comeback` |
 | /LF603/ | S | XP für Sprechzeit, erreichte Ziele und Wiederholungen. | app, backend, core | geprüft | 1 von 1 automatisch grün: `jonas_xp_fair` |
 | /LF604/ | S | Wochenrückblick: Sprechzeit, neue Wörter, Fortschritt pro Fähigkeit. | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_progress` |
 | /LF605/ | M | Gamification lässt sich ganz abschalten (keine XP, keine Serie, nur … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_gamification_off` |
 | /LF606/ | M | Es gibt keine Herzen, Leben oder Sperren nach Fehlern. | core | geprüft | 1 von 1 automatisch grün: `hinnerk_no_hearts` |
-| /LF607/ | S | Satz des Tages auf der Startseite: ein Satz aus der nächsten Einheit … | – | offen | – |
+| /LF607/ | S | Satz des Tages auf der Startseite: ein Satz aus der nächsten Einheit … | app, backend | geprüft | 1 von 1 automatisch grün: `mara_day_sentence` |
 | /LF608/ | S | Rückblick am Ende eines Gesprächs: die eigenen Sätze, die ohne Hilfe … | – | offen | – |
-| /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | – | offen | – |
-| /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_progress` |
-| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | – | offen | – |
+| /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_surprise` |
+| /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit … | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_progress`, `mara_week_chart` |
+| /LF611/ | S | Deine Wörter: ein eigener Reiter mit allen gelernten Wörtern, Suche … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_words` |
+| /LF612/ | K | Wochenrückblick: Montags zeigt die Startseite eine Karte „Letzte … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_week_review` |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_no_pressure` |
 | /LF700/ | K | Sync zwischen Geräten über eine Ende-zu-Ende-verschlüsselte Datei auf … | app, backend, sync | geprüft | 1 von 1 automatisch grün: `jonas_sync` |
 | /LF710/ | M | Export aller eigenen Daten (Profil, Verlauf, Wiederholung) als offene … | app, backend, store, sync | geprüft | 3 von 3 automatisch grün: `lena_delete`, `lena_export`, `lena_import` |
-| /LF711/ | M | Die Ansicht „Was verlässt das Gerät?“ zeigt je Baustein (STT, LLM … | ai, app, backend | geprüft | 2 von 2 automatisch grün: `lena_transparency`, `selin_win_mixed` |
+| /LF711/ | M | Die Ansicht „Was verlässt das Gerät?“ zeigt je Baustein (STT, LLM … | ai, app, backend | geprüft | 3 von 3 automatisch grün: `lena_transparency`, `mara_remembers`, `selin_win_mixed` |
 | /LF712/ | M | Aufnahmen werden standardmäßig nicht gespeichert. | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `lena_default_no_audio`, `lena_retention` |
 | /LF713/ | M | API-Schlüssel liegen im System-Schlüsselbund (KWallet, Secret … | ai, app, backend, store | geprüft | 1 von 2 automatisch grün: `hinnerk_own_profile`, `selin_win_keys` |
 | /LF714/ | S | Kostenbremse für Cloud-Anbieter: geschätzte Kosten pro Sitzung und … | ai, app, backend, core, store | geprüft | 2 von 2 automatisch grün: `jonas_cost_limit`, `lena_import` |
@@ -100,7 +101,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LL010/ | M | Antwortlatenz (Sprechende → erster Ton der KI): p50 ≤ 1,5 s und p95 ≤ … | app, backend | geprüft | 1 von 3 automatisch grün: `lena_responsive`, `lena_suggest_smaller`, `theo_latency` |
 | /LL011/ | M | Das Plasmoid öffnet in ≤ 300 ms (Dienst läuft) und ist ≤ 2 s nach … | – | offen | 0 von 1 automatisch grün: `mara_plasmoid_fast` |
 | /LL012/ | S | Speicher im Leerlauf ≤ 150 MB PSS (ohne geladene Modelle; PSS teilt … | app, core, lang, store | geprüft | 1 von 2 automatisch grün: `lena_idle_memory`, `lena_models_unload` |
-| /LL020/ | M | Profil-Ansicht, Lernpfad und Statistik laden in ≤ 500 ms bei der … | store | geprüft | 1 von 1 automatisch grün: `lena_stats_fast` |
+| /LL020/ | M | Profil-Ansicht, Lernpfad und Statistik laden in ≤ 500 ms bei der … | app, store | geprüft | 2 von 2 automatisch grün: `lena_app_start`, `lena_stats_fast` |
 | /LL100/ | M | Die STT-Zeichenfehlerrate (CER) für Lernendensprache auf dem … | speech | geprüft | 1 von 2 automatisch grün: `emi_misrecognition`, `jonas_noise` |
 | /LL110/ | M | Fehlalarmrate der Verbesserungsvorschläge (Vorschlag bei korrekter … | core | Code | 0 von 1 automatisch grün: `theo_fp` |
 | /LL111/ | M | Trefferquote für eingebaute Fehler der Personas (Kap. 9) ≥ 85 % bei … | – | geprüft | 1 von 3 automatisch grün: `emi_keigo_detect`, `mara_recall`, `theo_tp` |

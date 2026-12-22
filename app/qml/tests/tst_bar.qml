@@ -96,7 +96,7 @@ ConversationTest {
             verify(t.find(i => i.text === "aufgezeichnete Antworten ·" && i.visible) !== null)
             // One slim line, no warning stripes.
             verify(t.find(i => i.stripe !== undefined && i.visible) === null)
-            const demo = t.find(i => i.tutorRequested !== undefined)
+            const demo = t.find(i => i.linkActivated !== undefined)
             verify(demo.height < KanteStyle.unit(80), "height " + demo.height)
             mouseClick(link())
             wait(50)

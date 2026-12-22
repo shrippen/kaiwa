@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import "tree.js" as Tree
 
-// The settings are tiles (design A, as in Kontra): ten groups in order, a tab in the sticky
+// The settings are tiles (design A, as in Kontra): eleven groups in order, a tab in the sticky
 // header for each, a count that matches the rows shown, and the Sprechen choice writes the
 // same setting as the segment row did. Run: tools/qml-tests.sh.
 Item {
@@ -18,7 +18,8 @@ Item {
         when: windowShown
 
         readonly property var titles: ["Profil", "Üben", "Sprechen", "Aussehen", "Tutor",
-                                       "Was verlässt das Gerät?", "Modelle", "Deine Daten", "Abgleich", "Über Kaiwa"]
+                                       "Was verlässt das Gerät?", "Was sich die Figuren merken", "Modelle", "Deine Daten",
+                                       "Abgleich", "Über Kaiwa"]
 
         function page(profile) {
             const kaiwa = createTemporaryObject(appObject, root)
@@ -57,7 +58,7 @@ Item {
             return n
         }
 
-        function test_ten_groups_in_order() {
+        function test_eleven_groups_in_order() {
             const p = page().page
             const found = groups(Tree.find(p, i => i.flickableDirection === Flickable.VerticalFlick).contentItem)
             compare(JSON.stringify(found.map(g => g.title)), JSON.stringify(titles))
@@ -68,6 +69,14 @@ Item {
             const tabs = Tree.find(p, i => i.objectName === "headerTabs")
             verify(tabs !== null, "no tab bar in the header")
             compare(JSON.stringify(tabs.model), JSON.stringify(titles))
+        }
+
+        // Each tab jumps to its own group: one target per title, in the same order.
+        function test_each_tab_targets_its_group() {
+            const p = page().page
+            const header = Tree.find(p, i => i.objectName === "sectionTabs")
+            compare(header.targets.length, titles.length)
+            compare(JSON.stringify(header.targets.map(g => g.title)), JSON.stringify(titles))
         }
 
         function test_a_count_matches_the_rows_shown() {

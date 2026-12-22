@@ -7,6 +7,7 @@
 //!   hinnerk_font       every view at 160 % on a 1366 px laptop: no text cut off (/LL202/)
 //!   lena_idle_memory   a fresh profile, idle: PSS at most 150 MB (/LL012/, U-01)
 //!   lena_app_egress    a conversation under strace: no connection off the machine (/LL401/)
+//!   lena_app_start     the start page is in the scene within [`START_LIMIT`] (/LL020/)
 //!
 //! Ten checks run as QML tests of the real pages (`app/qml/tests`, see `qml.rs`) where Qt 6
 //! is installed, so with `--app` in the CI's Qt job: mara_ptt, mara_goal_cheer, mara_faces, hinnerk_targets,
@@ -34,6 +35,7 @@ pub const APP: &[&str] = &[
     "hinnerk_font",
     "lena_idle_memory",
     "lena_app_egress",
+    "lena_app_start",
 ];
 
 /// /LL012/, measured as PSS (U-01): the app's share of the memory it maps, shared Qt libraries
@@ -44,6 +46,14 @@ const IDLE: Duration = Duration::from_secs(10);
 /// A run of the app in screenshot mode takes a few seconds; this ends a hung one.
 const LIMIT: Duration = Duration::from_secs(120);
 
+/// From the process start to the first frame of the start page; the fastest of
+/// [`START_RUNS`] counts, as in `lena_stats_fast`. Before the pages of the other tabs were built
+/// after the first frame it took 2.3 s on the development machine, now 0.9 s.
+const START_LIMIT: Duration = Duration::from_millis(1500);
+const START_RUNS: usize = 3;
+/// The software scene graph says this when it takes the first scene in.
+const FIRST_FRAME: &str = "nodeAdded";
+
 /// The large text of hinnerk_font (/LL202/) and the small laptop it is checked on.
 const LARGE_TEXT: f64 = 1.6;
 const LAPTOP: f64 = 1366.0;
@@ -52,7 +62,7 @@ const TOO_NARROW: u32 = 400;
 /// Tall enough that a page shows all of itself.
 const HEIGHT: &str = "1500";
 
-const VIEWS: &[&str] = &["start", "path", "review", "profile", "settings"];
+const VIEWS: &[&str] = &["start", "path", "review", "words", "profile", "settings"];
 const TALK: &[&str] = &[
     "--view",
     "talk",
@@ -77,6 +87,7 @@ pub fn check(id: &str, root: &Path, bin: &Path) -> Outcome {
             "hinnerk_font" => font(bin, &tmp),
             "lena_idle_memory" => memory(bin, &tmp),
             "lena_app_egress" => egress(bin, &tmp),
+            "lena_app_start" => start(bin, &tmp),
             _ if crate::qml::uses(id) => Ok(Some("needs Qt 6 (qmltestrunner)".into())),
             _ => Ok(Some(format!("no app check {id}"))),
         });
@@ -199,6 +210,49 @@ fn memory(bin: &Path, tmp: &Path) -> Result<Option<String>> {
     }))
 }
 
+/// lena_app_start: the time from start to the first scene of the start page, on a fresh profile.
+fn start(bin: &Path, tmp: &Path) -> Result<Option<String>> {
+    let mut best = Duration::MAX;
+    for _ in 0..START_RUNS {
+        let mut cmd = app(bin, tmp);
+        cmd.env("KAIWA_DEMO", "1")
+            .env("KAIWA_PROFILE", tmp.join("fresh/profile.kaiwa"))
+            .env(
+                "QT_LOGGING_RULES",
+                "qt.scenegraph.softwarecontext.abstractrenderer=true",
+            )
+            .args(["--shot", &tmp.join("start.png").to_string_lossy()])
+            .args(["--view", "start", "--kind", "1"]);
+        let at = Instant::now();
+        let mut child = cmd.stdout(Stdio::null()).stderr(Stdio::piped()).spawn()?;
+        let err = child.stderr.take().context("no stderr")?;
+        // A thread reads the log, so a hung app ends at LIMIT instead of blocking.
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for line in std::io::BufRead::lines(std::io::BufReader::new(err)).map_while(Result::ok)
+            {
+                if line.contains(FIRST_FRAME) {
+                    let _ = tx.send(at.elapsed());
+                    return;
+                }
+            }
+        });
+        let first = rx.recv_timeout(LIMIT).ok();
+        stop(&mut child);
+        best = best.min(first.context("no first frame logged")?);
+    }
+    if std::env::var_os("KAIWA_SIM_VERBOSE").is_some() {
+        eprintln!("lena_app_start: {} ms", best.as_millis());
+    }
+    Ok((best > START_LIMIT).then(|| {
+        format!(
+            "{} ms to the first frame, at most {}",
+            best.as_millis(),
+            START_LIMIT.as_millis()
+        )
+    }))
+}
+
 /// Another Kirigami program on the desktop, for [`memory`].
 const DESKTOP: &str = "import QtQuick\nimport org.kde.kirigami as Kirigami\n\
 Kirigami.ApplicationWindow { visible: true; pageStack.initialPage: Kirigami.Page {} }\n";
@@ -213,15 +267,29 @@ fn qt_bin(name: &str) -> Result<PathBuf> {
     Ok(PathBuf::from(String::from_utf8(out.stdout)?.trim()).join(name))
 }
 
+/// strace, writing the network calls of the program that follows to `trace`. When strace is
+/// stopped after the time limit, the program goes with it (`--kill-on-exit`).
+fn traced(trace: &Path) -> Command {
+    let mut cmd = Command::new("strace");
+    cmd.args([
+        "--kill-on-exit",
+        "-f",
+        "-qq",
+        "-e",
+        "trace=connect,sendto,sendmsg",
+        "-o",
+    ])
+    .arg(trace);
+    cmd
+}
+
 /// lena_app_egress: a conversation with the recorded tutor under strace; every connection
 /// and every datagram with an address must stay on the machine.
 fn egress(bin: &Path, tmp: &Path) -> Result<Option<String>> {
     let trace = tmp.join("egress.strace");
-    let mut cmd = Command::new("strace");
+    let mut cmd = traced(&trace);
     offscreen(&mut cmd, tmp);
     cmd.env("KAIWA_DEMO", "1")
-        .args(["-f", "-qq", "-e", "trace=connect,sendto,sendmsg", "-o"])
-        .arg(&trace)
         .arg(bin)
         .arg("--shot")
         .arg(tmp.join("talk.png"))
@@ -350,6 +418,46 @@ mod tests {
         for l in local {
             assert!(!leaves(l), "{l}");
         }
+    }
+
+    /// Whether a process runs whose whole command line is `line` (not strace's, which only
+    /// contains it).
+    fn running(line: &str) -> bool {
+        Command::new("pgrep")
+            .args(["-fx", line])
+            .stdout(Stdio::null())
+            .status()
+            .is_ok_and(|s| s.success())
+    }
+
+    /// Stopping strace after the time limit stops the traced app too, so no app is left over.
+    #[test]
+    fn stopping_strace_stops_the_traced_program() {
+        const MARK: &str = "sleep 47.31";
+        let dir = std::env::temp_dir().join(format!("kaiwa-sim-stop-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut cmd = traced(&dir.join("t.strace"));
+        cmd.args(MARK.split(' ')).stderr(Stdio::null());
+        let Ok(mut child) = cmd.spawn() else {
+            let _ = fs::remove_dir_all(&dir);
+            return; // no strace here
+        };
+
+        let start = Instant::now();
+        while !running(MARK) && start.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let traced_ran = running(MARK);
+        stop(&mut child);
+        let _ = fs::remove_dir_all(&dir);
+        assert!(
+            traced_ran,
+            "strace did not start the program (option unknown? ptrace?)"
+        );
+        std::thread::sleep(Duration::from_millis(300));
+        let left = running(MARK);
+        let _ = Command::new("pkill").args(["-fx", MARK]).status();
+        assert!(!left, "the traced program outlived strace");
     }
 
     #[test]

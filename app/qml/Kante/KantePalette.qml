@@ -157,6 +157,7 @@ QtObject {
     readonly property int lineBorder: 1
     readonly property int lineMark: 2
     readonly property int lineEdge: 3
+    readonly property int lineHatch: 6
     readonly property var dash: [6, 4]
     // Tint levels and opacities.
     readonly property real levelWash: 0.06

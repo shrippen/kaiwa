@@ -14,19 +14,28 @@ impl Backend {
     /// Checks a review answer (/LF502/): spoken or typed, compared without punctuation.
     pub fn answer_review(&self, text: &str, said: &str, helped: bool, now: Moment) -> Value {
         let item = self.store.item(text);
-        answer(text, said, helped, item, |grade| {
+        let unit = item.as_ref().ok().and_then(|i| i.as_ref()?.unit.clone());
+        let v = answer(text, said, helped, item, |grade| {
             let event = Event::Review {
                 text: text.into(),
                 grade,
             };
             journal::record(self, &event, now)?;
             self.store.item(text).map_err(anyhow::Error::from)
-        })
+        });
+        if v.get("error").is_none() {
+            let known = kaiwa_core::srs::known_alone(v["right"] == true, helped);
+            // A picked round counts apart from the round of what is due.
+            if !self.answered_pick(text, known) {
+                self.count_answer(known, unit, now);
+            }
+        }
+        v
     }
 
     /// Back after a break (/LF231/): what is due is spread over the next days, journaled.
     /// Called before anything shows what is due.
-    fn spread_break(&self, now: Moment) -> anyhow::Result<()> {
+    pub(crate) fn spread_break(&self, now: Moment) -> anyhow::Result<()> {
         let (last, reentered) = (self.store.last_practice()?, self.store.reentered()?);
         if kaiwa_core::srs::new_break(now, last, reentered) {
             journal::record(self, &Event::BreakSpread, now)?;
@@ -41,6 +50,15 @@ impl Backend {
         now: Moment,
         limit: usize,
     ) -> anyhow::Result<Vec<Item>> {
+        // A round picked on "Deine Wörter" (/LF611/) comes before what is due.
+        if let (None, Some(texts)) = (unit, self.picked()) {
+            let items = texts.iter().take(limit).map(|t| self.store.item(t));
+            return Ok(items
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .flatten()
+                .collect());
+        }
         self.spread_break(now)?;
         Ok(match unit {
             Some(u) => self.store.due_in(u, now, limit)?,
@@ -78,11 +96,61 @@ fn answer<E: std::fmt::Display>(
     json!({ "right": right, "expected": text, "said": said, "next": next })
 }
 
+/// The rows of the review view: what an item shows, says and asks.
+pub(crate) fn rows(st: &Backend, due: &[kaiwa_core::srs::Item]) -> anyhow::Result<Value> {
+    let lang = st.store.profile()?.ui_lang;
+    Ok(Value::Array(
+        due.iter()
+            .map(|i| {
+                json!({
+                    "text": i.text,
+                    // What "Anhören" says (/LF611/), with the voice.
+                    "markup": kaiwa_lang::complete(crate::lookup::words(), &i.text),
+                    "voice": crate::daily::DEFAULT_VOICE,
+                    "kind": i.kind,
+                    "unit": i.unit,
+                    "reps": i.reps, "meaning": crate::lookup::meaning(&i.text, lang),
+                    "fromMistake": matches!(i.source, kaiwa_core::srs::Source::Correction { .. }),
+                    // Taken over from the word lookup (/LF112/).
+                    "fromLookup": i.source == kaiwa_core::srs::Source::Lookup,
+                    // The character's line to answer: a mini conversation (/LF230/).
+                    // The line it answered, with furigana over every kanji like in the talk.
+                    "cue": i.cue.as_deref().map(|c| kaiwa_lang::complete(crate::lookup::words(), c)),
+                    // What the correction was about, in words (Höflichkeit, Partikel …).
+                    "practises": match &i.source {
+                        kaiwa_core::srs::Source::Correction { kind } => crate::views::kind_word(kind, lang),
+                        _ => "",
+                    },
+                })
+            })
+            .collect(),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::views::{review, review_scope, review_unit};
     use kaiwa_store::StoreError;
+
+    #[test]
+    fn the_review_carries_what_to_say() {
+        use kaiwa_core::srs::{ItemKind, Source};
+
+        let b = crate::TempBackend::new("review-say", false).unwrap();
+        let now = crate::now();
+        let item = Item::new("学校", ItemKind::Word, Source::NewWord, now);
+        b.store.put_item(&item).unwrap();
+        b.start_pick(vec![item.text], now);
+
+        let v = review(&b, now, 10).unwrap();
+        let rows = v.as_array().unwrap();
+        assert!(!rows.is_empty());
+        for r in rows {
+            assert!(r["markup"].as_str().unwrap().contains("{学校|"), "{r}");
+            assert_eq!(r["voice"], crate::daily::DEFAULT_VOICE, "{r}");
+        }
+    }
 
     #[test]
     fn a_review_answer_is_graded_by_its_item() {

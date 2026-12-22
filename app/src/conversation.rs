@@ -38,6 +38,9 @@ pub mod qobject {
         #[qproperty(QString, voice)]
         /// Whether the character speaks its replies (the learner can mute it).
         #[qproperty(bool, voice_on, cxx_name = "voiceOn")]
+        /// Whether things may move (the page's reduced-motion setting); without, a goal reached
+        /// plays no tone (/LF124/).
+        #[qproperty(bool, moving)]
         /// Easier listening (/LL204/), from the profile.
         #[qproperty(bool, louder)]
         #[qproperty(bool, clear)]
@@ -134,10 +137,6 @@ pub mod qobject {
         #[cxx_name = "bargeIn"]
         fn barge_in(self: Pin<&mut Conversation>);
 
-        /// A short tone for a goal reached (/LF124/); nothing when muted or without a voice.
-        #[qinvokable]
-        fn chime(self: &Conversation);
-
         /// After a microphone error: the talk button works again, the next press tries the
         /// microphone anew. Without a recogniser there is nothing to try.
         #[qinvokable]
@@ -209,7 +208,7 @@ use kaiwa_ai::AiError;
 use kaiwa_backend::ears::{
     self, Clip, Ears, Hands, Heard, Mic, MoraFailure, Moras, Offer, Patience,
 };
-use kaiwa_backend::flow::{self, Hear, Length, Talk, VoiceState};
+use kaiwa_backend::flow::{self, Hear, Talk, VoiceState};
 use kaiwa_backend::log::Log;
 use kaiwa_backend::placing::{self, Next, Placing, Stage};
 use kaiwa_backend::voice::{self, Debt, Enhance, Line, Pace, Said, Speaker};
@@ -218,7 +217,7 @@ use kaiwa_core::Input;
 use serde_json::Value;
 
 use crate::state::{now, state};
-use crate::util::{add_troubles, append_notice, book_latency, keep_mark, or_default};
+use crate::util::{add_troubles, append_notice, book_latency, idle_long, keep_mark, or_default};
 
 mod recognizer;
 mod voice_load;
@@ -244,6 +243,7 @@ pub struct ConversationRust {
     speech_missing: bool,
     voice: QString,
     voice_on: bool,
+    moving: bool,
     louder: bool,
     clear: bool,
     hands_free: bool,
@@ -304,22 +304,26 @@ impl qobject::Conversation {
         self.as_mut().set_turns(QString::from(&text));
     }
 
-    /// Shows the goals and, once the goals are reached, the summary. Keeping the talk is the
-    /// backend's (`Talk::take`).
+    /// Shows the goals (those the last turn met marked new, with a short tone unless muted or
+    /// without a voice, /LF124/) and, once reached, the summary. Keeping is the backend's.
     fn publish_goals(mut self: Pin<&mut Self>) {
         let Some(talk) = self.talk.clone() else {
             return;
         };
         let lang = self.lang;
-        let (goals, done, summary) = {
-            let talk = talk.lock().expect("talk lock");
+        let (goals, done, summary, fresh) = {
+            let mut talk = talk.lock().expect("talk lock");
+            let fresh = talk.take_fresh();
             let session = talk.session();
-            let goals = kaiwa_backend::summary::goals_view(session, lang);
+            let goals = kaiwa_backend::summary::goals_view(session, lang, &fresh);
             let summary = kaiwa_backend::summary::summary_view(session, lang).to_string();
-            (goals, session.done(), summary)
+            (goals, session.done(), summary, !fresh.is_empty())
         };
         self.as_mut()
             .set_goals(QString::from(&Value::Array(goals).to_string()));
+        if fresh {
+            self.chime();
+        }
         if done && self.placement.is_none() {
             self.as_mut().set_summary(QString::from(&summary));
             self.as_mut().set_finished(true);
@@ -437,7 +441,7 @@ impl qobject::Conversation {
             .scenario
             .voice
             .clone()
-            .unwrap_or_else(|| "jf_tebukuro".into());
+            .unwrap_or_else(|| kaiwa_backend::daily::DEFAULT_VOICE.into());
         let opening = (log.len() == 1).then(|| session.opening().to_string());
         let mut failed = Vec::new();
         let read = state().profile();
@@ -667,8 +671,7 @@ impl qobject::Conversation {
             Err(e) => return self.cannot_open(&e, lang),
         };
         self.as_mut().say_all_failed(&opened.failed);
-        let session = opened.talk.session();
-        let log = Log::restored(&session.scenario.opening, &session.snapshot(), lang);
+        let log = Log::resumed(opened.talk.session(), lang);
         self.begin(opened.talk, log, lang);
     }
 
@@ -681,19 +684,9 @@ impl qobject::Conversation {
         let (opened, lang) = {
             let st = state();
             let lang = or_default(st.profile(), &mut failed).ui_lang;
-            let id = match wanted.is_empty() {
-                true => {
-                    let (id, next_failed) = Talk::next_scenario(&st);
-                    failed.extend(next_failed.iter().map(|e| format!("{e:#}")));
-                    id
-                }
-                false => wanted,
-            };
-            // Nothing opens for a scenario that does not exist.
-            let opened = st
-                .has_scenario(&id)
-                .then(|| Talk::begin(&st, &id, now(), Length::Full));
-            (opened, lang)
+            let started = Talk::start(&st, &wanted, now());
+            failed.extend(started.failed.iter().map(|e| format!("{e:#}")));
+            (started.opened, lang)
         };
         self.as_mut().rust_mut().lang = lang;
         self.as_mut().say_all_unsaved(&failed);
@@ -703,7 +696,7 @@ impl qobject::Conversation {
             None => return,
         };
         self.as_mut().say_all_failed(&opened.failed);
-        let log = Log::opened(opened.talk.session().opening());
+        let log = Log::started(opened.talk.session(), lang);
         self.begin(opened.talk, log, lang);
     }
 
@@ -810,9 +803,7 @@ impl qobject::Conversation {
             return;
         };
         let quiet = *self.talk_state() == READY && !*self.busy() && self.mic.is_none();
-        let long = self
-            .last_use
-            .is_some_and(|t| t.elapsed() >= Duration::from_secs(u64::from(minutes) * 60));
+        let long = idle_long(self.last_use, Some(minutes));
         let loaded = self.ears.loaded() || self.speaker.is_some();
         if quiet && long && loaded {
             let mut rust = self.as_mut().rust_mut();
@@ -1064,7 +1055,7 @@ impl qobject::Conversation {
         let Some(speaker) = &self.speaker else {
             return;
         };
-        if *self.voice_on() {
+        if *self.voice_on() && *self.moving() {
             speaker.chime();
         }
     }

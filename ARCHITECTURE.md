@@ -22,6 +22,7 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | `crates/kaiwa-speech` | Microphone, speech recognition, the character's voice, the mora check; models live outside the binary. |
 | `crates/kaiwa-backend` | The one interface a front end uses (ADR-008): the commands (start a talk, take a turn, finish, change a setting, listen, speak) and the content of every view as JSON. |
 | `app/src` | The Qt objects of the app: they pass what the learner does to the backend and show what it answers. |
+| `app/assets` | The images the app ships, each folder with its qrc (`places/`: one flat SVG per place of a scenario, /LF119/; faces follow). Drawn here in Kante's colours. |
 | `app/qml` | The pages. `Kante/` is the vendored Kante copy (`tools/sync-kante.sh`), never edited here. |
 | `crates/kaiwad`, `plasmoid/` | From M4 (branch `later/plasmoid`): the D-Bus service that hosts the backend under Plasma, and the widget as its thin client. |
 | `crates/kaiwa-sim` | The QA driver: plays the personas in `qa/personas` against the same code the app uses. |
@@ -88,6 +89,7 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | A place to sync with | `kaiwa-sync`: a `Remote` with its test; its setting (`kaiwa-store` `SyncPlace`, `settings.rs`); `sync_now`; the tile's view (`sync_view.rs`). |
 | A change to stored data | A migration in `kaiwa-store` and `spec/export.schema.json`. |
 | A requirement | Its id in `spec/LASTENHEFT.md`; the feature links it. |
+| A picture the app ships | `app/assets/<kind>/` and its `.qrc` (registered in `app/build.rs`); which picture belongs to what is data (a scenario's `place`), delivered by a view. |
 | A GUI component | In the Kante repository first, then `tools/sync-kante.sh`. |
 
 A new command that writes the profile journals its event first (`kaiwa-core` `Event`,
@@ -112,7 +114,8 @@ A change that needs more places than its row lists is a finding for the next aud
   `profile.rs`) still opens a profile in `kaiwa-store`: it needs `batch` and a timed load. The dispute check reads the QA list
   through `seed`, which no backend command offers.
 - Microphone, recognition, voice and downloads are backend types (`ears`, `voice`,
-  `models`), but the app holds them and drives when to load, listen, speak and unload. For
+  `models`), but the app holds them (one `Hearing` in `Main.qml` serves the start cards, the words and the
+  review, and goes when a talk starts) and drives when to load, listen, speak and unload. For
   `kaiwad` (M4) that flow still has to move into the backend.
 - `kaiwa-sim`'s day simulation still adds up points per turn itself instead of the core's
   `turn_xp`.

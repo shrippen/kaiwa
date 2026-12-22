@@ -1,6 +1,7 @@
 {
   "id": "frei-tabemono",
   "unit": "frei",
+  "place": "cafe",
   "name": "山田 · Yamada",
   "face": "yamada-yui",
   "role": { "de": "Bekannte", "en": "Acquaintance" },

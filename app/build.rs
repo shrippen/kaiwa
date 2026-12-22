@@ -5,8 +5,14 @@ fn main() {
         "qml/Main.qml",
         "qml/ConversationPage.qml",
         "qml/StartPage.qml",
+        "qml/StartCards.qml",
+        "qml/StartWeek.qml",
+        "qml/StartSurprise.qml",
+        "qml/WeekChart.qml",
         "qml/PathPage.qml",
+        "qml/PathLevel.qml",
         "qml/ReviewPage.qml",
+        "qml/WordsPage.qml",
         "qml/ProfilePage.qml",
         "qml/SkillRows.qml",
         "qml/MistakeCharts.qml",
@@ -19,12 +25,13 @@ fn main() {
         "qml/Choice.qml",
         "qml/MainTabs.qml",
         "qml/NoticeLine.qml",
+        "qml/LineNotes.qml",
+        "qml/SettingsMemory.qml",
         "qml/CloseGate.qml",
         "qml/SpareLine.qml",
         "qml/SpeechMissingLine.qml",
         "qml/ConversationBar.qml",
         "qml/GoalChips.qml",
-        "qml/DemoLine.qml",
         "qml/Face.qml",
         "qml/CharacterHead.qml",
         "qml/ListenAids.qml",
@@ -35,10 +42,13 @@ fn main() {
     ]))
     // Kante, copied unchanged by tools/sync-kante.sh, compiled in under qrc:/qt/qml/Kante.
     .qrc("qml/kante.qrc")
-    // The characters' faces (/LF118/), as qrc:/kaiwa/faces/<face>-<mood>.svg.
-    .qrc("assets/faces.qrc")
+    // The images of the places (/LF119/), drawn here in Kante's colours.
+    .qrc("assets/places.qrc")
     .file("src/app.rs")
     .file("src/conversation.rs")
+    .file("src/hearing.rs")
     .file("src/mic.rs")
+    .file("src/wordbook.rs")
+    .file("src/memory.rs")
     .build();
 }

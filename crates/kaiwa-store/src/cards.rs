@@ -13,16 +13,51 @@ impl Store {
             .collect()
     }
 
+    /// The items due on `day` or earlier, in the order they were added.
+    fn items_due(&self, day: Day) -> Result<Vec<Item>> {
+        let mut stmt = self
+            .db
+            .prepare_cached("SELECT value FROM items WHERE due <= ?1 ORDER BY rowid")?;
+        let v: Vec<String> = stmt
+            .query_map([day.0], |r| r.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        v.iter()
+            .map(|s| serde_json::from_str(s).map_err(StoreError::from))
+            .collect()
+    }
+
+    /// How many items are due on `day` or earlier, without reading them (/LL020/).
+    pub fn due_count(&self, day: Day) -> Result<usize> {
+        let n: i64 =
+            self.db
+                .query_row("SELECT COUNT(*) FROM items WHERE due <= ?1", [day.0], |r| {
+                    r.get(0)
+                })?;
+        Ok(n as usize)
+    }
+
+    /// How many items of `unit` are due on `day` or earlier, without reading them.
+    pub fn due_count_in(&self, day: Day, unit: &str) -> Result<usize> {
+        let n: i64 = self.db.query_row(
+            "SELECT COUNT(*) FROM items WHERE due <= ?1 AND json_extract(value, '$.unit') = ?2",
+            params![day.0, unit],
+            |r| r.get(0),
+        )?;
+        Ok(n as usize)
+    }
+
     pub fn put_item(&self, item: &Item) -> Result<()> {
-        self.db.execute(
-            "INSERT INTO items (key, due, value) VALUES (?1, ?2, ?3)
-             ON CONFLICT(key) DO UPDATE SET due = excluded.due, value = excluded.value",
-            params![
+        // Cached: a break moves thousands of items one after the other.
+        self.db
+            .prepare_cached(
+                "INSERT INTO items (key, due, value) VALUES (?1, ?2, ?3)
+                 ON CONFLICT(key) DO UPDATE SET due = excluded.due, value = excluded.value",
+            )?
+            .execute(params![
                 kaiwa_core::norm(&item.text),
                 item.due.0,
                 serde_json::to_string(item)?
-            ],
-        )?;
+            ])?;
         Ok(())
     }
 
@@ -68,7 +103,8 @@ impl Store {
         if !srs::new_break(now, self.last_practice()?, self.reentered()?) {
             return Ok(());
         }
-        let mut items = self.items()?;
+        // Only what is due moves, so only that is read.
+        let mut items = self.items_due(now.day())?;
         let before: Vec<Day> = items.iter().map(|i| i.due).collect();
         srs::spread_after_break(&mut items, now);
         // One transaction: a long break moves thousands of items, and all or none.

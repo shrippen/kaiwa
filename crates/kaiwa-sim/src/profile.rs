@@ -3,6 +3,7 @@
 //! load time with the full quantity structure (/LL020/). Each check builds its own profile in a
 //! temporary directory, with the recorded tutor answers.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
@@ -10,8 +11,8 @@ use std::time::Instant;
 use anyhow::Result;
 use kaiwa_ai::mock::MockProvider;
 use kaiwa_ai::secrets::KeyStore;
-use kaiwa_backend::Backend;
 use kaiwa_backend::flow::Talk;
+use kaiwa_backend::{Backend, views};
 use kaiwa_core::Amount;
 use kaiwa_core::Lang;
 use kaiwa_core::clock::{Day, Moment};
@@ -23,7 +24,7 @@ use kaiwa_store::{Store, delete_profile};
 use crate::run::Outcome;
 use crate::talk;
 
-fn at(day: i64, secs: i64) -> Moment {
+pub(crate) fn at(day: i64, secs: i64) -> Moment {
     Day::from_ymd(2026, 10, 5)
         .plus(day)
         .start(120)
@@ -109,12 +110,21 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "emi_srs_keigo" => srs_keigo(root),
         "hinnerk_own_profile" => own_profile(root),
         "jonas_sick_pause" => sick_pause(),
-        _ => return None,
+        _ => checks_in_files(id, root)?,
     };
     Some(match r {
         Ok(None) => Outcome::Pass,
         Ok(Some(why)) => Outcome::Fail(why),
         Err(e) => Outcome::Fail(format!("{e:#}")),
+    })
+}
+
+/// The checks that live in their own files, kept apart so `check` stays short.
+fn checks_in_files(id: &str, root: &Path) -> Option<Result<Option<String>>> {
+    Some(match id {
+        "mara_remembers" => crate::memory::remembers(root),
+        "mara_path_way" => crate::pathway::check(root),
+        _ => return None,
     })
 }
 
@@ -185,7 +195,7 @@ fn sick_pause() -> Result<Option<String>> {
 /// with exactly one in use; the profile chosen last is the one the app opens next time; a
 /// name cannot leave the profiles' directory.
 fn own_profile(root: &Path) -> Result<Option<String>> {
-    use kaiwa_backend::{profiles, views};
+    use kaiwa_backend::profiles;
     let dir = temp_dir("own-profile");
     let c = curriculum(root)?;
     let now = at(3, 19 * 3600);
@@ -631,6 +641,37 @@ fn no_audio(root: &Path) -> Result<Option<String>> {
     Ok((!audio.is_empty()).then(|| format!("audio without opt-in: {audio:?}")))
 }
 
+/// Whether a check's time limits count. `trace` writes a table that must not depend on how busy
+/// the machine is, so it runs the checks untimed; `run` stays strict.
+#[derive(Clone, Copy, PartialEq)]
+enum Timing {
+    Strict,
+    Skip,
+}
+
+thread_local! {
+    static TIMING: std::cell::Cell<Timing> = const { std::cell::Cell::new(Timing::Strict) };
+    /// Test hook: milliseconds added to every measurement, as a slow machine would.
+    #[cfg(test)]
+    pub(crate) static SLOWDOWN_MS: std::cell::Cell<u128> = const { std::cell::Cell::new(0) };
+}
+
+/// Runs `f` with the time limits of the checks off (see [`Timing`]).
+pub fn untimed<T>(f: impl FnOnce() -> T) -> T {
+    let before = TIMING.replace(Timing::Skip);
+    let out = f();
+    TIMING.set(before);
+    out
+}
+
+/// A measured time in ms, plus the test hook's slowdown.
+fn measured(t: Instant) -> u128 {
+    let ms = t.elapsed().as_millis();
+    #[cfg(test)]
+    let ms = ms + SLOWDOWN_MS.with(|s| s.get());
+    ms
+}
+
 /// /LL020/: start page, learning path and profile with 10 000 sessions and 20 000 items in ≤ 500 ms.
 fn fast(root: &Path) -> Result<Option<String>> {
     let dir = temp_dir("fast");
@@ -669,7 +710,7 @@ fn fast(root: &Path) -> Result<Option<String>> {
         let _path = c.path(&learning.course, Lang::De);
         let _words = learning.model.describe(Lang::De);
         let _recent = store.sessions(30)?;
-        ms = ms.min(t.elapsed().as_millis());
+        ms = ms.min(measured(t));
         due = today.due;
     }
     if due == 0 {
@@ -678,5 +719,66 @@ fn fast(root: &Path) -> Result<Option<String>> {
     if std::env::var_os("KAIWA_SIM_VERBOSE").is_some() {
         eprintln!("lena_stats_fast: {ms} ms");
     }
-    Ok((ms > 500).then(|| format!("{ms} ms")))
+    slow_views(&dir, &path, ms)
+}
+
+/// A view of the backend, called without arguments.
+type View<'a> = Box<dyn Fn() -> Result<serde_json::Value> + 'a>;
+
+/// What the start page may take when opened again, in ms.
+const TODAY_AGAIN_MS: u128 = 50;
+
+/// The views the main pages load, each timed on its first call after the profile was opened
+/// (the cold call: the start pays it), against /LL020/, two days after the last talk: no break to
+/// spread (/LF231/; that one-off work on 20 000 due items is not part of this). Each of three
+/// rounds works on a fresh copy; the fastest round counts, as above.
+fn slow_views(dir: &Path, path: &Path, store_ms: u128) -> Result<Option<String>> {
+    let strict = TIMING.get() == Timing::Strict;
+    if strict && store_ms > 500 {
+        return Ok(Some(format!("{store_ms} ms")));
+    }
+    let now = at(2501, 9 * 3600);
+    let keys = Arc::new(kaiwa_ai::secrets::MemoryKeys::default());
+    let mut best: BTreeMap<&str, u128> = BTreeMap::new();
+    let mut again = u128::MAX;
+    for round in 0..3 {
+        let copy = dir.join(format!("round{round}.kaiwa"));
+        std::fs::copy(path, &copy)?;
+        let b = Backend::open_with(copy, false, keys.clone(), Some(dir))?;
+        let timed: [(&str, View); 6] = [
+            ("today", Box::new(|| views::today(&b, now))),
+            ("path", Box::new(|| views::path(&b))),
+            ("profile", Box::new(|| views::profile(&b))),
+            ("stats", Box::new(|| views::stats(&b, now))),
+            ("review", Box::new(|| views::review(&b, now, 50))),
+            ("week", Box::new(|| views::week(&b, now))),
+        ];
+        for (name, view) in timed {
+            let t = Instant::now();
+            view()?;
+            let ms = measured(t);
+            let slot = best.entry(name).or_insert(u128::MAX);
+            *slot = (*slot).min(ms);
+        }
+        for _ in 0..3 {
+            let t = Instant::now();
+            views::today(&b, now)?;
+            again = again.min(measured(t));
+        }
+    }
+    if std::env::var_os("KAIWA_SIM_VERBOSE").is_some() {
+        eprintln!("lena_stats_fast views (cold, ms): {best:?}, today again {again}");
+    }
+    // The start page again: it opens on every start and after every talk, so it gets a budget
+    // far under /LL020/ (it read all 20 000 items to count the due ones: 34 to 73 ms in release).
+    let mut over: Vec<String> = Vec::new();
+    if strict && again > TODAY_AGAIN_MS {
+        over.push(format!("today again {again} ms"));
+    }
+    over.extend(
+        best.iter()
+            .filter(|(_, ms)| strict && **ms > 500)
+            .map(|(name, ms)| format!("{name} {ms} ms")),
+    );
+    Ok((!over.is_empty()).then(|| over.join(", ")))
 }
