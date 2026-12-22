@@ -7,8 +7,6 @@ fn main() {
         "qml/StartPage.qml",
         "qml/PathPage.qml",
         "qml/PathLevel.qml",
-        "qml/PathStop.qml",
-        "qml/PathMarker.qml",
         "qml/ReviewPage.qml",
         "qml/ProfilePage.qml",
         "qml/SkillRows.qml",

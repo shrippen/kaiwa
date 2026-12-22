@@ -68,13 +68,26 @@ Item {
             return { kaiwa: kaiwa, page: p, talks: talks }
         }
 
-        // The lines of done units (check mark first) and the cards of the others.
-        function row(item, text) {
-            return Tree.find(item, n => n.hasOwnProperty("overflow") && n.visible && n.text === text)
+        function pathOf(item) {
+            return Tree.find(item, n => n.hasOwnProperty("foldedText") && n.hasOwnProperty("connected"))
+        }
+
+        // The nodes of the way, in order (KantePath draws each as an item with `st`).
+        function nodes(item) {
+            const p = pathOf(item)
+            const all = []
+            for (let i = 0; i < p.children.length; i++) {
+                if (p.children[i].st !== undefined) { all.push(p.children[i]) }
+            }
+            return all
         }
 
         function fold(item) {
-            return Tree.find(item, n => n.hasOwnProperty("overflow") && n.visible && n.text.indexOf("+ 5 gesperrt") >= 0)
+            const p = pathOf(item)
+            for (let i = 0; i < p.children.length; i++) {
+                if (p.children[i].Accessible.role === Accessible.Button) { return p.children[i] }
+            }
+            return null
         }
 
         function button(item, text) {
@@ -90,37 +103,43 @@ Item {
 
         function test_a_done_unit_is_one_line_with_a_check_mark() {
             const r = page()
-            const line = row(r.page, "✓ N5-01 · Grüßen")
-            verify(line)
-            compare(line.subtitle, "2 fällig")
+            const done = nodes(r.page)[0]
+            compare(done.st, "done")
+            verify(done.Accessible.name.indexOf("erledigt") > 0)
+            compare(done.badge, "2 fällig")
             verify(!button(r.page, "Grüßen A (erledigt)"))
         }
 
-        function test_locked_units_are_one_line_that_opens_to_each_with_its_condition() {
+        function test_locked_units_are_one_row_that_opens_to_each_with_its_condition() {
             const r = page()
-            verify(fold(r.page))
-            verify(fold(r.page).text.indexOf("Essen, Reisen, Arzt, Bank, Post") > 0)
-            verify(!row(r.page, "N5-04 · Essen"))
-            fold(r.page).clicked()
-            const line = row(r.page, "N5-04 · Essen")
-            verify(line)
-            compare(line.subtitle, "gesperrt: nach Konbini (N5-03)")
-            verify(row(r.page, "N5-08 · Post"))
+            const f = fold(r.page)
+            verify(f.visible)
+            verify(f.Accessible.name.indexOf("+ 5 gesperrt: Essen, Reisen, Arzt, Bank, Post") === 0)
+            compare(f.Accessible.expanded, false)
+            const locked = nodes(r.page).filter(n => n.st === "locked")
+            verify(locked.every(n => !n.visible))
+            f.forceActiveFocus()
+            keyClick(Qt.Key_Return)
+            compare(f.Accessible.expanded, true)
+            verify(locked.every(n => n.visible))
+            verify(locked[0].Accessible.description.indexOf("nach Konbini (N5-03)") >= 0)
+            verify(locked[0].Accessible.name.indexOf("gesperrt") > 0)
             verify(!button(r.page, "Essen A"))
         }
 
         function test_the_current_unit_is_a_card_with_its_talks_and_place_image() {
             const r = page()
-            const image = Tree.find(r.page, n => n.hasOwnProperty("fillMode") && String(n.source).indexOf("places/cafe.svg") >= 0)
-            verify(image)
-            verify(Tree.find(r.page, n => n.hasOwnProperty("status") && n.visible && n.text === "3 fällig"))
+            const card = nodes(r.page)[1]
+            compare(card.st, "current")
+            compare(card.image, "qrc:/kaiwa/places/cafe.svg")
+            compare(nodes(r.page)[2].badge, "3 fällig")
             button(r.page, "Sich vorstellen").clicked()
             compare(r.talks[0], "n5-02-a")
         }
 
         function test_a_click_does_what_the_view_says() {
             const r = page()
-            row(r.page, "✓ N5-01 · Grüßen").clicked()
+            mouseClick(nodes(r.page)[0])
             compare(r.kaiwa.last("openReview")[0], "n5-01")
             compare(r.talks.length, 0)
         }
@@ -129,7 +148,7 @@ Item {
             const r = page()
             const b = button(r.page, "Wiederholung: Konbini · ◆ 3 fällig")
             verify(b)
-            compare(b.Accessible.name, "Wiederholung: Konbini · ◆ 3 fällig")
+            compare(b.text, "Wiederholung: Konbini · ◆ 3 fällig")
             b.clicked()
             compare(r.kaiwa.last("openReview")[0], "n5-03")
         }
