@@ -3,13 +3,13 @@
 Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft, dass die Datei aktuell ist. Nicht von Hand bearbeiten.
 
 - **Code:** Crates (`core` = `kaiwa-core` …) und `app`, deren Quelltext die ID nennt.
-- **Stand:** *geprüft* = mindestens eine Prüfregel läuft automatisch und ist grün; *Code* = der Code nennt die ID, aber keine Prüfregel läuft automatisch; *offen* = weder noch; *Vorgabe* = Plattform- oder Architekturvorgabe (/LL5xx/) ohne Prüfregel, geprüft über CI und Pakete; *rot* = eine automatische Prüfregel scheitert. *Geprüft* heißt nicht, dass die Anforderung ganz erfüllt ist: Prüfregeln für Audio, GUI und den echten Tutor laufen noch nicht automatisch. Die Prüfregeln an der gebauten App (`hinnerk_narrow`, `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`) laufen im Qt-Job der CI (`kaiwa-sim run --app`) und zählen darum als grün.
+- **Stand:** *geprüft* = mindestens eine Prüfregel läuft automatisch und ist grün; *Code* = der Code nennt die ID, aber keine Prüfregel läuft automatisch; *offen* = weder noch; *Vorgabe* = Plattform- oder Architekturvorgabe (/LL5xx/) ohne Prüfregel, geprüft über CI und Pakete; *rot* = eine automatische Prüfregel scheitert. *Geprüft* heißt nicht, dass die Anforderung ganz erfüllt ist: Prüfregeln für Audio, GUI und den echten Tutor laufen noch nicht automatisch. Die Prüfregeln an der gebauten App (`hinnerk_narrow`, `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`, `lena_app_start`) laufen im Qt-Job der CI (`kaiwa-sim run --app`) und zählen darum als grün. Zeitgrenzen (`lena_stats_fast`) prüft `kaiwa-sim run` in der CI, nicht diese Tabelle.
 - Was bewusst ruht (Plasmoid auf dem Zweig `later/plasmoid`), steht in [`STAND.md`](STAND.md).
 
 | Priorität | geprüft | Code | offen | Vorgabe | rot |
 |---|---|---|---|---|---|
 | Muss | 53 | 19 | 5 | 3 | 0 |
-| Soll | 14 | 7 | 9 | 0 | 0 |
+| Soll | 13 | 7 | 10 | 0 | 0 |
 | Kann | 1 | 0 | 3 | 1 | 0 |
 
 | ID | Prio | Anforderung | Code | Stand | Prüfregeln |
@@ -35,11 +35,11 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `selin_register_flag` |
 | /LF118/ | S | Jede Figur hat ein Gesicht (flache Zeichnung in den Kante-Farben … | – | offen | – |
 | /LF119/ | K | Jeder Ort eines Szenarios hat ein kleines flaches Bild in den … | – | offen | – |
-| /LF120/ | M | Tippen statt Sprechen (Kana-IME oder Rōmaji mit Umwandlung). | app, backend, core | geprüft | 2 von 2 automatisch grün: `jonas_typed_marked`, `mara_ptt` |
+| /LF120/ | M | Tippen statt Sprechen (Kana-IME oder Rōmaji mit Umwandlung). | app, backend, core | geprüft | 1 von 1 automatisch grün: `jonas_typed_marked` |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_resume` |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). | core | Code | 0 von 2 automatisch grün: `hinnerk_german_word_help`, `mara_codeswitch` |
 | /LF123/ | S | Figuren erinnern sich: Eine Figur greift ein Stichwort aus einem … | – | offen | – |
-| /LF124/ | S | Ein erreichtes Ziel im Gespräch wird sichtbar bestätigt: Es pulsiert … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `mara_goal_cheer` |
+| /LF124/ | S | Ein erreichtes Ziel im Gespräch wird sichtbar bestätigt: Es pulsiert … | – | offen | – |
 | /LF200/ | M | Einstufung per Gespräch (5–8 min) mit steigender Schwierigkeit. | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_ceiling`, `selin_profile_split` |
 | /LF201/ | M | Das Lernermodell führt getrennte Fähigkeiten: Hörverstehen (Tempo … | app, backend, core, store | geprüft | 2 von 2 automatisch grün: `emi_ceiling`, `selin_profile_split` |
 | /LF202/ | M | Das Lernermodell ist für Lernende einsehbar (Profil-Ansicht in … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `selin_profile_visible` |
@@ -100,7 +100,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LL010/ | M | Antwortlatenz (Sprechende → erster Ton der KI): p50 ≤ 1,5 s und p95 ≤ … | app, backend | geprüft | 1 von 3 automatisch grün: `lena_responsive`, `lena_suggest_smaller`, `theo_latency` |
 | /LL011/ | M | Das Plasmoid öffnet in ≤ 300 ms (Dienst läuft) und ist ≤ 2 s nach … | – | offen | 0 von 1 automatisch grün: `mara_plasmoid_fast` |
 | /LL012/ | S | Speicher im Leerlauf ≤ 150 MB PSS (ohne geladene Modelle; PSS teilt … | app, core, lang, store | geprüft | 1 von 2 automatisch grün: `lena_idle_memory`, `lena_models_unload` |
-| /LL020/ | M | Profil-Ansicht, Lernpfad und Statistik laden in ≤ 500 ms bei der … | store | geprüft | 1 von 1 automatisch grün: `lena_stats_fast` |
+| /LL020/ | M | Profil-Ansicht, Lernpfad und Statistik laden in ≤ 500 ms bei der … | app, store | geprüft | 2 von 2 automatisch grün: `lena_app_start`, `lena_stats_fast` |
 | /LL100/ | M | Die STT-Zeichenfehlerrate (CER) für Lernendensprache auf dem … | speech | geprüft | 1 von 2 automatisch grün: `emi_misrecognition`, `jonas_noise` |
 | /LL110/ | M | Fehlalarmrate der Verbesserungsvorschläge (Vorschlag bei korrekter … | core | Code | 0 von 1 automatisch grün: `theo_fp` |
 | /LL111/ | M | Trefferquote für eingebaute Fehler der Personas (Kap. 9) ≥ 85 % bei … | – | geprüft | 1 von 3 automatisch grün: `emi_keigo_detect`, `mara_recall`, `theo_tp` |
