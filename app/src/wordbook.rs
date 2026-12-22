@@ -48,37 +48,22 @@ pub mod qobject {
 
 use core::pin::Pin;
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc;
-
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::QString;
-use kaiwa_backend::meanings::{PhraseAnswer, Taken};
+use kaiwa_backend::meanings::{PhraseAnswer, Stopper, Taken};
 use kaiwa_backend::{now, wordlist, words};
 
 use crate::state::state;
 
+#[derive(Default)]
 pub struct WordbookRust {
     list: QString,
     error: QString,
     note: QString,
     /// The last `find`, to show the list again when a meaning arrives.
     shown: (String, String),
-    /// Set when the round of phrases should end.
-    stopped: Arc<AtomicBool>,
-}
-
-impl Default for WordbookRust {
-    fn default() -> Self {
-        Self {
-            list: QString::default(),
-            error: QString::default(),
-            note: QString::default(),
-            shown: Default::default(),
-            stopped: Arc::new(AtomicBool::new(true)),
-        }
-    }
+    /// The round of phrases under way.
+    round: Stopper,
 }
 
 impl qobject::Wordbook {
@@ -125,61 +110,41 @@ impl qobject::Wordbook {
                 return;
             }
         };
-        if let Some(note) = round.refused.take() {
-            self.as_mut().set_note(QString::from(&note));
-            return;
-        }
         if round.waiting() == 0 {
             return;
         }
 
-        let stopped = Arc::new(AtomicBool::new(false));
-        self.as_mut().rust_mut().stopped = stopped.clone();
+        self.as_mut().rust_mut().round = round.stopper();
         let thread = self.qt_thread();
         std::thread::spawn(move || {
-            // One request at a time, asked without any lock; the next waits for the verdict.
-            while !stopped.load(Ordering::Relaxed) {
-                let Some(ask) = round.ask() else {
-                    return;
-                };
+            // Asked without any lock; `ask` waits until the last answer is taken.
+            while let Some(ask) = round.ask() {
                 let answer = ask.run();
-                let (tx, rx) = mpsc::channel();
-                let queued = thread.queue(move |mut q| {
-                    let _ = tx.send(q.as_mut().took(answer));
-                });
-                if queued.is_err() || !rx.recv().unwrap_or(false) {
+                if thread.queue(move |q| q.took(answer)).is_err() {
                     return;
                 }
             }
         });
     }
 
-    /// Keeps an answer and shows it; `false` ends the round.
-    fn took(mut self: Pin<&mut Self>, answer: PhraseAnswer) -> bool {
+    /// Keeps an answer and shows it.
+    fn took(mut self: Pin<&mut Self>, answer: PhraseAnswer) {
         // Own statement: the state guard must not live through the calls below.
         let (taken, failed) = state().take_meaning(now(), answer);
-        let go_on = match taken {
-            Taken::Kept => {
-                self.as_mut().show();
-                true
-            }
-            Taken::Skipped => true,
-            Taken::Stopped(note) => {
-                self.as_mut().set_note(QString::from(&note));
-                false
-            }
-        };
+        match taken {
+            Taken::Kept => self.as_mut().show(),
+            Taken::Skipped => {}
+            Taken::Stopped(note) => self.as_mut().set_note(QString::from(&note)),
+        }
 
-        // After `show`, which clears the callout. What cannot be saved is not paid for again.
-        let Some(e) = failed else {
-            return go_on;
-        };
-        self.say(&e);
-        false
+        // After `show`, which clears the callout.
+        if let Some(e) = failed {
+            self.set_error(QString::from(&e));
+        }
     }
 
     fn stop(self: Pin<&mut Self>) {
-        self.stopped.store(true, Ordering::Relaxed);
+        self.round.stop();
     }
 
     fn say(mut self: Pin<&mut Self>, e: &anyhow::Error) {

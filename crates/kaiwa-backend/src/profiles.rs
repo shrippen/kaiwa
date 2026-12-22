@@ -118,6 +118,9 @@ impl Backend {
     /// Deletes every piece of data of this profile (/LF710/): recordings, then the database
     /// files; an empty profile with the same language takes its place.
     pub fn wipe(&mut self) -> anyhow::Result<()> {
+        // Answers still on their way belong to what is deleted here.
+        self.restamp();
+
         // The emptied profile keeps the language the page is in.
         let lang = self.store.profile().map(|p| p.ui_lang).ok();
         if let Err(e) = self.delete_recordings() {
