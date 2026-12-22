@@ -67,6 +67,8 @@ Item {
             id: touch
             objectName: "stageTouch"
             anchors.fill: parent
+            // Without motion a surprise could not run its course.
+            enabled: living.moves
             Accessible.name: stage.t("Bild berühren", "Touch the picture")
 
             // Only a pointer presses: keys are taken below, a screen reader just clicks.
