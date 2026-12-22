@@ -111,6 +111,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "hinnerk_own_profile" => own_profile(root),
         "jonas_sick_pause" => sick_pause(),
         "mara_remembers" => crate::memory::remembers(root),
+        "mara_path_way" => crate::pathway::check(root),
         _ => return None,
     };
     Some(match r {
