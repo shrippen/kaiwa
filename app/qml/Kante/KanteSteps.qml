@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as QQC2
 import "."
 
 /**
@@ -26,8 +27,8 @@ import "."
  * order: such a step looks done and is heard as done (a current one "aktuell, erledigt"), the
  * current step keeps its marks. `celebrate(index, text, author)` pulses one step once (a halo in
  * the positive colour; no pulse with `KanteStyle.animate` off) and shows `text` for `cheerTime`
- * ms in a small card over what lies under the steps, over the author's name when given. The
- * card takes no room: nothing moves. A screen reader hears it once, when it appears.
+ * ms in a small card (a popup: over whatever comes later in the page, not cut by a clipping parent,
+ * no focus) under the steps, over the author's name when given. The card takes no room: nothing moves. A screen reader hears it once, when it appears.
  *
  * Narrower than all labels need (a width set by a layout, e.g. half a laptop screen): only
  * the current step keeps its label, the others show their sign (Kante 1.39, `compact`).
@@ -281,40 +282,51 @@ Item {
         }
     }
 
-    // The text of `celebrate`, laid over what is under the steps.
-    Item {
+    // The text of `celebrate`: a popup, so it draws over whatever comes later in the page and
+    // is not cut by a clipping parent. No focus, no modal, no closing by itself; it follows its
+    // parent when the page scrolls.
+    QQC2.Popup {
         id: bubble
-        z: 100
-        visible: cheerText.text.length > 0
+        objectName: "cheerCard"
+        parent: steps
+        x: 0
         y: row.implicitHeight + KanteStyle.unit(8)
+        visible: cheerText.text.length > 0
+        modal: false
+        focus: false
+        closePolicy: QQC2.Popup.NoAutoClose
+        padding: 0
         width: Math.min(Math.max(cheerText.implicitWidth, authorText.implicitWidth) + KanteStyle.unit(32),
                         Math.max(steps.width, KanteStyle.unit(160)))
         height: bubbleColumn.implicitHeight + KanteStyle.unit(22)
-        Accessible.role: Accessible.AlertMessage
-        Accessible.name: (authorText.text.length > 0 ? authorText.text + ": " : "") + cheerText.text
-        KanteCard {
-            anchors.fill: parent
+        enter: null
+        exit: null
+        background: KanteCard {
             color: KanteStyle.cardColor
             barColor: KanteStyle.accentColor
         }
-        Column {
-            id: bubbleColumn
-            x: KanteStyle.unit(16)
-            y: KanteStyle.unit(14)
-            width: parent.width - KanteStyle.unit(32)
-            Text {
-                id: authorText
-                visible: text.length > 0
-                width: parent.width
-                color: KanteStyle.mutedTextColor
-                font: KanteStyle.smallFont
-            }
-            Text {
-                id: cheerText
-                width: parent.width
-                wrapMode: Text.Wrap
-                color: KanteStyle.strongTextColor
-                font: KanteStyle.studyFont()
+        contentItem: Item {
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: (authorText.text.length > 0 ? authorText.text + ": " : "") + cheerText.text
+            Column {
+                id: bubbleColumn
+                x: KanteStyle.unit(16)
+                y: KanteStyle.unit(14)
+                width: parent.width - KanteStyle.unit(32)
+                Text {
+                    id: authorText
+                    visible: text.length > 0
+                    width: parent.width
+                    color: KanteStyle.mutedTextColor
+                    font: KanteStyle.smallFont
+                }
+                Text {
+                    id: cheerText
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    color: KanteStyle.strongTextColor
+                    font: KanteStyle.studyFont()
+                }
             }
         }
     }
