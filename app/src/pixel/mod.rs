@@ -101,18 +101,20 @@ impl PlaceId {
         found.map_or(TimeOfDay::Day, |p| p.2)
     }
 
-    // `None` until the place is drawn.
-    fn get(self) -> Option<&'static places::Place> {
+    fn get(self) -> &'static places::Place {
         match self {
-            PlaceId::Klassenzimmer => Some(&places::klassenzimmer::KLASSENZIMMER),
-            PlaceId::Konbini => Some(&places::konbini::KONBINI),
-            PlaceId::Matsuri => Some(&places::matsuri::MATSURI),
-            PlaceId::Zuhause => Some(&places::zuhause::ZUHAUSE),
-            PlaceId::Cafe => Some(&places::cafe::CAFE),
-            PlaceId::Unterkunft => Some(&places::unterkunft::UNTERKUNFT),
-            PlaceId::Restaurant => Some(&places::restaurant::RESTAURANT),
-            PlaceId::Strasse => Some(&places::strasse::STRASSE),
-            _ => None,
+            PlaceId::Klinik => &places::klinik::KLINIK,
+            PlaceId::Bahnhof => &places::bahnhof::BAHNHOF,
+            PlaceId::Buero => &places::buero::BUERO,
+            PlaceId::Klassenzimmer => &places::klassenzimmer::KLASSENZIMMER,
+            PlaceId::Laden => &places::laden::LADEN,
+            PlaceId::Konbini => &places::konbini::KONBINI,
+            PlaceId::Matsuri => &places::matsuri::MATSURI,
+            PlaceId::Zuhause => &places::zuhause::ZUHAUSE,
+            PlaceId::Cafe => &places::cafe::CAFE,
+            PlaceId::Unterkunft => &places::unterkunft::UNTERKUNFT,
+            PlaceId::Restaurant => &places::restaurant::RESTAURANT,
+            PlaceId::Strasse => &places::strasse::STRASSE,
         }
     }
 }

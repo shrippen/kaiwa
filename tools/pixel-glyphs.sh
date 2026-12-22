@@ -18,6 +18,14 @@ PAIRS="$PAIRS,"'["ドリンク",7],["ピンポン",9],["にゃん",9]'
 PAIRS="$PAIRS,"'["コン",9],["ポン",9],["花",8],["月",8]'
 # the festival: its stalls and the drum
 PAIRS="$PAIRS,"'["たこやき",9],["わたあめ",10],["お面",10],["ドン",9]'
+# the clinic's eye chart and what is said there
+PAIRS="$PAIRS,"'["よ",8],["くみ",7],["えた",7],["カタカタ",9],["いたい",9]'
+# the station's signs
+PAIRS="$PAIRS,"'["キヨスク",7],["かいわ",11],["あおば",11],["みどり",7],["さくら",7],["のりば",8]'
+# the classroom's motto and the rest of its chalk
+PAIRS="$PAIRS,"'["なかよく",10],["か",13]'
+# the greengrocer's signs
+PAIRS="$PAIRS,"'["パン",7],["花",7],["百円",7],["百円",9],["や",7],["お",7],["福",7],["くじ",7],["大当たり",9]'
 CSS='https://fonts.googleapis.com/css2?family=DotGothic16'
 
 root=$(cd "$(dirname "$0")/.." && pwd)

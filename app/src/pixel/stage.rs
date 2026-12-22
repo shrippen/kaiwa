@@ -36,10 +36,9 @@ pub(crate) struct Stage {
 }
 
 impl Stage {
-    /// `who` overrides the person who works at the place; `None` for an unknown id or a
-    /// place that is not drawn yet.
+    /// `who` overrides the person who works at the place; `None` for an unknown id.
     pub(crate) fn new(place: PlaceId, who: Option<&str>, time: TimeOfDay) -> Option<Self> {
-        let place = place.get()?;
+        let place = place.get();
         let person = Person::find(who.unwrap_or(place.host))?;
         let mut canvas = Canvas::new(STAGE_W, STAGE_H, Light::of(time));
         let mut scene = Scene::default();

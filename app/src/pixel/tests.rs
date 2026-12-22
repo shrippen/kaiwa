@@ -17,14 +17,18 @@ const CLOCK: Clock = Clock {
     minute: 8,
     second: 36,
 };
-const PLACES: [PlaceId; 8] = [
-    PlaceId::Klassenzimmer,
-    PlaceId::Konbini,
-    PlaceId::Strasse,
-    PlaceId::Restaurant,
-    PlaceId::Unterkunft,
+const PLACES: [PlaceId; 12] = [
+    PlaceId::Bahnhof,
+    PlaceId::Buero,
     PlaceId::Cafe,
+    PlaceId::Klassenzimmer,
+    PlaceId::Klinik,
+    PlaceId::Konbini,
+    PlaceId::Laden,
     PlaceId::Matsuri,
+    PlaceId::Restaurant,
+    PlaceId::Strasse,
+    PlaceId::Unterkunft,
     PlaceId::Zuhause,
 ];
 const TIMES: [TimeOfDay; 4] = [
@@ -235,9 +239,6 @@ fn places_go_by_the_names_of_the_scenarios() {
     assert_eq!(PlaceId::from_name("mond"), None);
     assert_eq!(PlaceId::Klinik.time(), TimeOfDay::Morning);
     assert_eq!(PlaceId::Matsuri.time(), TimeOfDay::Night);
-
-    // Not drawn yet.
-    assert!(Stage::new(PlaceId::Laden, None, TimeOfDay::Day).is_none());
 }
 
 fn blank() -> Canvas {
@@ -330,49 +331,69 @@ fn masks_and_bubbles_keep_their_place() {
     assert!(c.is(at(89, 24), Mat::White));
 }
 
-const PLACE_SUMS: [u64; 32] = [
-    0x0cc8_0fc1_229f_18fa,
-    0xfe85_0956_18f7_27ff,
-    0x8c37_2d73_74da_7dc9,
-    0x1756_1c6a_4ecb_cae7,
-    0x34a9_4cba_6ed4_2268,
-    0x001f_ead2_c9f6_3042,
-    0xb402_6f86_a7fa_5449,
-    0xd956_baf1_a8d7_a472,
-    0x84a5_128e_a380_d4cd,
-    0x8c67_39cc_1ddb_06b9,
-    0xc5fa_debe_a37a_be08,
-    0xf28c_7606_cc3d_ce37,
-    0x0477_e617_7ebc_697b,
-    0x30d6_68c7_87d1_1151,
-    0x2220_283c_f536_106e,
-    0xab14_2e12_db01_b2ae,
-    0x9692_92d4_0edc_2edf,
-    0x2e56_34ca_4d2c_a90f,
-    0x8847_7d3e_f476_dc3e,
-    0xecae_0efb_4a2f_4c63,
+const PLACE_SUMS: [u64; 48] = [
+    0x0c52_c6bd_256a_600b,
+    0x0301_00ad_18ed_8238,
+    0x250f_5f20_0715_843e,
+    0xc379_e920_9408_4753,
+    0xecf0_bb14_3cf4_5a59,
+    0x4fbd_20bc_9b13_9f31,
+    0x333d_617e_a50f_a992,
+    0x5b54_9948_56b1_7c03,
     0x6a42_723a_92ec_705b,
     0xf204_47a6_2f48_4105,
     0xf257_f887_e5a5_5092,
     0xe337_2552_8b54_b773,
+    0xf006_9e43_f64d_d8dd,
+    0xc5ee_2578_d81d_b68f,
+    0xb033_c315_f5a1_d61e,
+    0xdb4b_2fb1_451a_989b,
+    0xe32d_6445_5183_864e,
+    0x1adb_342b_5b40_5885,
+    0x0031_3628_7b2e_20c5,
+    0xed79_bc50_4a0e_a500,
+    0x34a9_4cba_6ed4_2268,
+    0x001f_ead2_c9f6_3042,
+    0xb402_6f86_a7fa_5449,
+    0xd956_baf1_a8d7_a472,
+    0xbb3b_36c9_934f_f335,
+    0xcc0a_17b4_d956_d0f4,
+    0xb6c8_4868_8800_3902,
+    0xc213_e80e_86b8_7871,
     0x268a_8c93_570a_fc92,
     0xb6ba_2bcd_b8a7_9a70,
     0xc578_49e3_25b0_fcd2,
     0xeba6_e374_80ab_dd0a,
+    0x0477_e617_7ebc_697b,
+    0x30d6_68c7_87d1_1151,
+    0x2220_283c_f536_106e,
+    0xab14_2e12_db01_b2ae,
+    0x84a5_128e_a380_d4cd,
+    0x8c67_39cc_1ddb_06b9,
+    0xc5fa_debe_a37a_be08,
+    0xf28c_7606_cc3d_ce37,
+    0x9692_92d4_0edc_2edf,
+    0x2e56_34ca_4d2c_a90f,
+    0x8847_7d3e_f476_dc3e,
+    0xecae_0efb_4a2f_4c63,
     0x335a_1361_098b_11ce,
     0x84f2_672d_e06f_4a7a,
     0xb5cf_4628_16ab_6351,
     0x8f89_6d48_13fb_7733,
 ];
-const POKE_SUMS: [u64; 8] = [
-    0xfb7f_34d7_aba0_481c,
-    0xe262_b8d7_48dd_efa4,
-    0xc0b8_b20e_8123_cb1b,
-    0xf780_8516_4304_e9f8,
-    0xbf43_6646_811d_9d70,
-    0x5b19_63d0_4a0f_0acc,
-    0x9f3c_e151_ea38_2d5d,
-    0xa129_6cd4_02fb_e80a,
+const POKE_SUMS: [u64; 12] = [
+    0x4f2b_aaa3_fc55_3e90,
+    0x4572_ca33_4e8c_b083,
+    0xeb54_59fb_bfc9_4b6a,
+    0xc6b4_6a98_bf47_71e3,
+    0xfdf0_b23f_9e64_64b8,
+    0xf868_a084_6396_3a7f,
+    0x718d_c489_5ba1_51e9,
+    0xec6e_467f_b022_2bb7,
+    0x597b_20b2_4a76_b277,
+    0xac27_7e52_be92_8ef5,
+    0xd9f0_08ab_8ec6_45d3,
+    0xaa49_565f_08bd_7b39,
 ];
 const FACES_SUM: u64 = 0x5fdd_4676_7e79_748b;
 const CROWD_SUM: u64 = 0x7c67_b2e3_edfb_ab14;

@@ -334,7 +334,7 @@ impl FaceDraw<'_> {
         }
     }
 
-    // Talking shows no teeth: a soft opening with a tongue. Only a laugh has one clean row.
+    // A mouth never shows teeth: a soft opening with a tongue.
     fn open_mouth(&self, c: &mut Canvas, m: &MouthShape, centre: (f64, f64)) {
         let face_owner = self.pose.owner(Part::Face);
         let hu = self.pose.hu;
@@ -355,14 +355,6 @@ impl FaceDraw<'_> {
                 let dy = (cell.y - tongue.1) / (m.mh * 0.52 * hu);
                 if inside(c, cell.k) && hypot(dx, dy) < 1.0 {
                     c.recast(cell.k, Mat::Tongue, 0.55);
-                }
-            }
-        }
-        if self.reaction == Reaction::Delighted {
-            let row = warp(0.0, 0.0).1 + (m.mh * 0.3).min(4.6) * hu;
-            for cell in c.cells([from.0, from.1, to.0, row]) {
-                if inside(c, cell.k) && (cell.x - centre.0).abs() < m.mw * 0.84 * hu {
-                    c.recast(cell.k, Mat::White, 0.82);
                 }
             }
         }

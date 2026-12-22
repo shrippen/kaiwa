@@ -76,9 +76,13 @@
 //! [`Canvas::placed`]: super::canvas::Canvas::placed
 //! [`Canvas::say`]: super::canvas::Canvas::say
 
+pub(super) mod bahnhof;
+pub(super) mod buero;
 pub(super) mod cafe;
 pub(super) mod klassenzimmer;
+pub(super) mod klinik;
 pub(super) mod konbini;
+pub(super) mod laden;
 pub(super) mod matsuri;
 pub(super) mod props;
 pub(super) mod restaurant;
