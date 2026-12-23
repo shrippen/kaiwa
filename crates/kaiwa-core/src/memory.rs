@@ -25,7 +25,7 @@ pub const PER_CHARACTER: usize = 10;
 pub const PER_TALK: usize = 3;
 
 /// What follows a name when someone is spoken to.
-const HONORIFICS: [&str; 4] = ["さん", "ちゃん", "くん", "様"];
+const HONORIFICS: [&str; 6] = ["さん", "ちゃん", "くん", "君", "さま", "様"];
 
 /// A keyword a character remembers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

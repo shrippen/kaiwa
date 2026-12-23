@@ -1,6 +1,8 @@
-//! What later versions took out of stored talks. Migration 10: help is no longer offered after a silence (/LF114/, owner 23.12.2026), so the
-//! knob that set when leaves every stored JSON text: the profile's, and the journals other
-//! devices left in the place to sync with.
+//! Brings what older versions stored to today's form.
+//!
+//! Migration 10: help is no longer offered after a silence (/LF114/, owner 23.12.2026), so the
+//! knob that set when leaves every stored JSON text. The journals other devices left in the
+//! place to sync with get this and what migrations 8, 9 and 11 do ([`upgrade_events`]).
 
 use rusqlite::{Connection, params};
 use serde_json::Value;
