@@ -168,4 +168,18 @@ mod tests {
             assert_eq!(event["body"]["character"], name);
         }
     }
+
+    #[test]
+    fn another_devices_journal_gets_the_new_names() {
+        let mut events = [
+            serde_json::json!({ "body": { "kind": "forgot", "character": "店員 · Kasse" } }),
+            serde_json::json!({ "body": { "kind": "base", "state": { "memory": [{ "character": "店員 · Kellnerin" }] } } }),
+        ];
+        crate::upgrade_events(&mut events);
+        assert_eq!(events[0]["body"]["character"], "原田 · Harada");
+        assert_eq!(
+            events[1]["body"]["state"]["memory"][0]["character"],
+            "上田 · Ueda"
+        );
+    }
 }

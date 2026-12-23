@@ -119,6 +119,20 @@ pub(super) const FIGURES_11: [(&str, &str); 8] = [
     ("店員 · Verkäufer", "橋本 · Hashimoto"),
 ];
 
+/// Renames the figures anywhere in an event of another device's journal.
+pub(super) fn rename_in(v: &mut serde_json::Value) {
+    match v {
+        serde_json::Value::String(s) => {
+            if let Some((_, new)) = FIGURES_11.iter().find(|(old, _)| old == s) {
+                *s = (*new).into();
+            }
+        }
+        serde_json::Value::Array(all) => all.iter_mut().for_each(rename_in),
+        serde_json::Value::Object(fields) => fields.values_mut().for_each(rename_in),
+        _ => {}
+    }
+}
+
 /// Renames the figures in what they remember and in the journal: its start holds the list, a
 /// deletion names the figure. The quotes keep "Kellner" out of "Kellnerin".
 pub(super) fn rename_figures(db: &Connection) -> Result<()> {

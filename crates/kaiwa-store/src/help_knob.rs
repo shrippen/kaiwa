@@ -5,6 +5,7 @@
 use rusqlite::{Connection, params};
 use serde_json::Value;
 
+use crate::migrations::rename_in;
 use crate::{EXPORT_SCHEMA, Result};
 
 /// The knob's name in stored texts.
@@ -50,6 +51,7 @@ pub(super) fn drop_help_knob(db: &Connection) -> Result<()> {
 pub fn upgrade_events(events: &mut [Value]) {
     for e in events {
         strip(e);
+        rename_in(e);
         if e["body"]["kind"] == "base" {
             e["body"]["state"]["schema"] = EXPORT_SCHEMA.into();
         }
