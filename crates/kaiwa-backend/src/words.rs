@@ -10,6 +10,7 @@ use kaiwa_core::Lang;
 use kaiwa_core::clock::Day;
 
 use crate::Trouble;
+use crate::journal::JournalError;
 use crate::profiles::{ProfileError, key_error};
 use crate::transfer::ImportError;
 
@@ -65,6 +66,15 @@ pub fn unapplied(e: &anyhow::Error, lang: Lang) -> String {
     match lang == Lang::De {
         true => format!("Gespeichert, aber nicht ganz umgesetzt: {e}"),
         false => format!("Saved, but not fully applied: {e}"),
+    }
+}
+
+/// A change the journal did not take, or took but could not apply.
+pub fn journal_failed(e: &JournalError, lang: Lang) -> String {
+    match e {
+        JournalError::NotSaved(e) => unreadable(e, lang),
+        JournalError::NotApplied(e) => unapplied(e, lang),
+        JournalError::Spare => spare(lang).to_string(),
     }
 }
 
@@ -295,6 +305,32 @@ mod tests {
         assert!(unapplied(&failure(), Lang::En).starts_with("Saved, but"));
         assert!(unsaved("x", Lang::De).contains("lesen oder schreiben"));
         assert!(unsaved("x", Lang::En).contains("read or written"));
+    }
+
+    #[test]
+    fn each_kind_of_journal_failure_has_its_sentence() {
+        let cases = [
+            (
+                JournalError::NotSaved(failure()),
+                "Das Profil ließ sich nicht ändern, nichts geändert: disk full",
+                "The profile could not be changed, nothing changed: disk full",
+            ),
+            (
+                JournalError::NotApplied(failure()),
+                "Gespeichert, aber nicht ganz umgesetzt: disk full",
+                "Saved, but not fully applied: disk full",
+            ),
+            (
+                JournalError::Spare,
+                "Das Profil ließ sich nicht öffnen, das geht gerade nicht. Lösche es in den Einstellungen („Profil löschen …“) oder wähle ein anderes Profil.",
+                "The profile could not be opened, so this is not possible now. Delete it in the settings (“Delete profile …”) or pick another profile.",
+            ),
+        ];
+
+        for (e, de, en) in cases {
+            assert_eq!(journal_failed(&e, Lang::De), de);
+            assert_eq!(journal_failed(&e, Lang::En), en);
+        }
     }
 
     #[test]

@@ -17,6 +17,8 @@ Das Projekt ist gut wartbar, und es steht besser da als beim letzten Mal. Der Co
 
 ### 1. Ein neues Szenario muss von Hand in zwei Listen im Code eingetragen werden, und nicht jedes vergessene fällt auf.
 
+Behoben: #253
+
 Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten (die 4 freien Gespräche haben keine). Ein vergessenes Gespräch, das im Lehrplan steht, fällt in anderen Tests auf. Ein neues freies Gespräch, das nicht eingetragen ist, fällt nicht auf: Es fehlt in der App, und alle Tests bleiben grün. Heute sind alle 43 eingetragen.
 
 **Was das teurer macht:** jedes neue Gespräch. Außerdem hat die Datei mit den Listen 790 Zeilen bei einer Grenze von 800; zwei weitere Szenarien erreichen sie.
@@ -84,6 +86,8 @@ Alle Sprachmodelle stehen in einer gemeinsamen Liste, die prüft, ob jede nötig
 Belege: `crates/kaiwa-backend/src/models.rs:75-88`, `:192-205`; `crates/kaiwa-speech/src/download.rs:86-93`, `:98-108`; `crates/kaiwa-speech/src/mora.rs:506-538`; `app/src/app.rs:332`; `app/qml/SettingsSpeech.qml:181-187`; `app/qml/tests/tst_speechrows.qml:33`
 
 ### 6. Zwei Teile der App übersetzen einen fehlgeschlagenen Speichervorgang je selbst in Worte.
+
+Behoben: #255
 
 Die Sätze stehen an einem gemeinsamen Ort, aber welcher Satz zu welchem Fehler gehört, entscheiden die Einstellungen und die Seite mit den Erinnerungen der Figuren jeweils selbst. Auch die Sprache der Oberfläche liest fast jeder Teil auf eigene Weise aus.
 
