@@ -17,7 +17,7 @@ import "."
  *               a flat dashed mark at the floor, never a zero)
  *   labels      bar names ("1", "2", … default the bar number from 1)
  *   tips        tooltip and accessible text per bar; default "<barText> <label>: <value>"
- *   barText     the word for a bar in the default tips ("Takt"); noDataText when null
+ *   barText     the word for a bar in the default tips ("Bar"); noDataText when null
  *   formatter   function (value) -> string; default a share as whole percent ("82 %")
  *   minValue, maxValue   the scale (default 0 and 1)
  *   selectionFrom, selectionTo   the chosen range (bar indices, -1: none), drawn framed.
@@ -40,8 +40,8 @@ FocusScope {
     property var values: []
     property var labels: []
     property var tips: []
-    property string barText: "Takt"
-    property string noDataText: "noch nicht gespielt"
+    property string barText: qsTr("Bar")
+    property string noDataText: qsTr("not played yet")
     property var formatter: null
     property real minValue: 0
     property real maxValue: 1

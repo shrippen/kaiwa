@@ -1,0 +1,6 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<!-- Kante's German under the name QQmlApplicationEngine looks for next to Main.qml. -->
+<qresource prefix="/qt/qml/org/shrippen/kaiwa/qml">
+  <file alias="i18n/qml_de.qm">Kante/i18n/kante_de.qm</file>
+</qresource>
+</RCC>
