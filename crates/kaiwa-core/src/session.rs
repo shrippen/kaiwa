@@ -3,7 +3,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
-use std::time::Duration;
 
 use kaiwa_ai::{AiError, Analysis, ChatMessage, ChatProvider, Correction, Severity, TurnRequest};
 use serde::{Deserialize, Serialize};
@@ -208,8 +207,6 @@ impl Translating {
     }
 }
 
-/// Seconds of silence after which help is offered (/LF114/), unless the difficulty says later.
-pub const HELP_AFTER: Duration = Duration::from_secs(4);
 /// Turns in a row without getting closer to a goal before help comes by itself.
 pub const STUCK_AFTER: u32 = 3;
 
@@ -457,16 +454,6 @@ impl Session {
 
     pub fn done(&self) -> bool {
         self.current_goal().is_none()
-    }
-
-    /// Whether to offer help after this much silence.
-    /// After 4 s for beginners, later for more fluent learners, never when help comes only on
-    /// request (/LF114/, /LF211/).
-    pub fn offer_help(&self, silence: Duration) -> bool {
-        match self.difficulty.help_after() {
-            Some(s) => !self.done() && silence >= Duration::from_secs(u64::from(s)),
-            None => false,
-        }
     }
 
     /// The next step of help for the current goal; each call goes one step further, up to 3.
@@ -1049,8 +1036,6 @@ mod tests {
     #[test]
     fn help_escalates_and_resets_with_the_goal() {
         let mut s = Session::new(scenario(), provider(), Amount::Little, Lang::De);
-        assert!(!s.offer_help(Duration::from_secs(2)));
-        assert!(s.offer_help(Duration::from_secs(4)));
         assert_eq!(s.help().unwrap().level, 1);
         assert_eq!(s.help().unwrap().level, 2);
         let full = s.help().unwrap();
@@ -1273,7 +1258,5 @@ mod tests {
         let s = Session::new(scenario(), provider(), Amount::Little, Lang::De)
             .with_difficulty(crate::difficulty::Difficulty::default());
         assert_eq!(s.goals().len(), 2);
-        assert!(!s.offer_help(Duration::from_secs(3)));
-        assert!(s.offer_help(Duration::from_secs(4)));
     }
 }

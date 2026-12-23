@@ -57,6 +57,8 @@ fn main() {
     .qt_module("Quick")
     // Kante, copied unchanged by tools/sync-kante.sh, compiled in under qrc:/qt/qml/Kante.
     .qrc("qml/kante.qrc")
+    // Its words in the languages of the app.
+    .qrc("qml/words.qrc")
     .file("src/app.rs")
     .file("src/conversation.rs")
     .file("src/hearing.rs")

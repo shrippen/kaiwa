@@ -97,6 +97,11 @@ pub(super) const MIGRATIONS: &[&str] = &[
      UPDATE events
         SET body = json_set(body, '$.state.meanings', json('[]'), '$.state.schema', 'kaiwa-export/6')
         WHERE json_extract(body, '$.kind') = 'base';",
+    // 10: no knob for when help is offered (/LF114/, 2026-12-23, before the first release);
+    // `drop_help_knob` takes it out of the JSON texts.
+    "UPDATE events
+        SET body = json_set(body, '$.state.schema', 'kaiwa-export/7')
+        WHERE json_extract(body, '$.kind') = 'base';",
 ];
 
 /// Migration 2: unit ids before → after (scenario ids carry the unit id as prefix). Frozen;

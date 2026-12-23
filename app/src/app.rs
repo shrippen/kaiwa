@@ -221,6 +221,8 @@ fn q(v: &serde_json::Value) -> QString {
 }
 
 impl qobject::KaiwaApp {
+    /// The language the page shows now. Not `state::ui_lang`: after a wipe or an import the
+    /// profile's may differ until `refresh`.
     fn ui_lang(&self) -> Lang {
         Lang::of(&self.lang().to_string())
     }
@@ -245,16 +247,9 @@ impl qobject::KaiwaApp {
         self.add_notice(&msg);
     }
 
-    /// Tells the learner why a change is refused while the stand-in profile runs.
-    fn say_spare(self: Pin<&mut Self>) {
-        let msg = words::spare(self.ui_lang());
-        self.add_notice(msg);
-    }
-
-    /// Tells the learner the setting is saved but its effect failed (today's goal, deleting
-    /// recordings).
-    fn say_unapplied(self: Pin<&mut Self>, e: &anyhow::Error) {
-        let msg = words::unapplied(e, self.ui_lang());
+    /// Tells the learner why a change was refused or only partly took.
+    fn say_journal_failed(self: Pin<&mut Self>, e: &JournalError) {
+        let msg = words::journal_failed(e, self.ui_lang());
         self.add_notice(&msg);
     }
 
@@ -425,16 +420,9 @@ impl qobject::KaiwaApp {
     fn set_setting(mut self: Pin<&mut Self>, key: &QString, value: &QString) {
         let edited = state().set_setting(&key.to_string(), &value.to_string(), now());
         match edited {
-            Err(SettingError::Journal(JournalError::NotSaved(e))) => {
-                self.as_mut().say_unreadable(&e)
-            }
+            Err(SettingError::Journal(e)) => self.as_mut().say_journal_failed(&e),
             // A key the page passes is always known: nothing changed, so say nothing.
-            Err(SettingError::Unknown) => {}
-            Err(SettingError::Journal(JournalError::NotApplied(e))) => {
-                self.as_mut().say_unapplied(&e)
-            }
-            Err(SettingError::Journal(JournalError::Spare)) => self.as_mut().say_spare(),
-            Ok(()) => {}
+            Err(SettingError::Unknown) | Ok(()) => {}
         }
         // Also after a failure: the page shows what the profile now holds.
         self.as_mut().refresh();

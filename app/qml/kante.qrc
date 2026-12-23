@@ -3,10 +3,12 @@
   <file>Kante/KanteAgenda.qml</file>
   <file>Kante/KanteAppear.qml</file>
   <file>Kante/KanteAudioMeter.qml</file>
+  <file>Kante/KanteAxisMath.qml</file>
   <file>Kante/KanteBandEditor.qml</file>
   <file>Kante/KanteBanner.qml</file>
   <file>Kante/KanteBarChart.qml</file>
   <file>Kante/KanteBarScope.qml</file>
+  <file>Kante/KanteBarTimes.qml</file>
   <file>Kante/KanteBassStaff.qml</file>
   <file>Kante/KanteBento.qml</file>
   <file>Kante/KanteBentoPanel.qml</file>
@@ -59,6 +61,7 @@
   <file>Kante/KanteHeading.qml</file>
   <file>Kante/KanteHeardLine.qml</file>
   <file>Kante/KanteHeatGrid.qml</file>
+  <file>Kante/KanteHeatPlan.qml</file>
   <file>Kante/KanteHeatmap.qml</file>
   <file>Kante/KanteHintCard.qml</file>
   <file>Kante/KanteHoverTip.qml</file>
@@ -93,6 +96,7 @@
   <file>Kante/KanteMonoLayer.qml</file>
   <file>Kante/KanteNoteMark.qml</file>
   <file>Kante/KanteNoteState.qml</file>
+  <file>Kante/KanteNoteWords.qml</file>
   <file>Kante/KanteOdometer.qml</file>
   <file>Kante/KanteOptionTile.qml</file>
   <file>Kante/KanteOutline.qml</file>
@@ -153,6 +157,7 @@
   <file>Kante/KanteTabStaff.qml</file>
   <file>Kante/KanteTableHeader.qml</file>
   <file>Kante/KanteTagPicker.qml</file>
+  <file>Kante/KanteTalkBase.qml</file>
   <file>Kante/KanteTalkButton.qml</file>
   <file>Kante/KanteTalkRound.qml</file>
   <file>Kante/KanteTechniqueMark.qml</file>
@@ -174,6 +179,7 @@
   <file>Kante/KanteWaveform.qml</file>
   <file>Kante/KanteWeekTimeline.qml</file>
   <file>Kante/KanteWeekView.qml</file>
+  <file>Kante/KanteWheelGround.qml</file>
   <file>Kante/KanteWindowScope.qml</file>
   <file>Kante/KanteZoomWheel.qml</file>
   <file>Kante/fonts/Bravura.otf</file>
@@ -183,6 +189,8 @@
   <file>Kante/fonts/OFL.txt</file>
   <file>Kante/fonts/Rajdhani-600.ttf</file>
   <file>Kante/fonts/Rajdhani-700.ttf</file>
+  <file>Kante/i18n/kante_de.qm</file>
+  <file>Kante/i18n/kante_de.ts</file>
   <file>Kante/qmldir</file>
 </qresource>
 </RCC>

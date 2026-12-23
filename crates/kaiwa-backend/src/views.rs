@@ -8,7 +8,7 @@ use kaiwa_core::clock::Moment;
 use kaiwa_core::curriculum::Unit;
 use kaiwa_core::difficulty::KNOBS;
 use kaiwa_core::learner::SKILLS;
-use kaiwa_core::progress::{DailyGoal, streak_note};
+use kaiwa_core::progress::{self, DailyGoal, streak_note};
 use kaiwa_store::{FeedbackSource, Script};
 use serde_json::{Value, json};
 
@@ -230,10 +230,9 @@ pub fn stats(st: &Backend, now: Moment) -> anyhow::Result<Value> {
         tips.insert(d.iso(), json!(format!("{m} min")));
         d = d.plus(1);
     }
-    // The totals of the same twelve weeks (not of all time), minutes from the seconds summed:
-    // days of 90 s each are not a minute each.
+    // The totals of the same twelve weeks (not of all time).
     let shown = || days.range(start..=today).map(|(_, r)| r);
-    let minutes: u32 = shown().map(|r| r.speaking_secs).sum::<u32>() / 60;
+    let minutes = progress::minutes(shown());
     let practice_days = shown().filter(|r| r.speaking_secs > 0).count();
     let items = st.store.items()?;
     let from = start.start(now.offset_min).unix;
@@ -262,7 +261,7 @@ pub fn stats(st: &Backend, now: Moment) -> anyhow::Result<Value> {
         "minutes": minutes,
         "days": practice_days,
         "items": items.len(),
-        "learnt": items.iter().filter(|i| i.stability.is_some_and(|s| s >= 21.0)).count(),
+        "learnt": items.iter().filter(|i| i.is_sure(now)).count(),
     }))
 }
 
@@ -288,13 +287,12 @@ pub fn week(st: &Backend, now: Moment) -> anyhow::Result<Value> {
     let before = today.plus(-13);
     let days = st.store.days()?;
     let span = |from: kaiwa_core::Day, to: kaiwa_core::Day| {
-        days.range(from..=to)
-            .fold((0u32, 0usize), |(m, n), (_, r)| {
-                (m + r.speaking_secs, n + usize::from(r.speaking_secs > 0))
-            })
+        let records = || days.range(from..=to).map(|(_, r)| r);
+        let practised = records().filter(|r| r.speaking_secs > 0).count();
+        (progress::minutes(records()), practised)
     };
-    let (secs, practised) = span(this, today);
-    let (secs_before, _) = span(before, this.plus(-1));
+    let (minutes, practised) = span(this, today);
+    let (minutes_before, _) = span(before, this.plus(-1));
     let start = |d: kaiwa_core::Day| d.start(now.offset_min).unix;
     let items = st.store.items()?;
     let mut new: Vec<&kaiwa_core::srs::Item> = items
@@ -355,8 +353,8 @@ pub fn week(st: &Backend, now: Moment) -> anyhow::Result<Value> {
         .unwrap_or_default();
     Ok(json!({
         "skills": skills,
-        "minutes": secs / 60,
-        "minutesBefore": secs_before / 60,
+        "minutes": minutes,
+        "minutesBefore": minutes_before,
         "days": practised,
         "newItems": new.len(),
         "newExamples": new.iter().take(5).map(|i| i.text.clone()).collect::<Vec<_>>(),

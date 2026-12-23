@@ -40,6 +40,13 @@ Kirigami.ApplicationWindow {
     }
     function t(de, en) { return Lang.pick(kaiwa.lang, de, en) }
 
+    // Kante's own words (what a screen reader hears) in the language of the app (words.qrc).
+    Binding {
+        target: Qt
+        property: "uiLanguage"
+        value: kaiwa.lang
+    }
+
     // With --check-text the screenshot mode says which texts of the page do not fit: elided,
     // wider than their place, or beyond the window's right edge (hinnerk_font, /LL202/;
     // tools/font-160.sh runs it at 160 % and reads the lines). Text fields are left out:

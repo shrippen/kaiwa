@@ -10,7 +10,7 @@ use kaiwa_backend::short::ShortTalk;
 use kaiwa_backend::{TempBackend, views};
 use kaiwa_core::clock::{Day, Moment};
 use kaiwa_core::difficulty::Knob;
-use kaiwa_core::progress::DayRecord;
+use kaiwa_core::progress::{self, DayRecord};
 use serde_json::{Value, json};
 
 const DAY_SECS: i64 = 86_400;
@@ -74,12 +74,12 @@ fn monday() -> Moment {
     Moment::new(Day::from_ymd(y, m, d).0 * DAY_SECS + NOON_SECS, 0)
 }
 
-/// Last week's minutes by the day record, as the card counts them (whole minutes per day).
+/// Last week's minutes by the day records.
 fn minutes_of(b: &TempBackend, from: Day) -> Result<u32> {
     let days = b.seed().days()?;
-    Ok((0..7)
-        .map(|i| days.get(&from.plus(i)).map_or(0, |r| r.speaking_secs / 60))
-        .sum())
+    Ok(progress::minutes(
+        days.range(from..from.plus(7)).map(|(_, r)| r),
+    ))
 }
 
 /// /LF612/: on a Monday the start page has last week's minutes and a line of the character

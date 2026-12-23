@@ -520,20 +520,17 @@ fn progress_views(run: &DaysRun, path: &Path) -> Result<Option<String>> {
     // /LF604/: the last seven days, as the run had them.
     let week = kaiwa_backend::views::week(&b, now)?;
     let span = |from: Day| run.records.range(from..=today);
-    let secs: u32 = span(today.plus(-6)).map(|(_, r)| r.speaking_secs).sum();
-    let secs_before: u32 = run
-        .records
-        .range(today.plus(-13)..=today.plus(-7))
-        .map(|(_, r)| r.speaking_secs)
-        .sum();
+    let minutes = progress::minutes(span(today.plus(-6)).map(|(_, r)| r));
+    let before = run.records.range(today.plus(-13)..=today.plus(-7));
+    let minutes_before = progress::minutes(before.map(|(_, r)| r));
     let days = span(today.plus(-6))
         .filter(|(_, r)| r.speaking_secs > 0)
         .count();
     let from = today.plus(-6).start(offset).unix;
     let new = run.items.iter().filter(|i| i.added.unix >= from).count();
     for (field, want) in [
-        ("minutes", u64::from(secs / 60)),
-        ("minutesBefore", u64::from(secs_before / 60)),
+        ("minutes", u64::from(minutes)),
+        ("minutesBefore", u64::from(minutes_before)),
         ("days", days as u64),
         ("newItems", new as u64),
     ] {
@@ -571,7 +568,7 @@ fn progress_views(run: &DaysRun, path: &Path) -> Result<Option<String>> {
     }
     match week["unaided"].as_u64() {
         Some(u) if u <= 100 => {}
-        _ if secs == 0 => {}
+        _ if days == 0 => {}
         other => found.push(format!("week unaided: {other:?}")),
     }
 
