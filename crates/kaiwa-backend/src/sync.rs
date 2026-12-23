@@ -18,8 +18,8 @@ use crate::Backend;
 use crate::merge::MergeError;
 
 /// The shape of a journal file; a device that reads a higher one refuses it (ADR-010). 2: no
-/// knob for offered help (/LF114/); a lower one is brought up to date as it is read.
-const FORMAT: u64 = 2;
+/// knob for offered help (/LF114/). 3: the figures' names. A lower one is brought up to date as it is read.
+const FORMAT: u64 = 3;
 
 /// How a device that does not sync yet takes part; the learner says it once (ADR-010).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

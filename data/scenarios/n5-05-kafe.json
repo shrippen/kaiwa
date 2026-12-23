@@ -2,7 +2,7 @@
   "id": "n5-05-kafe",
   "unit": "n5-05",
   "place": "cafe",
-  "name": "店員 · Kellner",
+  "name": "西村 · Nishimura",
   "face": "kellner",
   "role": { "de": "Kellner", "en": "Waiter" },
   "title": {
@@ -10,8 +10,8 @@
     "en": "Ordering at a café"
   },
   "character": {
-    "de": "Kellner in einem kleinen Café in Kyoto. Höflich, kurze Fragen, verwendet ご注文は und かしこまりました.",
-    "en": "Waiter in a small café in Kyoto. Polite, short questions, uses ご注文は and かしこまりました."
+    "de": "Herr Nishimura, Kellner in einem kleinen Café in Kyoto. Höflich, kurze Fragen, verwendet ご注文は und かしこまりました.",
+    "en": "Mr Nishimura, a waiter in a small café in Kyoto. Polite, short questions, uses ご注文は and かしこまりました."
   },
   "register": "polite",
   "voice": "jm_kumo",

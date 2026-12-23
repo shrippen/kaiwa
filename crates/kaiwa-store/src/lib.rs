@@ -26,7 +26,7 @@ use kaiwa_core::progress::{DailyGoal, DayRecord, Pause, Streak, XP_REVIEW, strea
 use kaiwa_core::session::{Session, SessionState};
 use kaiwa_core::srs::{self, Grade, Item};
 use kaiwa_core::{Lang, feedback::Amount};
-use migrations::{MIGRATIONS, rename_unit_ids};
+use migrations::{MIGRATIONS, rename_figures, rename_unit_ids};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
@@ -443,6 +443,9 @@ impl Store {
             }
             if i == 9 {
                 drop_help_knob(&tx)?;
+            }
+            if i == 10 {
+                rename_figures(&tx)?;
             }
             tx.pragma_update(None, "user_version", i as i64 + 1)?;
             tx.commit()?;

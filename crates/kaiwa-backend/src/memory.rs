@@ -115,8 +115,7 @@ pub(crate) fn forgot(b: &Backend, event: &Event) -> anyhow::Result<()> {
 }
 
 /// The character as the learner reads it in either UI language: the Japanese name and the
-/// title of a talk with it ("店員 (Einkaufen im Konbini)"). The Latin half of the name is
-/// German for a role ("Kasse"), so it is left out; a name without a scenario stays whole.
+/// title of a talk with it ("原田 (An der Konbini)"); a name without a scenario stays whole.
 fn label(b: &Backend, character: &str, lang: Lang) -> String {
     let title = b
         .scenarios
@@ -237,6 +236,25 @@ mod tests {
 
     fn backend(name: &str) -> TempBackend {
         TempBackend::new(&format!("memory-{name}"), false).unwrap()
+    }
+
+    /// Only the words the name is made of stay out, not every word written with its kanji.
+    #[test]
+    fn a_word_inside_a_name_is_remembered() {
+        for (name, line, want) in [
+            ("清水 · Shimizu", "水をください", &["水"][..]),
+            ("橋本 · Hashimoto", "本を読みます", &["本"]),
+            ("田中先生 · Tanaka-sensei", "先生と本を読みます", &["本"]),
+            ("さくら · Sakura", "さくらと水を飲みます", &["水"]),
+        ] {
+            let turn = kaiwa_core::session::TurnRecord {
+                learner: line.into(),
+                ..Default::default()
+            };
+            let said = memory::said(&[turn], name, nouns);
+            let keys: Vec<&str> = said.iter().map(|n| n.key.as_str()).collect();
+            assert_eq!(keys, want, "{name}: {line}");
+        }
     }
 
     /// A whole short talk on the recorded tutor, begun at `at`: the learner says each goal's

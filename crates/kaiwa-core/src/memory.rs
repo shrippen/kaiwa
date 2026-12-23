@@ -23,8 +23,6 @@ pub const PER_CHARACTER: usize = 10;
 /// Keywords one talk adds at most (the newest of what the learner said), so one long talk
 /// does not fill the character's memory alone.
 pub const PER_TALK: usize = 3;
-/// Between a character's Japanese and Latin name ("田中 · Tanaka").
-const NAME_SEP: &str = " · ";
 
 /// A keyword a character remembers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,14 +48,14 @@ pub struct Noun {
 }
 
 /// The nouns of the learner's own lines, once each, in the order they were last said.
-/// Lines marked as misrecognised (/LF113/) and words of the character's own name stay out;
-/// nothing the character said is looked at.
+/// Lines marked as misrecognised (/LF113/) and the words the character's name is
+/// made of (田中先生: 先生) stay out; nothing the character said is looked at.
 pub fn said(turns: &[TurnRecord], character: &str, nouns: impl Fn(&str) -> Vec<Noun>) -> Vec<Noun> {
+    let own = nouns(character);
     let mut out: Vec<Noun> = Vec::new();
     for turn in turns.iter().filter(|t| !t.misrecognized) {
         for noun in nouns(&turn.learner) {
-            let named = character.split(NAME_SEP).any(|p| p.contains(&noun.key));
-            if named {
+            if own.iter().any(|n| n.key == noun.key) {
                 continue;
             }
             out.retain(|n| n.key != noun.key);

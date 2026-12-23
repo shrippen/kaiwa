@@ -102,7 +102,52 @@ pub(super) const MIGRATIONS: &[&str] = &[
     "UPDATE events
         SET body = json_set(body, '$.state.schema', 'kaiwa-export/7')
         WHERE json_extract(body, '$.kind') = 'base';",
+    // 11: the figures named by their job have names (2026-12-23, before the first release);
+    // `rename_figures` takes what they remember along.
+    "",
 ];
+
+/// Migration 11: the figures' names before → after. Frozen.
+pub(super) const FIGURES_11: [(&str, &str); 8] = [
+    ("受付 · Empfang", "内田 · Uchida"),
+    ("店員 · Kasse", "原田 · Harada"),
+    ("店員 · Kellner", "西村 · Nishimura"),
+    ("駅員 · Schalter", "前田 · Maeda"),
+    ("通行人 · Passantin", "村上 · Murakami"),
+    ("宿の人 · Ryokan", "石田 · Ishida"),
+    ("店員 · Kellnerin", "吉田 · Yoshida"),
+    ("店員 · Verkäufer", "橋本 · Hashimoto"),
+];
+
+/// Renames the figures anywhere in an event of another device's journal.
+pub(super) fn rename_in(v: &mut serde_json::Value) {
+    match v {
+        serde_json::Value::String(s) => {
+            if let Some((_, new)) = FIGURES_11.iter().find(|(old, _)| old == s) {
+                *s = (*new).into();
+            }
+        }
+        serde_json::Value::Array(all) => all.iter_mut().for_each(rename_in),
+        serde_json::Value::Object(fields) => fields.values_mut().for_each(rename_in),
+        _ => {}
+    }
+}
+
+/// Renames the figures in what they remember and in the journal: its start holds the list, a
+/// deletion names the figure. The quotes keep "Kellner" out of "Kellnerin".
+pub(super) fn rename_figures(db: &Connection) -> Result<()> {
+    for (old, new) in FIGURES_11 {
+        db.execute(
+            "UPDATE memory SET character = ?2 WHERE character = ?1",
+            params![old, new],
+        )?;
+        db.execute(
+            "UPDATE events SET body = replace(body, ?1, ?2) WHERE instr(body, ?1)",
+            params![format!("\"{old}\""), format!("\"{new}\"")],
+        )?;
+    }
+    Ok(())
+}
 
 /// Migration 2: unit ids before → after (scenario ids carry the unit id as prefix). Frozen;
 /// one pass per text, so n5-13 → n5-03 and n5-03 → n5-04 do not chain.

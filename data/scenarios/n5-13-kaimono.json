@@ -2,7 +2,7 @@
   "id": "n5-13-kaimono",
   "unit": "n5-13",
   "place": "kleidung",
-  "name": "店員 · Verkäufer",
+  "name": "橋本 · Hashimoto",
   "face": "verkaeufer",
   "role": { "de": "Verkäufer", "en": "Shop assistant" },
   "title": {
@@ -10,8 +10,8 @@
     "en": "Buying clothes"
   },
   "character": {
-    "de": "Verkäufer in einem Kleidergeschäft in Harajuku. Höflich, zeigt Farben und Größen, sagt こちらはいかがですか.",
-    "en": "Shop assistant in a clothes shop in Harajuku. Polite, shows colours and sizes, says こちらはいかがですか."
+    "de": "Herr Hashimoto, Verkäufer in einem Kleidergeschäft in Harajuku. Höflich, zeigt Farben und Größen, sagt こちらはいかがですか.",
+    "en": "Mr Hashimoto, a shop assistant in a clothes shop in Harajuku. Polite, shows colours and sizes, says こちらはいかがですか."
   },
   "register": "polite",
   "voice": "jm_kumo",
