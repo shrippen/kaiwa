@@ -50,8 +50,7 @@ pub fn today(st: &Backend, now: Moment) -> anyhow::Result<Value> {
         .open_session
         .as_ref()
         .map(|r| json!({ "id": r.id, "title": scenario_title(st, &r.scenario, lang) }));
-    let DailyGoal::Minutes(goal_value) = p.daily_goal;
-    let (spoken, rest) = crate::week::goal_words(lang, goal_value, t.record.speaking_secs);
+    let goal = crate::week::goal(&p, &t);
     let week = crate::week::bars(st, now, p.daily_goal, lang)?;
     // No tutor and no recordings (a package without a tutor set up): say so first (Q-15).
     let needs_tutor = !crate::DEMO && !st.tutor_set_up();
@@ -61,13 +60,13 @@ pub fn today(st: &Backend, now: Moment) -> anyhow::Result<Value> {
         "needsTutor": needs_tutor,
         "name": p.name,
         "gamification": p.gamification,
-        "goalFraction": t.goal_fraction,
-        "goalText": format!("{spoken} {rest}"),
-        "goalSpoken": spoken,
-        "goalRest": rest,
-        "goalValue": goal_value,
-        "goalMet": t.record.met(p.daily_goal),
-        "streakDays": t.streak.days,
+        "goalFraction": goal.fraction,
+        "goalText": format!("{} {}", goal.spoken, goal.rest),
+        "goalSpoken": goal.spoken,
+        "goalRest": goal.rest,
+        "goalValue": goal.value,
+        "goalMet": goal.met,
+        "streakDays": goal.streak,
         "streakNote": if p.gamification { streak_note(&t.streak, t.day, lang) } else { String::new() },
         "xpToday": t.record.xp,
         "due": t.due,

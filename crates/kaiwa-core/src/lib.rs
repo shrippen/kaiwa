@@ -16,6 +16,7 @@ pub mod grammar;
 pub(crate) mod jlpt;
 pub mod lang;
 pub mod learner;
+pub mod lookback;
 pub mod memory;
 pub mod placement;
 pub mod progress;

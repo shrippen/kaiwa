@@ -63,6 +63,7 @@ QtObject {
     function setSound(louder, clear) { record("setSound", [louder, clear]) }
     function listen(index, aid) { record("listen", [index, aid]) }
     function sayText(text) { record("sayText", [text]) }
+    function sayFarewell(markup) { record("sayFarewell", [markup]) }
     function sayWord(line, word) { record("sayWord", [line, word]) }
     function sayWav(path) { record("sayWav", [path]) }
     function lookup(line, word) { record("lookup", [line, word]); return lookupAnswer }

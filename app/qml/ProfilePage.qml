@@ -104,6 +104,14 @@ QQC2.ScrollView {
             color: KanteStyle.textColor
         }
 
+        // /LF613/: a stamp per place.
+        StampBook {
+            Layout.fillWidth: true
+            Layout.leftMargin: KanteStyle.unit(18)
+            Layout.rightMargin: KanteStyle.unit(18)
+            kaiwa: page.kaiwa
+        }
+
         // "How Kaiwa sees you" (D-8): the settings Kaiwa chose and the mistakes' course, folded
         // away until asked for.
         KanteListRow {
