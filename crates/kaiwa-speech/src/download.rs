@@ -512,7 +512,7 @@ pub fn download(
         Source::Files { base, files } => {
             let mut offset = 0;
             for f in files {
-                if dir.join(f.name).exists() {
+                if crate::models::has(&dir, f.name) {
                     offset += f.bytes;
                     progress(offset);
                     continue;

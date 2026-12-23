@@ -37,3 +37,38 @@ pub const KANA_CTC_URL: &str = "https://huggingface.co/shrippen/kaiwa-kana-ctc/r
 pub fn kokoro_dir() -> PathBuf {
     models_dir().join(KOKORO)
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::AtomicBool;
+
+    use crate::download::{MODELS, Model, Source, download};
+
+    /// The unquantised model stands in for the listed one: nothing is left to download.
+    #[test]
+    fn a_stand_in_is_not_downloaded_again() {
+        let dir = std::env::temp_dir().join(format!("kaiwa-stand-in-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for file in ["model.onnx", "vocab.json", "thresholds.json"] {
+            std::fs::write(dir.join(file), "").unwrap();
+        }
+        let listed = MODELS.iter().find(|m| m.dir == crate::mora::MODEL).unwrap();
+        let Source::Files { files, .. } = listed.source else {
+            panic!("the mora model is a list of files");
+        };
+        let model = Model {
+            dir: dir.to_str().unwrap().to_string().leak(),
+            source: Source::Files {
+                // Nobody answers there: a download fails at once.
+                base: "http://127.0.0.1:1/",
+                files,
+            },
+            ..*listed
+        };
+
+        let done = download(&model, &|_| {}, &AtomicBool::new(false));
+
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(done.is_ok(), "{done:?}");
+    }
+}
