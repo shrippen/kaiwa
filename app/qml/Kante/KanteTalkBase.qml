@@ -14,8 +14,10 @@ Item {
     /** Input level 0..1 while listening. */
     property real level: 0
     /** Words per state (an app sets its translations). */
-    property var titles: ["Sprechen", "Hört zu", "Denkt nach", "Spricht", "Kein Mikrofon"]
-    property var hints: ["Leertaste halten", "Loslassen zum Senden", "", "Tippen zum Unterbrechen", "Einstellungen öffnen"]
+    property var titles: [qsTr("Speak"), qsTr("Listening"), qsTr("Thinking"), qsTr("Speaking"), qsTr("No microphone")]
+    property var hints: [qsTr("Hold Space"), qsTr("Release to send"), "", qsTr("Tap to interrupt"), qsTr("Open settings")]
+    /** The second line while ready in Toggle mode: the key that presses. */
+    property string spaceHint: qsTr("Space")
     /** Overrides the second line of the current state (e.g. "1,2 s" while thinking). */
     property string hint: ""
 
@@ -27,7 +29,7 @@ Item {
     readonly property bool listening: talkState === KanteTalkButton.State.Listening
     readonly property string title: titles[talkState] || ""
     readonly property string hintText: hint.length > 0 ? hint
-        : (talkState === KanteTalkButton.State.Ready && mode === KanteTalkButton.Mode.Toggle ? "Leertaste" : (hints[talkState] || ""))
+        : (talkState === KanteTalkButton.State.Ready && mode === KanteTalkButton.Mode.Toggle ? spaceHint : (hints[talkState] || ""))
 
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
