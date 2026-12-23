@@ -109,13 +109,13 @@ pub(super) const MIGRATIONS: &[&str] = &[
 
 /// Migration 11: the figures' names before → after. Frozen.
 pub(super) const FIGURES_11: [(&str, &str); 8] = [
-    ("受付 · Empfang", "清水 · Shimizu"),
+    ("受付 · Empfang", "内田 · Uchida"),
     ("店員 · Kasse", "原田 · Harada"),
     ("店員 · Kellner", "西村 · Nishimura"),
     ("駅員 · Schalter", "前田 · Maeda"),
     ("通行人 · Passantin", "村上 · Murakami"),
     ("宿の人 · Ryokan", "石田 · Ishida"),
-    ("店員 · Kellnerin", "上田 · Ueda"),
+    ("店員 · Kellnerin", "吉田 · Yoshida"),
     ("店員 · Verkäufer", "橋本 · Hashimoto"),
 ];
 

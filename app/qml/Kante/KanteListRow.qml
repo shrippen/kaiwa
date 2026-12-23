@@ -64,7 +64,10 @@ FocusScope {
     readonly property bool stacked: minTextWidth > 0 && tail.visible && width < inlineNeed()
     readonly property bool pressed: tap.active
     default property alias marker: markerSlot.data
-    /** Items at the right end, after the meta figure (e.g. a chevron or an icon). */
+    /**
+     * Items at the right end, after the meta figure (e.g. a chevron or an icon). The row is as high
+     * as the highest, a hidden one too; do not bind an item's height to the row's.
+     */
     property alias trailing: trailingSlot.data
     signal clicked()
 
@@ -74,14 +77,19 @@ FocusScope {
                                           : (density === KanteListRow.Density.Comfortable ? KanteStyle.heightLarge : KanteStyle.heightMedium)
 
     implicitWidth: KanteStyle.unit(320)
-    implicitHeight: Math.max(densityHeight, texts.implicitHeight + (stacked ? body.spacing + tail.implicitHeight : 0)
-                             + KanteStyle.unit(density === KanteListRow.Density.Dense ? 4 : 12))
+    // As high as its texts with room around them, and never lower than an item beside them.
+    // Stacked, the tail starts below the higher of text and marker.
+    implicitHeight: stacked
+        ? Math.max(densityHeight, Math.max(texts.implicitHeight, markerSlot.implicitHeight)
+                                  + body.spacing + tail.implicitHeight + metrics.around)
+        : Math.max(densityHeight, texts.implicitHeight + metrics.around, markerSlot.implicitHeight, tail.implicitHeight)
     activeFocusOnTab: true
 
     QtObject {
         id: metrics
         readonly property real margin: KanteStyle.unit(12)
         readonly property real gap: KanteStyle.unit(10)
+        readonly property real around: KanteStyle.unit(row.density === KanteListRow.Density.Dense ? 4 : 12)
         readonly property real stackGap: KanteStyle.unit(4)
         readonly property bool wraps: row.stacked || row.overflow === KanteListRow.Overflow.Wrap
     }
