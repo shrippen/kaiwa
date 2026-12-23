@@ -86,7 +86,7 @@ impl Model {
     pub fn present(&self) -> bool {
         let dir = self.path();
         match self.source {
-            Source::Files { files, .. } => files.iter().all(|f| dir.join(f.name).exists()),
+            Source::Files { files, .. } => files.iter().all(|f| crate::models::has(&dir, f.name)),
             Source::Archive { keep, .. } => keep.iter().all(|f| dir.join(f).exists()),
             Source::Built { made, .. } => made.iter().all(|f| dir.join(f).exists()),
         }
@@ -95,7 +95,7 @@ impl Model {
 
 const KANA_CTC_FILES: &[Remote] = &[
     Remote {
-        name: "model.int8.onnx",
+        name: crate::models::MORA_FILES[0],
         bytes: 356_148_324,
         sha256: "a1f2bab0730eb63eaedcc24f79d23d976a64fdecf86b8cf0ccc5b10bf14126ee",
     },

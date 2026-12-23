@@ -2,13 +2,22 @@
 //! `~/.local/share/kaiwa/models`. The models are downloaded once (F-08: source, size and
 //! licence shown first); they never go into the repository or the binary.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// The ReazonSpeech zipformer from sherpa-onnx's model releases (Apache-2.0).
 pub const REAZONSPEECH: &str = "sherpa-onnx-zipformer-ja-reazonspeech-2024-08-01";
 pub const REAZONSPEECH_URL: &str = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-ja-reazonspeech-2024-08-01.tar.bz2";
 
 pub use kaiwa_lang::models_dir;
+
+/// The mora check's model as downloaded, and the unquantised one it loads in its place.
+pub(crate) const MORA_FILES: [&str; 2] = ["model.int8.onnx", "model.onnx"];
+
+/// Whether `dir` has the listed file `name` or the one that stands in for it.
+pub(crate) fn has(dir: &Path, name: &str) -> bool {
+    let [listed, stand_in] = MORA_FILES;
+    dir.join(name).exists() || (name == listed && dir.join(stand_in).exists())
+}
 
 pub fn reazonspeech_dir() -> PathBuf {
     models_dir().join(REAZONSPEECH)
