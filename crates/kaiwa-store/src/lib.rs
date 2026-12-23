@@ -762,6 +762,7 @@ mod migrations;
 mod shared;
 mod talks;
 pub use events::{Stored, stored_of};
+pub use help_knob::upgrade_events;
 pub use meanings::Meaning;
 #[cfg(test)]
 mod tests;
