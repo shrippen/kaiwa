@@ -72,7 +72,11 @@
       "items": {
         "type": "object",
         "required": ["text", "kind", "source", "added", "due", "reps", "lapses"],
-        "properties": { "kind": { "enum": ["word", "phrase", "pattern"] }, "due": { "$ref": "#/$defs/day" } }
+        "properties": {
+          "kind": { "enum": ["word", "phrase", "pattern"] },
+          "due": { "$ref": "#/$defs/day" },
+          "talk": { "type": "string", "description": "The scenario of the talk that brought it (/LF230/); absent on a word looked up and on older items." }
+        }
       }
     },
     "days": {

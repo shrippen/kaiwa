@@ -85,6 +85,9 @@ Item {
     property real loopEnd: -1
     property int barsPerSystem: 0
     property int systems: 1
+    /** The notation this tablature stands under (1.86): KanteBassStaff with the same bars, bars
+     *  per line and width; set on both, a time has the same x in both. */
+    property var alignTo: null
     /** Fill the height (1.81, see above). */
     property bool fill: false
     property real maxGrow: 1.5
@@ -200,7 +203,11 @@ Item {
     readonly property real staffTop: sectionRow + endingRow + markRow + ls * 0.5
     readonly property real staffHeight: (Math.max(1, strings) - 1) * ls
     readonly property real systemHeight: staffTop + staffHeight + (rhythm ? ls * 3.2 : ls * 0.8) + ls * 0.4
-    readonly property real headerWidth: Math.round(nameMetrics.width + ls * 2.6)
+    /** What the header and a bar's padding need by themselves (see KanteStaffFrame). */
+    readonly property real ownHeaderWidth: Math.round(nameMetrics.width + ls * 2.6)
+    readonly property real ownPadRight: ls * 0.8
+    readonly property var gridInputs: [ls, barList]
+    readonly property real headerWidth: frame.sharedHeader
     readonly property real barWidth: (layoutSize.width - headerWidth) / perSystem
 
     readonly property var layout: computeLayout(firstBar, perSystem, shownSystems, layoutSize.width, ls, notes, barList,
@@ -238,10 +245,12 @@ Item {
     readonly property var emptyLayout: ({ lines: [], frets: [], marks: [], rects: [], flags: [], heads: [],
                                           endings: [], sections: [], boxes: ({}) })
     readonly property var lineInputs: [layoutSize, perSystem, ls, systemHeight, headerWidth, barWidth, staffTop,
-                                       notes, barList, strings, lowStringOnTop, rhythm]
+                                       notes, barList, strings, lowStringOnTop, rhythm, frame.partnerInputs]
 
     KanteStaffFrame {
         id: frame
+        staff: staff
+        alignTo: staff.alignTo
         width: staff.width
         height: staff.height
         spacing: staff.lineSpacing
@@ -376,11 +385,10 @@ Item {
     }
     /** x of time t in bar b on its line (padding left and right of the bar). */
     function xOf(t, b) {
-        var bar = barList[b]
-        var col = (b - firstBar) % perSystem
-        var padL = ls * 1.2, padR = ls * 0.8
-        var f = (t - bar.time) / Math.max(1e-6, bar.end - bar.time)
-        return headerWidth + col * barWidth + padL + Math.max(0, Math.min(1, f)) * (barWidth - padL - padR)
+        return frame.xOf(barList, t, b)
+    }
+    function padLeft(b) {
+        return ls * 1.2
     }
     /** True when time t lies in the loop range (1.35). */
     function inLoop(t) {
@@ -446,11 +454,11 @@ Item {
                 continue
             }
             for (var l = 0; l < nstr; l++) {
-                L.lines.push({ x: headerWidth - ls * 0.4, y: top + l * ls, w: right - headerWidth + ls * 0.4, h: 1, kind: "line",
+                L.lines.push({ x: ownHeaderWidth - ls * 0.4, y: top + l * ls, w: right - ownHeaderWidth + ls * 0.4, h: 1, kind: "line",
                                str: lowTop ? l : nstr - 1 - l })
             }
             L.heads.push({ y: top, sys: s })
-            L.lines.push({ x: headerWidth - ls * 0.4, y: top, w: 1, h: staffHeight + 1, kind: "bar" })
+            L.lines.push({ x: ownHeaderWidth - ls * 0.4, y: top, w: 1, h: staffHeight + 1, kind: "bar" })
             for (var c = 0; c < used; c++) {
                 var bi = first + s * per + c
                 var bx = headerWidth + c * barWidth

@@ -40,9 +40,7 @@ impl Store {
             .collect();
         let (change, scenario_done) = l.book(s, success);
 
-        let unit = curriculum
-            .and_then(|c| c.unit_of(&s.scenario.id))
-            .map(|u| u.id.clone());
+        let unit = curriculum.and_then(|c| c.unit_of(&s.scenario.id));
         let mut items = self.items()?;
         let before = items.len();
         let corrections = corrected_of(&summary);
@@ -50,10 +48,11 @@ impl Store {
             &mut items,
             &summary.review,
             &corrections,
-            unit.as_deref(),
+            unit.map(|u| u.id.as_str()),
             ended,
         );
-        for item in &items[before..] {
+        for item in &mut items[before..] {
+            item.talk = Some(s.scenario.id.clone());
             self.put_item(item)?;
         }
         let recording = Recording {
@@ -468,6 +467,7 @@ mod tests {
                 item.source
             );
             assert!(item.cue.is_some(), "{better} has no line");
+            assert_eq!(item.talk.as_deref(), Some("n5-02-jikoshoukai"));
             assert_eq!(item.original.as_deref(), Some(old), "{better}");
         }
     }

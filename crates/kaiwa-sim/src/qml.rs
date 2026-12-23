@@ -34,6 +34,7 @@ const TESTS: &[(&str, &[&str])] = &[
         "hinnerk_gamification_off",
         &["tst_start.qml", "tst_starthero.qml", "tst_profile.qml"],
     ),
+    ("mara_review_figure", &["tst_review.qml"]),
     ("mara_review_round", &["tst_review.qml"]),
     ("mara_words", &["tst_words.qml"]),
     ("mara_day_sentence", &["tst_start.qml", "tst_starthero.qml"]),

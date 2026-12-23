@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import QtQuick.Window
 import Kante
-import org.shrippen.kaiwa
 import "lang.js" as Lang
 
 // The top of the start page: the place of the next talk with who waits there (/LF607/,
@@ -45,8 +44,7 @@ Item {
     readonly property real pad: KanteStyle.unit(18)
     readonly property real gap: KanteStyle.unit(14)
 
-    // The drawn place is twice as wide as high, the face alone square.
-    readonly property int aspect: picture.known ? 2 : 1
+    readonly property int aspect: scene.aspect
     readonly property int boxHeight: {
         if (!waiting) {
             return 0
@@ -54,59 +52,29 @@ Item {
         if (!compact) {
             return Math.floor(Math.min(pageHeight * heightShare, width * widthShare / aspect))
         }
-        return Math.floor(picture.known ? width / aspect : Math.min(width, pageHeight * faceShare))
+        return Math.floor(scene.drawn ? width / aspect : Math.min(width, pageHeight * faceShare))
     }
     readonly property int boxWidth: boxHeight * aspect
 
     // Scrolled far enough away, nothing moves.
     readonly property bool inView: y + boxHeight > scrolled && y < scrolled + pageHeight
-    readonly property bool animating: visible && picture.known && living.moves && windowActive && inView
 
     visible: !!next
     implicitHeight: compact ? boxHeight + (boxHeight > 0 ? gap : 0) + words.implicitHeight
         : Math.max(boxHeight, words.implicitHeight)
 
-    Item {
+    PlaceScene {
+        id: scene
         objectName: "heroStage"
+        pictureName: "heroPicture"
+        faceName: "heroFace"
         x: hero.compact ? Math.floor((hero.width - width) / 2) : 0
         width: hero.boxWidth
         height: hero.boxHeight
-
-        // One reading: "name, role".
-        Accessible.role: Accessible.StaticText
-        Accessible.name: hero.waiting ? [hero.waiting.name, hero.waiting.role].filter(s => !!s).join(", ") : ""
-
-        PixelStage {
-            id: picture
-            objectName: "heroPicture"
-            anchors.fill: parent
-            visible: known
-            place: hero.waiting?.place ?? ""
-            who: hero.waiting?.face ?? ""
-            mood: "neutral"
-            // The mouth rests.
-            mouth: Qt.vector4d(0, 0, living.silent.wide, 0)
-            moving: hero.animating
-            Accessible.ignored: true
-        }
-        Face {
-            id: living
-            objectName: "heroFace"
-            anchors.fill: parent
-            visible: !picture.known
-            live: hero.inView
-            windowActive: hero.windowActive
-            face: hero.waiting?.face ?? ""
-            lang: hero.kaiwa ? hero.kaiwa.lang : ""
-        }
-    }
-
-    // About 25 frames a second, only while the picture may move.
-    Timer {
-        interval: 40
-        repeat: true
-        running: hero.animating
-        onTriggered: picture.advance(interval)
+        figure: hero.waiting
+        lang: hero.kaiwa ? hero.kaiwa.lang : ""
+        inView: hero.inView
+        windowActive: hero.windowActive
     }
 
     ColumnLayout {

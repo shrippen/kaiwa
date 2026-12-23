@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
+import QtQuick.Window
 import Kante
 import "lang.js" as Lang
 
@@ -10,6 +11,8 @@ import "lang.js" as Lang
 // it with the better form, typed (Kaiwa looks for the form in the answer) or spoken (the form is
 // shown after, the learner marks how it went). A hint shows the form first and counts as help
 // (/LF212/). Words without such a line are said after reading, as before.
+// Where the item names its figure, the learner meets them again: the place with them in it over
+// their line, a small portrait on a word, and beside the result of an answer.
 // A round shows how far it is ("3 von 7") and ends with its result and two ways on (D-7); the
 // backend counts, the page shows (`reviewRound`).
 QQC2.ScrollView {
@@ -51,6 +54,21 @@ QQC2.ScrollView {
     readonly property string meaning: current && current.meaning ? current.meaning : ""
     readonly property bool answering: meaning.length === 0 || shown
     onCurrentTextChanged: { hinted = false; spoken = false; shown = false }
+
+    // Who the card on screen was learned with; null where the backend names nobody.
+    readonly property var figure: current && current.figure ? current.figure : null
+    // The card answered last: its figure reacts beside the result, whatever card is next.
+    property var answered: null
+    readonly property var reacting: answered && answer && answer.expected === answered.text ? answered.figure : null
+    function grade(said, helped) {
+        answered = { text: current.text, figure: figure }
+        kaiwa.answerReview(current.text, said, helped)
+    }
+
+    property bool windowActive: Window.active
+    // The picture's largest share of the page's height.
+    readonly property real sceneShare: 0.4
+
     contentWidth: availableWidth
 
     ColumnLayout {
@@ -189,13 +207,37 @@ QQC2.ScrollView {
                            : page.t("Neues Wort", "New word"))
                         : ""
                 }
+                // Who the word was learned with, small.
+                RowLayout {
+                    objectName: "learnedWith"
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.fillWidth: false
+                    Layout.maximumWidth: card.width
+                    visible: page.figure !== null
+                    spacing: KanteStyle.unit(8)
+                    Face {
+                        objectName: "wordFace"
+                        Layout.preferredWidth: implicitWidth
+                        Layout.preferredHeight: implicitHeight
+                        face: page.figure?.face ?? ""
+                        lang: page.kaiwa.lang
+                    }
+                    QQC2.Label {
+                        objectName: "learnedWithText"
+                        Layout.fillWidth: true
+                        text: page.figure ? page.t("aus dem Gespräch mit ", "from the talk with ") + page.figure.name : ""
+                        wrapMode: Text.Wrap
+                        font: KanteStyle.smallFont
+                        color: KanteStyle.mutedTextColor
+                    }
+                }
                 Item {
                     Layout.fillWidth: true
                     implicitHeight: word.height
                     KanteRubyText {
                         id: word
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: Math.min(implicitWidth, parent.width)
+                        width: Math.min(lineWidth(), parent.width)
                         markup: page.current ? page.current.text : ""
                         density: KanteRubyText.Density.All
                         font: KanteStyle.studyFont(KanteStyle.headingFont(KanteStyle.defaultFont.pointSize * page.wordScale))
@@ -248,21 +290,23 @@ QQC2.ScrollView {
                 Flow {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.maximumWidth: parent.width
+                    // A Flow's own width is the one it wrapped to.
+                    Layout.preferredWidth: Array.from(children).reduce((sum, c) => sum + c.implicitWidth + spacing, -spacing)
                     visible: page.answering
                     spacing: KanteStyle.unit(8)
                     KanteButton {
                         text: page.t("Ging gut", "Went well")
                         emphasis: KanteButton.Emphasis.Primary
-                        onClicked: page.kaiwa.answerReview(page.current.text, page.current.text, false)
+                        onClicked: page.grade(page.current.text, false)
                     }
                     KanteButton {
                         text: page.t("Mit Mühe", "With effort")
-                        onClicked: page.kaiwa.answerReview(page.current.text, page.current.text, true)
+                        onClicked: page.grade(page.current.text, true)
                     }
                     KanteButton {
                         text: page.t("Noch nicht", "Not yet")
                         emphasis: KanteButton.Emphasis.Quiet
-                        onClicked: page.kaiwa.answerReview(page.current.text, "", false)
+                        onClicked: page.grade("", false)
                     }
                 }
                 RowLayout {
@@ -276,7 +320,7 @@ QQC2.ScrollView {
                         onAccepted: check()
                         function check() {
                             if (text.length === 0) return
-                            page.kaiwa.answerReview(page.current.text, text, false)
+                            page.grade(text, false)
                             text = ""
                         }
                     }
@@ -291,6 +335,7 @@ QQC2.ScrollView {
 
         // The mini conversation (/LF230/).
         ColumnLayout {
+            id: miniTalk
             Layout.fillWidth: true
             Layout.maximumWidth: page.cardWidth
             Layout.alignment: Qt.AlignHCenter
@@ -302,8 +347,56 @@ QQC2.ScrollView {
                 text: page.t("Mini-Gespräch", "Mini conversation")
                       + (page.current && page.current.practises ? " · " + page.current.practises : "")
             }
-            KanteMessage {
+            // Back in the place, with the one who said the line. The room is the card's width,
+            // the picture stands in its middle and keeps its shape.
+            Item {
+                id: room
                 Layout.fillWidth: true
+                implicitHeight: Math.floor(Math.min(width / scene.aspect, page.height * page.sceneShare))
+                visible: page.figure !== null
+                PlaceScene {
+                    id: scene
+                    objectName: "reviewStage"
+                    pictureName: "reviewPicture"
+                    faceName: "reviewFace"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    height: room.implicitHeight
+                    width: height * aspect
+                    figure: page.figure
+                    lang: page.kaiwa.lang
+                    windowActive: page.windowActive
+                    // Scrolled out of sight, nothing moves.
+                    inView: miniTalk.y + room.y + height > page.contentItem.contentY
+                        && miniTalk.y + room.y < page.contentItem.contentY + page.height
+                }
+            }
+            KanteSpeechBubble {
+                objectName: "figureLine"
+                Layout.fillWidth: true
+                visible: page.figure !== null
+                side: KanteSpeechBubble.Side.Top
+                // Read with the picture.
+                QQC2.Label {
+                    objectName: "figureName"
+                    Layout.fillWidth: true
+                    text: page.figure ? [page.figure.name, page.figure.role].filter(s => !!s).join(", ") : ""
+                    wrapMode: Text.Wrap
+                    font: KanteStyle.smallFont
+                    color: KanteStyle.mutedTextColor
+                    Accessible.ignored: true
+                }
+                KanteRubyText {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: lineWidth()
+                    markup: page.talk ? page.current.cue : ""
+                    density: KanteRubyText.Density.All
+                    font: KanteStyle.studyFont()
+                }
+            }
+            KanteMessage {
+                objectName: "namelessLine"
+                Layout.fillWidth: true
+                visible: page.figure === null
                 from: KanteMessage.From.Other
                 author: page.t("Die Figur", "The character")
                 KanteRubyText {
@@ -339,7 +432,7 @@ QQC2.ScrollView {
                     onAccepted: check()
                     function check() {
                         if (text.length === 0) return
-                        page.kaiwa.answerReview(page.current.text, text, page.hinted)
+                        page.grade(text, page.hinted)
                         text = ""
                     }
                 }
@@ -372,16 +465,16 @@ QQC2.ScrollView {
                 KanteButton {
                     text: page.t("Ging gut", "Went well")
                     emphasis: KanteButton.Emphasis.Primary
-                    onClicked: page.kaiwa.answerReview(page.current.text, page.current.text, page.hinted)
+                    onClicked: page.grade(page.current.text, page.hinted)
                 }
                 KanteButton {
                     text: page.t("Mit Mühe", "With effort")
-                    onClicked: page.kaiwa.answerReview(page.current.text, page.current.text, true)
+                    onClicked: page.grade(page.current.text, true)
                 }
                 KanteButton {
                     text: page.t("Noch nicht", "Not yet")
                     emphasis: KanteButton.Emphasis.Quiet
-                    onClicked: page.kaiwa.answerReview(page.current.text, "", false)
+                    onClicked: page.grade("", false)
                 }
             }
         }
@@ -398,20 +491,35 @@ QQC2.ScrollView {
             color: KanteStyle.mutedTextColor
         }
 
-        KanteCallout {
+        // What came of the answer, beside who asked: glad when it was right, never sad (/LF606/).
+        RowLayout {
             Layout.fillWidth: true
             Layout.leftMargin: KanteStyle.unit(18)
             Layout.rightMargin: KanteStyle.unit(18)
             visible: page.answer !== null && !page.finished
-            kind: page.failed ? KanteCallout.Kind.Warn
-                : page.answer && page.answer.right ? KanteCallout.Kind.Ok : KanteCallout.Kind.Info
-            title: page.failed ? page.t("Nicht gespeichert", "Not saved")
-                : page.answer && page.answer.right ? page.t("Gut", "Good") : page.t("Noch einmal später", "Again later")
-            text: page.failed ? page.t("Die Antwort wurde nicht gespeichert: ", "The answer was not saved: ") + page.answer.error
-                : page.answer
-                ? (page.answer.right ? page.t("Wieder dran am ", "Back on ") + page.answer.next
-                                     : page.t("So heißt es: ", "It goes: ") + page.answer.expected + page.t(". Morgen kommt es wieder.", ". It comes back tomorrow."))
-                : ""
+            spacing: KanteStyle.unit(10)
+            Face {
+                objectName: "answerFace"
+                Layout.preferredWidth: implicitWidth
+                Layout.preferredHeight: implicitHeight
+                Layout.alignment: Qt.AlignTop
+                visible: page.reacting !== null
+                face: page.reacting?.face ?? ""
+                mood: page.answer?.right ? "happy" : "neutral"
+                lang: page.kaiwa.lang
+            }
+            KanteCallout {
+                Layout.fillWidth: true
+                kind: page.failed ? KanteCallout.Kind.Warn
+                    : page.answer && page.answer.right ? KanteCallout.Kind.Ok : KanteCallout.Kind.Info
+                title: page.failed ? page.t("Nicht gespeichert", "Not saved")
+                    : page.answer && page.answer.right ? page.t("Gut", "Good") : page.t("Noch einmal später", "Again later")
+                text: page.failed ? page.t("Die Antwort wurde nicht gespeichert: ", "The answer was not saved: ") + page.answer.error
+                    : page.answer
+                    ? (page.answer.right ? page.t("Wieder dran am ", "Back on ") + page.answer.next
+                                         : page.t("So heißt es: ", "It goes: ") + page.answer.expected + page.t(". Morgen kommt es wieder.", ". It comes back tomorrow."))
+                    : ""
+            }
         }
         Item { implicitHeight: KanteStyle.unit(12) }
     }
