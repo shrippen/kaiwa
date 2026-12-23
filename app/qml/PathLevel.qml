@@ -106,22 +106,25 @@ ColumnLayout {
                 onConfirmed: level.confirmed()
                 onActiveFocusChanged: if (activeFocus) { level.reached() }
 
-                // Along the row, at the picture's middle.
-                PathRoad {
-                    visible: !house.last && !house.turns
-                    x: house.back ? level.inset - level.road : house.width - level.inset
-                    y: level.inset + Math.floor((house.availableWidth / 2 - height) / 2)
-                    width: level.road
-                    height: dot
-                }
-                // Down at the row's end, below the words.
-                PathRoad {
-                    visible: !house.last && house.turns
-                    x: Math.floor((house.width - width) / 2)
-                    y: house.implicitHeight - level.inset
-                    width: dot
-                    height: house.height + level.gap + level.inset - y
-                }
+                // Beside the tile's own content, which is cut at the picture.
+                children: [
+                    // Along the row, at the picture's middle.
+                    PathRoad {
+                        visible: !house.last && !house.turns
+                        x: house.back ? level.inset - level.road : house.width - level.inset
+                        y: level.inset + Math.floor((house.availableWidth / 2 - height) / 2)
+                        width: level.road
+                        height: dot
+                    },
+                    // Down at the row's end, below the words.
+                    PathRoad {
+                        visible: !house.last && house.turns
+                        x: Math.floor((house.width - width) / 2)
+                        y: house.implicitHeight - level.inset
+                        width: dot
+                        height: house.height + level.gap + level.inset - y
+                    }
+                ]
             }
         }
     }

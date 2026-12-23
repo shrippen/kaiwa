@@ -225,6 +225,28 @@ Item {
             verify(at(r, "n5-0" + (data.columns + 2)).x < turn.x)
         }
 
+        // A dot of the road between two houses is really on the screen, along the row and down.
+        function test_the_road_is_seen_between_the_houses() {
+            const r = page()
+            wait(100)
+            const image = grabImage(r.page)
+            const ground = image.pixel(1, r.page.height / 2)
+            const dots = (x0, x1, y0, y1) => {
+                let n = 0
+                for (let x = x0; x < x1; x++) {
+                    for (let y = y0; y < y1; y++) {
+                        n += Qt.colorEqual(image.pixel(x, y), ground) ? 0 : 1
+                    }
+                }
+                return n
+            }
+            const size = KanteStyle.unit(8) * KanteStyle.unit(8)
+            const one = at(r, "n5-01"), two = at(r, "n5-02"), three = at(r, "n5-03"), four = at(r, "n5-04")
+            const width = house(r, "n5-01").width
+            verify(dots(one.x + width, two.x, one.y, one.y + width / 2) >= size, "along the row")
+            verify(dots(three.x, three.x + width, three.y + house(r, "n5-03").height, four.y) >= size, "down")
+        }
+
         function test_only_the_current_house_moves_and_has_its_character() {
             const r = page()
             tryVerify(() => picture(r, "n5-03") !== null && picture(r, "n5-04") !== null)
