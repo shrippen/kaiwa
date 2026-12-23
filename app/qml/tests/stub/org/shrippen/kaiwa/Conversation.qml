@@ -25,7 +25,6 @@ QtObject {
     property string helpText: ""
     property string error: ""
     property string notice: ""
-    property string grammar: ""
     property string scenario: ""
     property string stage: ""
     property string figure: ""
@@ -63,6 +62,7 @@ QtObject {
     function setSound(louder, clear) { record("setSound", [louder, clear]) }
     function listen(index, aid) { record("listen", [index, aid]) }
     function sayText(text) { record("sayText", [text]) }
+    function grammar() { return "[]" }
     function sayFarewell(markup) { record("sayFarewell", [markup]) }
     function sayWord(line, word) { record("sayWord", [line, word]) }
     function sayWav(path) { record("sayWav", [path]) }

@@ -140,6 +140,15 @@ ConversationTest {
             verify(shown("unaided"))
         }
 
+        // A talk is done after two good rounds: the path then offers the same one.
+        function test_the_same_talk_is_named_so() {
+            t.conv.scenario = recorded.next
+            finish()
+            verify(t.button("Noch einmal"))
+            verify(!t.button("Nächstes Gespräch"))
+            t.conv.scenario = ""
+        }
+
         function test_the_next_talk_or_back_to_today() {
             finish()
             const next = t.button("Nächstes Gespräch")

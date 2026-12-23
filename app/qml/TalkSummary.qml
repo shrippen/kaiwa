@@ -324,7 +324,8 @@ ColumnLayout {
         spacing: KanteStyle.unit(10)
         KanteButton {
             visible: end.next.length > 0
-            text: end.t("Nächstes Gespräch", "Next talk")
+            // A talk is done after two good rounds: until then the path offers it again.
+            text: end.next === end.conv.scenario ? end.t("Noch einmal", "Once more") : end.t("Nächstes Gespräch", "Next talk")
             emphasis: KanteButton.Emphasis.Primary
             onClicked: end.nextTalk(end.next)
         }

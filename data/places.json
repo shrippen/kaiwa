@@ -54,7 +54,7 @@
         "de": "Unterkunft",
         "en": "Lodging"
       },
-      "markup": "{旅館|りょかん}"
+      "markup": "{宿|やど}"
     },
     {
       "id": "buero",
@@ -62,7 +62,7 @@
         "de": "Büro",
         "en": "Office"
       },
-      "markup": "{会社|かいしゃ}"
+      "markup": "{事務所|じむしょ}"
     },
     {
       "id": "restaurant",
@@ -94,7 +94,7 @@
         "de": "Arztpraxis",
         "en": "Doctor's office"
       },
-      "markup": "{病院|びょういん}"
+      "markup": "クリニック"
     },
     {
       "id": "matsuri",

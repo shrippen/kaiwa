@@ -7,7 +7,7 @@ use crate::session::{TurnRecord, counted};
 const SHOWN: usize = 3;
 
 /// The learner's sentences that worked without help, in the order they were said: understood,
-/// not read from the help, not misheard, no mistake counted ("also possible" is none) and
+/// no help on screen before it, not misheard, no mistake counted ("also possible" is none) and
 /// more than a word or stock phrase. Of more than [`SHOWN`] the longest stay.
 pub fn unaided(turns: &[TurnRecord]) -> Vec<&TurnRecord> {
     let mut earlier: Vec<&str> = Vec::new();
@@ -29,7 +29,7 @@ pub fn unaided(turns: &[TurnRecord]) -> Vec<&TurnRecord> {
 /// Whether the turn counts; `earlier` are the learner's lines before it. A gap in the
 /// analysis (`incomplete`) may hide a mistake.
 fn managed(t: &TurnRecord, earlier: &[&str]) -> bool {
-    if !t.understood || t.from_help || t.misrecognized || t.incomplete {
+    if !t.understood || t.helped || t.from_help || t.misrecognized || t.incomplete {
         return false;
     }
     if counted(t).iter().any(|c| !c.also_possible) {
@@ -59,6 +59,7 @@ mod tests {
             understood: true,
             aided: false,
             from_help: false,
+            helped: false,
             xp: 0,
             reply: String::new(),
             misrecognized: false,
@@ -88,6 +89,7 @@ mod tests {
         };
         let read_out = TurnRecord {
             from_help: true,
+            helped: false,
             ..turn("コーヒーをください")
         };
         let misheard = TurnRecord {

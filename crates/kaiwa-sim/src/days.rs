@@ -958,6 +958,7 @@ fn progress_views(run: &DaysRun, path: &Path) -> Result<Option<String>> {
                 understood: t < s.understood_unaided,
                 aided: false,
                 from_help: false,
+                helped: false,
                 xp: 0,
                 reply: String::new(),
                 misrecognized: false,

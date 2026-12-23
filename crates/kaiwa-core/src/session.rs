@@ -91,6 +91,9 @@ pub struct TurnRecord {
     /// A listening aid was used on the line this turn answers.
     pub aided: bool,
     pub from_help: bool,
+    /// Any step of the help was on screen for the goal this turn was about (/LF120/).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub helped: bool,
     pub xp: u32,
     pub reply: String,
     /// The learner marked the transcript as misrecognised (/LF113/): no learning mistakes from it.
@@ -584,6 +587,7 @@ impl Session {
             self.goals_unjudged.extend(goals_met_now.iter().cloned());
         }
 
+        let helped = self.help_level > 0;
         let from_help = self.help_level == 3
             && self
                 .goals()
@@ -635,6 +639,7 @@ impl Session {
             understood: analysis.understood,
             aided: self.aid_on_line,
             from_help,
+            helped,
             xp,
             reply: reply.clone(),
             misrecognized: false,
@@ -1218,6 +1223,30 @@ mod tests {
             .unwrap();
         assert!(!s.turns()[1].aided);
         assert_eq!(s.stats().understood_unaided, 2);
+    }
+
+    /// /LF608/: a hint shown before the sentence is help, even when only the keyword was.
+    #[test]
+    fn a_sentence_after_a_hint_is_not_unaided() {
+        let said = "マラです。よろしくおねがいします。";
+        let mut s = Session::new(scenario(), provider(), Amount::Little, Lang::De);
+        s.help().unwrap();
+        s.turn(said, Input::Spoken).unwrap();
+        s.turn("ドイツのハンブルクから来ました。", Input::Spoken)
+            .unwrap();
+        let unaided = |s: &Session| -> Vec<String> {
+            crate::lookback::unaided(s.turns())
+                .iter()
+                .map(|t| t.learner.clone())
+                .collect()
+        };
+        assert_eq!(unaided(&s), ["ドイツのハンブルクから来ました。"]);
+
+        let mut s = Session::new(scenario(), provider(), Amount::Little, Lang::De);
+        s.help().unwrap();
+        s.help().unwrap();
+        s.turn(said, Input::Spoken).unwrap();
+        assert!(unaided(&s).is_empty());
     }
 
     #[test]
