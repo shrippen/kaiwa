@@ -45,27 +45,19 @@ fn managed(t: &TurnRecord, earlier: &[&str]) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use kaiwa_ai::Correction;
+    use kaiwa_ai::mock::MockProvider;
 
     use super::*;
-    use crate::Input;
+    use crate::{Amount, Input, Lang, Scenario, Session};
 
     fn turn(text: &str) -> TurnRecord {
         TurnRecord {
             learner: text.into(),
-            input: Input::Spoken,
-            corrections: Vec::new(),
-            new_words: Vec::new(),
             understood: true,
-            aided: false,
-            from_help: false,
-            helped: false,
-            xp: 0,
-            reply: String::new(),
-            misrecognized: false,
-            disputed: Vec::new(),
-            markup: String::new(),
-            incomplete: false,
+            ..Default::default()
         }
     }
 
@@ -77,7 +69,7 @@ mod tests {
         .unwrap()
     }
 
-    fn said(turns: &[TurnRecord]) -> Vec<&str> {
+    fn said_alone(turns: &[TurnRecord]) -> Vec<&str> {
         unaided(turns).iter().map(|t| t.learner.as_str()).collect()
     }
 
@@ -116,7 +108,7 @@ mod tests {
             turn("東京に住んでいます。"),
         ];
 
-        assert_eq!(said(&turns), ["東京に住んでいます"]);
+        assert_eq!(said_alone(&turns), ["東京に住んでいます"]);
     }
 
     #[test]
@@ -132,7 +124,7 @@ mod tests {
             ..turn("きょうは休みです")
         };
 
-        assert_eq!(said(&[also, disputed]).len(), 2);
+        assert_eq!(said_alone(&[also, disputed]).len(), 2);
     }
 
     #[test]
@@ -145,13 +137,50 @@ mod tests {
         ];
 
         assert_eq!(
-            said(&turns),
+            said_alone(&turns),
             [
                 "ドイツから来ました",
                 "毎朝コーヒーを飲んでいます",
                 "仕事はエンジニアです"
             ]
         );
-        assert_eq!(said(&[]), [""; 0]);
+        assert_eq!(said_alone(&[]), [""; 0]);
+    }
+
+    fn talk() -> Session {
+        let scenario = include_str!("../../../data/scenarios/n5-02-jikoshoukai.json");
+        let answers = include_str!("../../../qa/fixtures/n5-02-jikoshoukai.json");
+        Session::new(
+            Scenario::from_json(scenario).unwrap(),
+            Arc::new(MockProvider::from_json(answers).unwrap()),
+            Amount::Little,
+            Lang::De,
+        )
+    }
+
+    /// /LF608/: a hint shown before the sentence is help, even when only the keyword was.
+    #[test]
+    fn a_sentence_after_a_hint_is_not_unaided() {
+        let said = "マラです。よろしくおねがいします。";
+        let mut s = talk();
+        s.help().unwrap();
+        s.turn(said, Input::Spoken).unwrap();
+        s.turn("ドイツのハンブルクから来ました。", Input::Spoken)
+            .unwrap();
+        assert_eq!(said_alone(s.turns()), ["ドイツのハンブルクから来ました。"]);
+
+        let mut s = talk();
+        s.help().unwrap();
+        s.help().unwrap();
+        s.turn(said, Input::Spoken).unwrap();
+        assert!(said_alone(s.turns()).is_empty());
+
+        // Another goal in between does not make the hinted one unaided.
+        let mut s = talk();
+        s.help().unwrap();
+        s.turn("ドイツのハンブルクから来ました。", Input::Spoken)
+            .unwrap();
+        s.turn(said, Input::Spoken).unwrap();
+        assert!(said_alone(s.turns()).is_empty());
     }
 }
