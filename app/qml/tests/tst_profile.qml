@@ -156,6 +156,28 @@ Item {
             verify(!streak.visible)
         }
 
+        // /LF613/: the stamp book, earned stamps with their word, the others with their count.
+        function test_the_stamp_book_shows_what_is_earned_and_what_is_left() {
+            const r = page()
+            const book = Tree.find(r.page, n => n.objectName === "stampBook")
+            verify(!book.visible, "no stamps in the view yet")
+            const stamp = (place, name, markup, done, total) =>
+                ({ place: place, name: name, markup: markup, done: done, total: total, earned: done === total })
+            r.kaiwa.profile = JSON.stringify({ gamification: true, stamps: [
+                stamp("bahnhof", "Bahnhof", "{駅|えき}", 2, 2), stamp("cafe", "Café", "{喫茶店|きっさてん}", 1, 3)] })
+            verify(book.visible)
+            const texts = []
+            Tree.findAll(book, n => n.visible && typeof n.text === "string").forEach(n => texts.push(n.text))
+            verify(texts.indexOf("1 von 2 Stempeln") >= 0, texts.join("|"))
+            verify(texts.indexOf("1 von 3") >= 0, texts.join("|"))
+            verify(texts.indexOf("駅") >= 0, "the word of the earned stamp")
+            verify(texts.indexOf("喫茶店") < 0, "no word before the stamp is earned")
+            verify(Tree.find(book, n => n.children !== undefined && n.Accessible.name === "Bahnhof, Stempel erhalten"))
+            verify(Tree.find(book, n => n.children !== undefined && n.Accessible.name === "Café, 1 von 3 Gesprächen erledigt"))
+            r.kaiwa.profile = JSON.stringify({ gamification: false, stamps: null })
+            verify(!book.visible)
+        }
+
         function test_how_kaiwa_sees_you_is_folded_until_clicked() {
             const r = page()
             const fold = Tree.find(r.page, n => n.objectName === "einschaetzung")

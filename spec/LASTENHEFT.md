@@ -202,11 +202,12 @@ Oberflächen:
 | /LF605/ | M | Gamification lässt sich ganz abschalten (keine XP, keine Serie, nur der Pfad). | Nicht alle wollen das (Hinnerk). |
 | /LF606/ | M | Es gibt keine Herzen, Leben oder Sperren nach Fehlern. | Fehler gehören zum Sprechenlernen. |
 | /LF607/ | S | **Satz des Tages** auf der Startseite: ein Satz aus der nächsten Einheit oder dem letzten Gespräch, mit Furigana und Anhören; die Bedeutung erst auf Klick. Oben auf der Seite der Ort des nächsten Gesprächs mit seiner Figur (/LF119/), ihrer ersten Zeile und „Hineingehen“. *Skizzen 21.12.2026, D-1; Entwurf N2, 22.12.2026.* | Die Startseite lädt zum Sprechen ein. |
-| /LF608/ | S | **Rückblick am Ende eines Gesprächs**: die eigenen Sätze, die ohne Hilfe gelangen, ein Abschiedswort der Figur und der Ring des Tagesziels; bei abgeschalteter Gamification ohne Ring und Serie (/LF605/), bei reduzierter Bewegung ohne Animation. *Skizzen 21.12.2026, F-1.* | Man sieht, was gelungen ist. |
+| /LF608/ | S | **Rückblick am Ende eines Gesprächs**: die eigenen Sätze, die ohne Hilfe gelangen, ein Abschiedswort der Figur und die Laterne des Tages, die beim erreichten Tagesziel aufleuchtet; bei abgeschalteter Gamification ohne Laterne und Serie (/LF605/), bei reduzierter Bewegung ohne Animation. Als gelungen zählt ein verstandener Satz ohne Hilfetext, Fehler oder Falsch-erkannt-Marke, der mehr als ein Wort oder eine Floskel ist; höchstens drei, die längsten. *Skizzen 21.12.2026, F-1.* | Man sieht, was gelungen ist. |
 | /LF609/ | K | **Überraschung**: Höchstens einmal am Tag, solange das Tagesziel offen ist, bietet die Startseite ein kurzes Gespräch (etwa 2 min) mit einer vorher nicht genannten Figur an, nur mit Stoff aus Einheiten, die schon dran waren. *Skizzen 21.12.2026, F-6 (a).* | Anlass zum spontanen Sprechen. |
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit, häufigste Fehlerarten im Verlauf. | Selbstreflexion. |
 | /LF611/ | S | **Deine Wörter**: ein eigener Reiter mit allen gelernten Wörtern, Suche und Filter (alle, unsicher, sicher), je Wort Lesung, Bedeutung, zuletzt sicher und Anhören; „Diese wiederholen“ startet eine Wiederholung mit der gefilterten Auswahl. Wendungen übersetzt der eingerichtete Tutor beim ersten Anzeigen, Kaiwa merkt sie sich (Eigentümer, 22.12.2026). *Skizzen 21.12.2026, F-7 (a).* | Nachschlagen und gezielt üben. |
 | /LF612/ | K | **Wochenrückblick**: Montags zeigt die Startseite eine Karte „Letzte Woche“ mit Sprechminuten, neuen Wörtern und der Fehlerart, die seltener wurde, dazu eine Zeile der Figur, mit der man in der Woche am meisten gesprochen hat; „Ausblenden“ blendet sie bis zum nächsten Montag aus. Bei abgeschalteter Gamification ohne Lob. *Skizzen 21.12.2026, F-4.* | Man sieht, was eine Woche gebracht hat. |
+| /LF613/ | K | **Stempel**: Jeder Ort eines Gesprächs hat einen Stempel wie an japanischen Bahnhöfen. Man bekommt ihn, wenn alle Gespräche der Einheiten an diesem Ort erledigt sind; freie Gespräche zählen nicht, eine übersprungene Einheit gilt nicht als erledigt. Die Zusammenfassung zeigt ihn nur nach dem Gespräch, das ihn bringt. Bei abgeschalteter Gamification (/LF605/) gibt es keine Stempel. *Eigentümer, 22. und 23.12.2026.* | Man sieht, wo man sich schon verständigen kann. |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne Schuldformulierungen („Dein Japanisch vermisst dich“ ist verboten). | Respekt vor der Aufmerksamkeit (/LL300/). |
 
 ### 4.6 Daten, Profile, Datenschutz
@@ -384,4 +385,5 @@ Die Personas in [`qa/personas/`](../qa/personas/) sind **ausführbare Spezifikat
 | 0.5 | 2026-12-22 | /LF612/ Wochenrückblick (Skizzen 21.12.2026, F-4) |
 | 0.6 | 2026-12-22 | /LF118/ lebende Pixelporträts mit bewegtem Mund; /LF119/ Ortsbild im Kopf der Gesprächsseite |
 | 0.7 | 2026-12-23 | /LF230/, /LF601/, /LF607/ Startseite (Entwurf N2): Ort und Figur oben, Laternen der Woche, „Post für dich“ |
-| 0.8 | 2026-12-23 | /LF230/ Wiederholung im Viertel: Figur und Ort beim Mini-Gespräch |
+| 0.8 | 2026-12-23 | /LF613/ Stempel je Ort |
+| 0.9 | 2026-12-23 | /LF230/ Wiederholung im Viertel: Figur und Ort beim Mini-Gespräch |

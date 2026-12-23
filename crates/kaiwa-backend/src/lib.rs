@@ -44,6 +44,7 @@ pub mod seed;
 pub mod settings;
 pub mod short;
 pub mod skips;
+mod stamps;
 pub mod summary;
 mod surprise;
 pub mod sync;
@@ -70,6 +71,7 @@ pub use kaiwa_core::Lang;
 use kaiwa_core::Scenario;
 use kaiwa_core::clock::Moment;
 use kaiwa_core::curriculum::Curriculum;
+use kaiwa_core::stamps::Places;
 use kaiwa_store::Store;
 pub use kaiwa_store::{Profile, Recorded};
 
@@ -78,6 +80,8 @@ const CURRICULUM: &[&str] = &[
     include_str!("../../../data/curriculum/n5.json"),
     include_str!("../../../data/curriculum/n4.json"),
 ];
+/// The places of the talks, for their stamps (/LF613/).
+const PLACES: &str = include_str!("../../../data/places.json");
 /// The grammar catalogue (ADR-009): explanations for the grammar view of a conversation.
 const GRAMMAR: &[&str] = &[
     include_str!("../../../data/grammar/n5.json"),
@@ -341,6 +345,7 @@ pub struct Backend {
     /// The catalogue's patterns, compiled once (grammar points in the learner model).
     pub grammar_matcher: kaiwa_core::grammar::Matcher,
     scenarios: BTreeMap<String, Scenario>,
+    places: Places,
     pub demo_data: bool,
     /// The keys of this profile ([`kaiwa_ai::secrets::KeyHome`]).
     keys: kaiwa_ai::secrets::Keys,
@@ -484,6 +489,7 @@ impl Backend {
             grammar_matcher: grammar.matcher(),
             grammar,
             scenarios,
+            places: Places::from_json(PLACES)?,
             demo_data: demo,
             troubles: Mutex::new(Vec::new()),
             spare: false,

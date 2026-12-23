@@ -4,12 +4,15 @@ fn main() {
     CxxQtBuilder::new_qml_module(QmlModule::new("org.shrippen.kaiwa").qml_files([
         "qml/Main.qml",
         "qml/ConversationPage.qml",
+        "qml/TalkSummary.qml",
+        "qml/TalkFollow.qml",
         "qml/StartPage.qml",
         "qml/StartCards.qml",
         "qml/StartWeek.qml",
         "qml/StartSurprise.qml",
         "qml/StartHero.qml",
         "qml/StartLanterns.qml",
+        "qml/Lantern.qml",
         "qml/WeekChart.qml",
         "qml/PathPage.qml",
         "qml/PathLevel.qml",
@@ -20,6 +23,7 @@ fn main() {
         "qml/WordsPage.qml",
         "qml/ProfilePage.qml",
         "qml/SkillRows.qml",
+        "qml/StampBook.qml",
         "qml/MistakeCharts.qml",
         "qml/SettingsPage.qml",
         "qml/SettingsSpeech.qml",
@@ -47,6 +51,7 @@ fn main() {
         "qml/lang.js",
         "qml/leave.js",
         "qml/record.js",
+        "qml/stamps.js",
     ]))
     // The pixel items are Qt Quick items.
     .qt_module("Quick")
