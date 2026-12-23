@@ -71,6 +71,8 @@ T.AbstractButton {
         property real cut
         readonly property real innerCut: Math.max(0, cut - thickness * (2 - Math.SQRT2))
         antialiasing: !KanteOutline.stepped(cut, 0)
+        // As KanteCard: the software renderer would draw past the clip of a scroll area.
+        layer.enabled: visible && GraphicsInfo.api === GraphicsInfo.Software
         ShapePath {
             fillColor: band.color
             fillRule: ShapePath.OddEvenFill

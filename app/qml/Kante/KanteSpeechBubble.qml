@@ -6,7 +6,7 @@ import "."
 /**
  * A card with a tail towards who speaks (for Kaiwa; web: none). Any content, stacked; the
  * card hugs its implicit width and is never wider than the item. Content that wraps takes
- * `Layout.fillWidth`, a KanteRubyText also `Layout.preferredWidth: lineWidth`, so it grows
+ * `Layout.fillWidth`, a KanteRubyText also `Layout.preferredWidth: lineWidth()`, so it grows
  * again with its room. The tail sits near the start of `side`, inside the item:
  *
  *   Left   ┌──────        Cut      cut top right, a smooth triangle
@@ -37,9 +37,10 @@ Item {
     readonly property int _depth: 2 * _step
     readonly property int _base: 4 * _step
 
-    // The tail keeps clear of the top right cut, and of the stairs at the far end.
-    readonly property int _start: side === KanteSpeechBubble.Side.Right ? Math.max(_padding, _cut) : _padding
-    readonly property int _end: side === KanteSpeechBubble.Side.Top ? Math.max(_cut, _depth) : _depth
+    // The tail keeps clear of the top right cut, with straight edge between, and of the stairs at
+    // the far end.
+    readonly property int _start: side === KanteSpeechBubble.Side.Right ? Math.max(_padding, _cut + _depth) : _padding
+    readonly property int _end: side === KanteSpeechBubble.Side.Top ? _cut + _depth : _depth
     readonly property int _edge: _start + _base + _end
 
     readonly property int _cardImplicitWidth: Math.ceil(Math.max(body.implicitWidth + 2 * _padding,
