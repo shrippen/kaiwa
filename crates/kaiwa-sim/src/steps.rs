@@ -1,8 +1,6 @@
 //! The steps of a journey, played through the backend's talk flow: help,
 //! a turn and a translation run as in the app, on a talk the profile does not keep.
 
-use std::time::Duration;
-
 use anyhow::{Context, Result, bail};
 use kaiwa_backend::Backend;
 use kaiwa_backend::flow::{Length, Talk};
@@ -66,10 +64,6 @@ pub fn play_step(
 ) -> Result<Played> {
     let now = kaiwa_backend::now();
     let event = match step {
-        Step::Silence { silence } => Event::Silence {
-            secs: *silence,
-            help_offered: talk.session().offer_help(Duration::from_secs_f64(*silence)),
-        },
         Step::Help { help } => {
             let helped = talk.help(b);
             refuse(helped.failed)?;

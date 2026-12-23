@@ -15,6 +15,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use help_knob::drop_help_knob;
 pub use kaiwa_core::booking::FeedbackSource;
 use kaiwa_core::booking::{book_placement, book_talk};
 use kaiwa_core::clock::{Day, Moment};
@@ -31,8 +32,9 @@ use serde::{Deserialize, Serialize};
 
 /// The export format: 2 tutor preset (migration 3), 3 monthly costs (V-04), 4 journal and
 /// text talk ids (ADR-010), 5 what the characters remember (/LF123/), 6 the tutor's translations
-/// of phrases (/LF611/). Only the current format is read (no release yet).
-pub const EXPORT_SCHEMA: &str = "kaiwa-export/6";
+/// of phrases (/LF611/), 7 no knob for offered help (/LF114/). Only the current format is read
+/// (no release yet).
+pub const EXPORT_SCHEMA: &str = "kaiwa-export/7";
 
 /// The device state of a month's costs is `cost.<year>-<month>`; the export keeps the months.
 pub const COST_STATE_PREFIX: &str = "cost.";
@@ -439,6 +441,9 @@ impl Store {
             if i == 1 {
                 rename_unit_ids(&tx)?;
             }
+            if i == 9 {
+                drop_help_knob(&tx)?;
+            }
             tx.pragma_update(None, "user_version", i as i64 + 1)?;
             tx.commit()?;
         }
@@ -747,6 +752,7 @@ impl Store {
 mod cards;
 mod days;
 mod events;
+mod help_knob;
 mod meanings;
 mod memory;
 mod migrations;

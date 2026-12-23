@@ -77,7 +77,7 @@ Ein Szenario funktioniert durchgehend: **Selbstvorstellung (自己紹介)**.
 
 - **Einstufung** per Gespräch, 5–8 Minuten, statt Test (/LF200/). Überspringen ist möglich, dann beginnt das Programm bei Null.
 - **Lernermodell:** Fähigkeiten pro Grammatikpunkt, Wort, Hören (Tempo), Sprechen (Flüssigkeit, Latenz), Lesen (Kana, Kanji) (/LF201/)
-- **Schwierigkeitsregler:** Er steuert Wortschatz außerhalb des Niveaus (i+1, ≤ 5 % unbekannt), Satzlänge, Sprechtempo der TTS, Furigana-Dichte, Hilfen und Register (/LF210/–/LF215/).
+- **Schwierigkeitsregler:** Er steuert Wortschatz außerhalb des Niveaus (i+1, ≤ 5 % unbekannt), Satzlänge, Sprechtempo der TTS, Furigana-Dichte und Register (/LF210/–/LF215/).
 - **Curriculum N5**, Einheiten 1–12 als Graph mit Szenarien (Konbini, Bahnhof, Restaurant, Wegbeschreibung, Arbeit, Hobbys …) (/LF220/)
 - **Wiederholung (SRS)** mit FSRS für Wörter und Wendungen aus den eigenen Fehlern (/LF230/)
 - **Sitzungsbilanz:** die drei wichtigsten Punkte, neue Wörter und der Fortschritt (/LF310/)
