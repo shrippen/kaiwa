@@ -106,6 +106,7 @@
   <file>Kante/KantePictureTile.qml</file>
   <file>Kante/KantePill.qml</file>
   <file>Kante/KantePitchCurve.qml</file>
+  <file>Kante/KantePixelSprite.qml</file>
   <file>Kante/KantePolygon.qml</file>
   <file>Kante/KantePopover.qml</file>
   <file>Kante/KantePopupSkin.qml</file>
