@@ -5,8 +5,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use kaiwa_core::Lang;
-use kaiwa_speech::download::{self, DownloadError, MODELS, Model};
-use kaiwa_speech::models::{KANA_CTC_URL, models_dir};
+use kaiwa_speech::download::{self, DownloadError, MODELS, Model, Source};
 use kaiwa_speech::mora;
 use serde_json::{Value, json};
 
@@ -71,18 +70,28 @@ pub fn list(lang: Lang) -> Value {
 }
 
 /// The mora check's model for the settings: whether it is there, where it goes and where it
-/// comes from (F-08: source, size and licence before any download).
+/// comes from (F-08: source, size and licence before any download), as the catalogue has it.
 pub fn mora_model() -> Value {
-    let dir = models_dir().join(mora::MODEL);
-    let download_mb = offer(mora::MODEL).map_or(Value::Null, |o| o["downloadMB"].clone());
+    MODELS
+        .iter()
+        .find(|m| m.dir == mora::MODEL)
+        .map_or(Value::Null, mora_model_of)
+}
+
+fn mora_model_of(model: &Model) -> Value {
+    let url = match model.source {
+        Source::Files { base, .. } => base,
+        Source::Archive { url, .. } | Source::Built { url, .. } => url,
+    };
+    let download_mb = mb(model.download_bytes());
     json!({
-        "present": dir.join("model.int8.onnx").exists() || dir.join("model.onnx").exists(),
-        "id": mora::MODEL,
-        "dir": dir.display().to_string(),
-        "url": KANA_CTC_URL,
+        "present": model.present(),
+        "id": model.dir,
+        "dir": model.path().display().to_string(),
+        "url": url,
         "downloadMB": download_mb,
         "size": format!("{download_mb} MB"),
-        "licence": "Apache-2.0",
+        "licence": model.licence,
     })
 }
 
@@ -155,6 +164,7 @@ impl Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kaiwa_speech::models::KANA_CTC_URL;
 
     fn outcome(result: Result<(), DownloadError>) -> Outcome {
         Outcome {
@@ -203,6 +213,40 @@ mod tests {
         assert!(v["downloadMB"].as_u64().unwrap() > 0);
         assert_eq!(v["downloadMB"], listed["downloadMB"]);
         assert_eq!(v["size"], format!("{} MB", listed["downloadMB"]));
+    }
+
+    /// The listed mora model, moved into its own folder that holds `files`: an absolute `dir`
+    /// replaces the models' folder, so the learner's is never touched.
+    fn mora_present_with(case: &str, files: &[&str]) -> bool {
+        let dir = std::env::temp_dir().join(format!("kaiwa-mora-{case}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for file in files {
+            std::fs::write(dir.join(file), "").unwrap();
+        }
+        let model = Model {
+            dir: dir.to_str().unwrap().to_string().leak(),
+            ..*MODELS.iter().find(|m| m.dir == mora::MODEL).unwrap()
+        };
+        let present = mora_model_of(&model)["present"] == true;
+        std::fs::remove_dir_all(&dir).unwrap();
+        present
+    }
+
+    #[test]
+    fn a_half_downloaded_mora_model_is_missing() {
+        for model in ["model.int8.onnx", "model.onnx"] {
+            assert!(!mora_present_with("alone", &[model]), "{model} alone");
+            assert!(!mora_present_with("no-vocab", &[model, "thresholds.json"]));
+            assert!(!mora_present_with("no-thresholds", &[model, "vocab.json"]));
+            assert!(
+                mora_present_with("whole", &[model, "vocab.json", "thresholds.json"]),
+                "{model}"
+            );
+        }
+        assert!(!mora_present_with(
+            "no-model",
+            &["vocab.json", "thresholds.json"]
+        ));
     }
 
     #[test]

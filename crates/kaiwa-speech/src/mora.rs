@@ -506,7 +506,7 @@ impl Checker {
     /// Loads `model.int8.onnx` (or `model.onnx`), `vocab.json` and `thresholds.json` from `dir`.
     pub fn from_dir(dir: &Path, threads: usize) -> Result<Self, SpeechError> {
         let missing = || SpeechError::ModelMissing(dir.display().to_string());
-        let model = ["model.int8.onnx", "model.onnx"]
+        let model = crate::models::MORA_FILES
             .iter()
             .map(|f| dir.join(f))
             .find(|p| p.exists())

@@ -67,6 +67,8 @@ Belege: `crates/kaiwa-backend/src/keys.rs:66-79`, `:84-92`; `crates/kaiwa-backen
 
 ### 5. Ob das Modell für Aussprache-Hinweise vorhanden ist, entscheidet die App nach zwei verschiedenen Regeln.
 
+Behoben: #251
+
 Alle Sprachmodelle stehen in einer gemeinsamen Liste, die prüft, ob jede nötige Datei da ist. Für die Aussprache-Hinweise gibt es daneben eine zweite Beschreibung, der die Hauptdatei allein genügt. Nach einem unvollständigen Herunterladen meldet die Einstellung das Modell deshalb als vorhanden, obwohl es sich nicht laden lässt und die gemeinsame Liste es als fehlend führt.
 
 **Was das teurer macht:** jeden Wechsel und jede neue Fassung dieses Modells, weil Dateien und Lizenz doppelt zu pflegen sind.
