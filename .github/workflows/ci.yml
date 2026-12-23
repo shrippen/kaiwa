@@ -78,8 +78,12 @@ jobs:
       - name: Tools
         run: pacman -Syu --noconfirm --needed git nodejs base-devel rust qt6-base qt6-declarative qt6-shadertools qt6-svg kirigami alsa-lib pkgconf strace
       - uses: actions/checkout@v4
-      - name: Kante (public mirror)
-        run: git clone --depth 1 https://github.com/shrippen/Kante.git ../Kante
+      # The commit in app/qml/kante.ref, not main: Kante moving on must not fail this run.
+      - name: Kante at the recorded commit (public mirror)
+        run: |
+          git init -q ../Kante
+          git -C ../Kante fetch -q --depth 1 https://github.com/shrippen/Kante.git "$(cat app/qml/kante.ref)"
+          git -C ../Kante checkout -q FETCH_HEAD
       - name: Build spike 0.2
         working-directory: spikes/s02-qt
         run: cargo build --locked
@@ -90,7 +94,7 @@ jobs:
           timeout 60 ./target/debug/s02-qt --shot /tmp/spike.png --kind 1 2>&1 | tee /tmp/spike.log
           test -s /tmp/spike.png
           ! grep -E 'qrc:.*(Error|Unable|is not)' /tmp/spike.log
-      - name: Kante copy matches Kante main (GUI rule)
+      - name: Kante copy matches the recorded commit (GUI rule)
         # In the container the checkout belongs to another user; without this git takes the
         # directory for no repository and the diff ends with its usage text (exit 129).
         run: |
