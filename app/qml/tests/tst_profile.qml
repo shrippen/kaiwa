@@ -178,8 +178,8 @@ Item {
             verify(!book.visible)
         }
 
-        // The app builds its pages ahead of time: 1512 rectangles nobody saw cost 20 MB (/LL012/).
-        function test_the_stamps_are_drawn_once_the_page_is_open() {
+        // The app builds its pages ahead of time: 1954 rectangles nobody saw cost 13 MB of heap (/LL012/).
+        function test_the_stamps_are_drawn_only_while_the_page_is_open() {
             const r = page()
             r.page.visible = false
             r.kaiwa.profile = JSON.stringify({ gamification: true, stamps: [
@@ -190,7 +190,7 @@ Item {
             r.page.visible = true
             compare(drawn(), 1)
             r.page.visible = false
-            compare(drawn(), 1, "kept for the next visit")
+            compare(drawn(), 0, "given back")
         }
 
         function test_how_kaiwa_sees_you_is_folded_until_clicked() {
