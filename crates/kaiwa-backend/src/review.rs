@@ -129,22 +129,26 @@ pub(crate) fn rows(st: &Backend, due: &[kaiwa_core::srs::Item]) -> anyhow::Resul
     ))
 }
 
-/// The character of the talk the item comes from (`face::figure_view`). `null` for a word
-/// looked up, without a unit or where several talks could be meant: a figure is never guessed.
+/// The character of the talk the item comes from (`face::figure_view`). An item from before
+/// it kept its talk goes by its unit. `null` for a word looked up, or where several talks
+/// could be meant: a figure is never guessed.
 fn figure_of(st: &Backend, item: &Item, lang: Lang) -> Value {
     if item.source == kaiwa_core::srs::Source::Lookup {
         return Value::Null;
     }
 
-    let unit = item
-        .unit
-        .as_deref()
-        .and_then(|id| st.curriculum.units.iter().find(|u| u.id == id));
-    let Some([talk]) = unit.map(|u| u.scenarios.as_slice()) else {
-        return Value::Null;
+    let only_talk = || {
+        let id = item.unit.as_deref()?;
+        let unit = st.curriculum.units.iter().find(|u| u.id == id)?;
+        match unit.scenarios.as_slice() {
+            [talk] => Some(talk),
+            _ => None,
+        }
     };
-    st.scenarios
-        .get(talk)
+    item.talk
+        .as_ref()
+        .or_else(only_talk)
+        .and_then(|talk| st.scenarios.get(talk))
         .map_or(Value::Null, |s| crate::face::figure_view(s, lang))
 }
 
@@ -174,7 +178,7 @@ mod tests {
     }
 
     #[test]
-    fn an_item_of_a_unit_with_one_talk_names_its_figure() {
+    fn an_item_names_the_figure_of_its_talk() {
         use kaiwa_core::srs::{ItemKind, Source};
 
         let b = crate::TempBackend::new("review-figure", false).unwrap();
@@ -187,12 +191,16 @@ mod tests {
             ("おはよう", Some(&two.id)),
             ("ありがとう", None),
             ("天気", Some(&one.id)),
+            ("いくら", Some(&two.id)),
         ] {
             let mut item = Item::new(text, ItemKind::Phrase, Source::NewWord, now);
             item.unit = unit.cloned();
             item.due = now.day();
             if text == "天気" {
                 item.source = Source::Lookup;
+            }
+            if text == "いくら" {
+                item.talk = Some(two.scenarios[1].clone());
             }
             b.store.put_item(&item).unwrap();
         }
@@ -207,6 +215,12 @@ mod tests {
         assert_eq!(
             figure("はじめまして"),
             crate::face::figure_view(&talk, lang)
+        );
+        let second = b.scenario(&two.scenarios[1]).unwrap();
+        assert_eq!(
+            figure("いくら"),
+            crate::face::figure_view(&second, lang),
+            "it knows its talk"
         );
         assert_eq!(figure("おはよう"), Value::Null, "two talks: no guess");
         assert_eq!(figure("ありがとう"), Value::Null, "no unit: no guess");
