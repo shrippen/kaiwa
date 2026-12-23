@@ -1,10 +1,11 @@
-//! Migration 10: help comes only when the learner asks for it (/LF114/, owner 23.12.2026), so
-//! the knob that set when it was offered leaves every stored JSON text of the profile.
+//! Migration 10: help is no longer offered after a silence (/LF114/, owner 23.12.2026), so the
+//! knob that set when leaves every stored JSON text: the profile's, and the journals other
+//! devices left in the place to sync with.
 
 use rusqlite::{Connection, params};
 use serde_json::Value;
 
-use crate::Result;
+use crate::{EXPORT_SCHEMA, Result};
 
 /// The knob's name in stored texts.
 const KNOB: &str = "help";
@@ -44,6 +45,17 @@ pub(super) fn drop_help_knob(db: &Connection) -> Result<()> {
     Ok(())
 }
 
+/// Brings the events of another device's journal to today's form, as the migration does with
+/// the profile's own.
+pub fn upgrade_events(events: &mut [Value]) {
+    for e in events {
+        strip(e);
+        if e["body"]["kind"] == "base" {
+            e["body"]["state"]["schema"] = EXPORT_SCHEMA.into();
+        }
+    }
+}
+
 /// Removes the knob at any depth: its step (`"steps": {"help": 1}`), its changes in a list,
 /// and a single change (`"change": {"knob": "help"}` becomes `null`).
 fn strip(v: &mut Value) {
@@ -78,7 +90,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::{EXPORT_SCHEMA, Learning, Store};
+    use crate::{Learning, Store};
 
     /// The migrations before this one.
     const BEFORE: usize = 9;
@@ -149,6 +161,40 @@ mod tests {
         let base = &s.events_json().unwrap()[0]["body"]["state"];
         assert_eq!(base["schema"], EXPORT_SCHEMA);
         Store::in_memory().unwrap().load_state(base).unwrap();
+    }
+
+    /// Each stored place of a talk: its state, what its end changed, its events.
+    #[test]
+    fn stored_talks_lose_the_knob() {
+        let db = old_profile();
+        let state = json!({ "difficulty": { "steps": { "help": 2, "speed": 1 } } });
+        let recording = json!({ "learning": old_learning() });
+        let event = json!({ "kind": "talk_begun", "state": state });
+        db.execute(
+            "INSERT INTO sessions (id, scenario, started, offset_min, state, recording)
+             VALUES ('d-1', 's', 0, 0, ?1, ?2), ('d-2', 's', 0, 0, '{}', NULL)",
+            [state.to_string(), recording.to_string()],
+        )
+        .unwrap();
+        db.execute(
+            "INSERT INTO events (id, device, seq, at, offset_min, body)
+             VALUES ('d-1', 'd', 1, 0, 0, ?1)",
+            [event.to_string()],
+        )
+        .unwrap();
+
+        let s = Store::init(db).unwrap();
+
+        for (table, col) in PLACES {
+            let left: i64 =
+                s.db.query_row(
+                    &format!("SELECT count(*) FROM {table} WHERE instr({col}, '\"help\"')"),
+                    [],
+                    |r| r.get(0),
+                )
+                .unwrap();
+            assert_eq!(left, 0, "{table}.{col}");
+        }
     }
 
     #[test]
