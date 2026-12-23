@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 
 use kaiwa_core::clock::{Day, Moment};
-use kaiwa_core::recap;
 use kaiwa_core::scenario::Register;
 use kaiwa_core::srs::ItemKind;
+use kaiwa_core::{progress, recap};
 use serde_json::{Value, json};
 
 use crate::Backend;
@@ -21,12 +21,12 @@ const TWO_WEEKS: i64 = 14;
 const MARGIN_DAYS: i64 = 2;
 
 /// A talk of one of the two weeks: its day, the character, their register and the mistakes
-/// of each kind.
+/// of each kind (`None`: nothing to judge).
 struct Talk {
     day: Day,
     name: Option<String>,
     register: Option<Register>,
-    made: BTreeMap<String, u32>,
+    made: Option<BTreeMap<String, u32>>,
 }
 
 impl Backend {
@@ -34,18 +34,9 @@ impl Backend {
     fn talks_before(&self, to: Day, now: Moment) -> anyhow::Result<Vec<Talk>> {
         let from = now.unix - (TWO_WEEKS + MARGIN_DAYS) * DAY_SECS;
         let mut talks = Vec::new();
-        for row in self.store.finished_since(from)? {
+        for (row, made) in crate::mistakes::finished(self, from)? {
             if row.started.day() >= to {
                 continue;
-            }
-            let Ok(state) = self.store.session_state(&row.id) else {
-                continue;
-            };
-            let mut made: BTreeMap<String, u32> = BTreeMap::new();
-            for t in state.turns.iter().filter(|t| !t.incomplete) {
-                for kind in kaiwa_core::session::mistake_kinds(t) {
-                    *made.entry(kind).or_default() += 1;
-                }
             }
             let scenario = self.scenarios.get(&row.scenario);
             talks.push(Talk {
@@ -59,12 +50,13 @@ impl Backend {
     }
 }
 
-/// The talks of `week` (first day, day after the last) and their mistakes per kind.
+/// The judged talks of `week` (first day, day after the last) and their mistakes per kind.
 fn mistakes(talks: &[Talk], week: (Day, Day)) -> recap::Mistakes {
     let mut sum = recap::Mistakes::default();
-    for t in talks.iter().filter(|t| t.day >= week.0 && t.day < week.1) {
+    let of_week = talks.iter().filter(|t| t.day >= week.0 && t.day < week.1);
+    for made in of_week.filter_map(|t| t.made.as_ref()) {
         sum.talks += 1;
-        for (kind, n) in &t.made {
+        for (kind, n) in made {
             *sum.kinds.entry(kind.clone()).or_default() += n;
         }
     }
@@ -115,9 +107,7 @@ pub(crate) fn view(st: &Backend, now: Moment) -> anyhow::Result<Value> {
         return Ok(Value::Null);
     };
     let days = st.store.days()?;
-    let minutes: u32 = (week.0.0..week.1.0)
-        .map(|d| days.get(&Day(d)).map_or(0, |r| r.speaking_secs / 60))
-        .sum();
+    let minutes = progress::minutes(days.range(week.0..week.1).map(|(_, r)| r));
     let talks = st.talks_before(today, now)?;
     let spoke = talks.iter().any(|t| t.day >= week.0);
     if minutes == 0 && !spoke {
@@ -192,10 +182,44 @@ mod tests {
     fn only_a_monday_shows_last_weeks_minutes() {
         let (b, now) = setup("lastweek-monday");
         let v = view(&b, now).unwrap();
-        // 10 + 2 whole minutes of the days; this Monday's 15 are not in.
+        // 600 + 125 s are 12 minutes; this Monday's 15 are not in.
         assert_eq!(v["minutes"], 12, "{v}");
         assert!(view(&b, now.plus_secs(DAY_SECS)).unwrap().is_null());
         assert!(view(&b, now.plus_secs(-DAY_SECS)).unwrap().is_null());
+    }
+
+    #[test]
+    fn minutes_are_the_seconds_of_the_week_summed() {
+        let b = crate::TempBackend::new("lastweek-minutes", false).unwrap();
+        let now = monday();
+        // Seven days of 90 s are ten minutes, not seven.
+        for d in 1..=7 {
+            b.store.put_day(now.day().plus(-d), &rec(90)).unwrap();
+        }
+        assert_eq!(view(&b, now).unwrap()["minutes"], 10);
+    }
+
+    #[test]
+    fn a_talk_without_a_line_to_judge_thins_out_no_mistakes() {
+        let b = crate::TempBackend::new("lastweek-unjudged", false).unwrap();
+        let now = monday();
+        let at = |d: i64| now.plus_secs(-d * DAY_SECS);
+        // One mistake a talk in both weeks; the week has a second talk, all of it misheard.
+        talk(&b, "n5-02-jikoshoukai", at(10), WRONG);
+        talk(&b, "n5-02-jikoshoukai", at(5), WRONG);
+        let scenario = b.scenarios["n5-02-jikoshoukai"].clone();
+        let (provider, _) = b.provider(&scenario.id);
+        let mut s =
+            kaiwa_core::Session::new(scenario, provider, kaiwa_core::Amount::Little, Lang::De);
+        s.turn(RIGHT, kaiwa_core::Input::Spoken).unwrap();
+        assert!(s.mark_misrecognized(0));
+        b.store
+            .put_finished_session(&s.snapshot(), at(4), at(4).plus_secs(300), 0.8)
+            .unwrap();
+        let v = view(&b, now).unwrap();
+        assert!(v["fell"].is_null(), "{v}");
+        // It was still a talk: the figure says their line.
+        assert!(!v["line"].is_null(), "{v}");
     }
 
     #[test]

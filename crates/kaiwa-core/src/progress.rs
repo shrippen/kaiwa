@@ -54,6 +54,12 @@ pub struct DayRecord {
     pub goal: Option<DailyGoal>,
 }
 
+/// Whole minutes spoken over `days`: the seconds summed, then cut, so seven days of 90 s
+/// are ten minutes and not seven.
+pub fn minutes<'a>(days: impl IntoIterator<Item = &'a DayRecord>) -> u32 {
+    days.into_iter().map(|r| r.speaking_secs).sum::<u32>() / 60
+}
+
 impl DayRecord {
     /// A talk of the day: `levels_before` is kept if it is the day's first, `done` counts a
     /// finished scenario.

@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 use serde_json::{Value, json};
 
 use kaiwa_core::Lang;
+use kaiwa_core::recap::talk_mistakes;
 use kaiwa_core::trend::{Change, change};
+use kaiwa_store::SessionRow;
 
 use crate::Backend;
 use crate::views::{kind_word, scenario_title};
@@ -23,6 +25,22 @@ fn trend_word(counts: &[u32], lang: Lang) -> &'static str {
     }
 }
 
+/// A finished talk and its mistakes per kind.
+type Judged = (SessionRow, Option<BTreeMap<String, u32>>);
+
+/// The talks finished since `from` (unix seconds) in order, each with its mistakes per kind
+/// as the core counts them (`None`: nothing to judge).
+pub(crate) fn finished(st: &Backend, from: i64) -> anyhow::Result<Vec<Judged>> {
+    let mut out = Vec::new();
+    for row in st.store.finished_since(from)? {
+        let Ok(state) = st.store.session_state(&row.id) else {
+            continue;
+        };
+        out.push((row, talk_mistakes(&state.turns)));
+    }
+    Ok(out)
+}
+
 /// The three kinds that came up most in the talks finished since `from` (unix seconds): the
 /// view's `mistakes` and the `talks` (day and scenario) their `counts` are aligned with.
 pub(crate) fn view(
@@ -35,29 +53,18 @@ pub(crate) fn view(
     // day and scenario.
     let mut talks: Vec<BTreeMap<String, u32>> = Vec::new();
     let mut talk_names: Vec<Value> = Vec::new();
-    for row in st.store.finished_since(from)? {
-        let Ok(state) = st.store.session_state(&row.id) else {
+    for (row, made) in finished(st, from)? {
+        let Some(made) = made else {
             continue;
         };
-        let mut made: BTreeMap<String, u32> = BTreeMap::new();
-        for t in state.turns.iter().filter(|t| !t.incomplete) {
-            for k in kaiwa_core::session::mistake_kinds(t) {
-                *made.entry(k.clone()).or_default() += 1;
-                *totals.entry(k).or_default() += 1;
-            }
+        for (k, n) in &made {
+            *totals.entry(k.clone()).or_default() += n;
         }
-        let turns = state
-            .turns
-            .iter()
-            .filter(|t| !t.misrecognized && !t.incomplete)
-            .count();
-        if turns > 0 {
-            talks.push(made);
-            talk_names.push(json!({
-                "date": row.started.day().iso(),
-                "scenario": scenario_title(st, &row.scenario, lang),
-            }));
-        }
+        talks.push(made);
+        talk_names.push(json!({
+            "date": row.started.day().iso(),
+            "scenario": scenario_title(st, &row.scenario, lang),
+        }));
     }
     let mut kinds: Vec<(String, u32)> = totals.into_iter().collect();
     kinds.sort_by_key(|(_, n)| std::cmp::Reverse(*n));

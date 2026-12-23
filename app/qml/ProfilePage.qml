@@ -296,7 +296,7 @@ QQC2.ScrollView {
             KanteKpi { value: String(page.stats.minutes || 0); label: page.t("Minuten gesprochen", "minutes spoken") }
             KanteKpi { value: String(page.stats.days || 0); label: page.t("Übungstage", "days practised") }
             KanteKpi { value: String(page.stats.items || 0); label: page.t("Wörter und Wendungen", "words and phrases") }
-            KanteKpi { value: String(page.stats.learnt || 0); label: page.t("sicher (3 Wochen +)", "solid (3 weeks +)") }
+            KanteKpi { value: String(page.stats.learnt || 0); label: page.t("sicher", "firm") }
         }
         // Vocabulary per level and the kinds of mistakes over the same weeks (/LF610/).
         GridLayout {

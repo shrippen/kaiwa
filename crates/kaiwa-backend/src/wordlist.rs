@@ -161,6 +161,21 @@ mod tests {
     }
 
     #[test]
+    fn the_profile_counts_sure_words_as_the_word_list() {
+        let b = crate::TempBackend::new("stats-sure", false).unwrap();
+        let now = crate::now();
+        // Two just answered "good": firm, far from three weeks of stability. One stable for
+        // a month but not seen for a year: due, not firm.
+        put(&b, "駅", Some(Grade::Good), now);
+        put(&b, "本", Some(Grade::Good), now);
+        let year = now.plus_secs(-365 * 86_400);
+        let mut forgotten = put(&b, "水", Some(Grade::Good), year);
+        forgotten.stability = Some(30.0);
+        b.store.put_item(&forgotten).unwrap();
+        assert_eq!(crate::views::stats(&b, now).unwrap()["learnt"], 2);
+    }
+
+    #[test]
     fn the_filter_shows_firm_or_unsure_words() {
         let (b, now) = backend("words-filter");
         assert_eq!(
