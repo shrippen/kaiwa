@@ -29,6 +29,8 @@ Belege: `crates/kaiwa-backend/src/lib.rs:90-135`, `:142-299`; `ARCHITECTURE.md:8
 
 ### 2. Dieselben Lernzahlen werden an mehreren Stellen berechnet und kommen verschieden heraus.
 
+Behoben: #PRNR
+
 - **Minuten der Woche:** Der Wochenrückblick am Montag rundet jeden Tag einzeln ab, das Profil zählt erst die Sekunden zusammen. Sieben Tage mit je anderthalb Minuten ergeben im Rückblick 7 und im Profil 10 Minuten.
 - **Fehler je Gespräch:** Rückblick und Fehlerauswertung enthalten fast dieselbe Schleife. Die eine lässt Gespräche ohne auswertbaren Satz weg, die andere zählt sie mit.
 - **„Sicher“:** Das Profil nennt ein Wort nach einer anderen Regel sicher als die Wörterliste. Die Regel des Profils steht in der Anzeige, obwohl Lernregeln laut Architektur nur im Kern stehen sollen.

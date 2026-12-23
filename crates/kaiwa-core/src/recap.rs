@@ -5,10 +5,25 @@ use std::collections::BTreeMap;
 
 use crate::clock::Day;
 use crate::scenario::Register;
+use crate::session::{TurnRecord, mistake_kinds};
 
 /// Monday is weekday 0 (`Day::weekday`).
 const MONDAY: u32 = 0;
 const WEEK_DAYS: i64 = 7;
+
+/// The mistakes of one talk per kind. A turn with an incomplete analysis counts none; `None`
+/// when no line can be judged (all misrecognised or incomplete), so the talk counts nowhere.
+pub fn talk_mistakes(turns: &[TurnRecord]) -> Option<BTreeMap<String, u32>> {
+    let mut made = BTreeMap::new();
+    let mut judged = false;
+    for t in turns.iter().filter(|t| !t.incomplete) {
+        judged |= !t.misrecognized;
+        for kind in mistake_kinds(t) {
+            *made.entry(kind).or_default() += 1;
+        }
+    }
+    judged.then_some(made)
+}
 
 /// The mistakes of a week's finished talks: how many talks, and the mistakes per kind.
 #[derive(Debug, Default)]
