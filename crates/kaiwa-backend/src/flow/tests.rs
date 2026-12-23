@@ -320,3 +320,34 @@ fn a_change_outside_a_turn_is_saved_on_request() {
     let kept = b.store.session_state(&t.id().unwrap()).unwrap();
     assert_eq!(kept.spent_secs, 42);
 }
+
+/// /LF613/: the summary names a stamp only for the talk that earns it.
+#[test]
+fn the_summary_brings_a_stamp_once() {
+    // The only talk at the konbini.
+    const KONBINI: &str = "n5-04-konbini";
+    let b = backend("flow-stamp");
+    let now = Moment::new(1_791_100_000, 120);
+    let mut l = b.store.learning().unwrap();
+    l.course = Default::default();
+    b.store.set_learning(&l).unwrap();
+
+    let play = |lang| {
+        let mut t = open(&b, KONBINI, now, Length::Full);
+        let recorded = finish(&b, &mut t, now).expect("recorded");
+        let (view, unread) = b.recorded_view(&recorded, t.session(), lang);
+        assert!(unread.is_none(), "{unread:?}");
+        view
+    };
+
+    assert!(play(crate::Lang::De)["stamp"].is_null(), "once is luck");
+    let second = play(crate::Lang::De);
+    assert_eq!(
+        second["stamp"],
+        serde_json::json!({ "place": "konbini", "name": "Konbini", "markup": "コンビニ" })
+    );
+    assert!(
+        play(crate::Lang::De)["stamp"].is_null(),
+        "only the first time"
+    );
+}

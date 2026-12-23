@@ -4,8 +4,7 @@ import "."
 /**
  * Input level (Kante 1.23, for Kontra): RMS as a bar, the peak as a tick, on a scale of
  * −rangeDb..0 dBFS with three zones: too quiet, good, too loud. The zone the peak is in
- * is named in words (its label bold and underlined) and in the read-out, so it never
- * hangs on colour; `clipped` lights the clip box with its word and a cross.
+ * is named in words (its label bold and underlined), so it never hangs on colour; `clipped` lights the clip box with its word and a cross.
  *
  *   peakDb, rmsDb   levels in dBFS (≤ 0; below −rangeDb is silence)
  *   clipped         the input clipped (the app holds it for a while)
@@ -67,7 +66,8 @@ Item {
         Text {
             id: valueText
             anchors.right: parent.right
-            text: meter.peakText + " · " + meter.zoneText
+            objectName: "levelValue"
+            text: meter.peakText
             color: KanteStyle.textColor
             font: KanteStyle.monoFont(KanteStyle.defaultFont.pointSize, true)
         }

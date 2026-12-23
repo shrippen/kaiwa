@@ -5,7 +5,6 @@ import org.kde.kirigami as Kirigami
 import Kante
 import org.shrippen.kaiwa
 import "leave.js" as Leave
-import "record.js" as Record
 import "lang.js" as Lang
 
 // One scenario as a conversation (M1): the character speaks with furigana, the learner
@@ -27,6 +26,8 @@ Kirigami.ScrollablePage {
     function t(de, en) { return Lang.pick(lang, de, en) }
     /** Back to the start page (finished, or to continue later). */
     signal done()
+    /** Back to the start page's tab, wherever the talk began. */
+    signal showToday()
     /** The learner wants the speech models: back to the tabs, on the settings. */
     signal showSettings()
     // Leaving the talk: the character does not go on speaking over the next page.
@@ -80,6 +81,14 @@ Kirigami.ScrollablePage {
         else
             page.done()
     }
+    // From the summary straight into the talk the path offers, on this page.
+    function nextTalk(scenario) {
+        conv.interrupt()
+        page.skipTaken = false
+        page.showSpeechHelp = false
+        page.flickable.contentY = page.flickable.originY - page.flickable.topMargin
+        conv.start(scenario)
+    }
     readonly property var goals: conv.goals.length > 0 ? JSON.parse(conv.goals) : []
     readonly property var summary: conv.summary.length > 0 ? JSON.parse(conv.summary) : null
     readonly property var recorded: conv.recorded.length > 0 ? JSON.parse(conv.recorded) : null
@@ -113,6 +122,13 @@ Kirigami.ScrollablePage {
 
     ColumnLayout {
         spacing: KanteStyle.unit(14)
+
+        TalkFollow {
+            view: page.flickable
+            lines: page.turnCount
+            // What went wrong stands above the summary and is seen first.
+            ending: !talkSummary.visible ? null : [noAnswer, notSaved, talkSummary].find(i => i.visible)
+        }
 
         // What the head has no room for: title, buttons, goals (TalkHead).
         Item {
@@ -322,6 +338,7 @@ Kirigami.ScrollablePage {
             text: conv.voiceNote
         }
         KanteCallout {
+            id: noAnswer
             Layout.fillWidth: true
             visible: conv.error.length > 0
             kind: KanteCallout.Kind.Danger
@@ -329,6 +346,7 @@ Kirigami.ScrollablePage {
             text: conv.error
         }
         KanteCallout {
+            id: notSaved
             Layout.fillWidth: true
             visible: conv.notice.length > 0
             kind: KanteCallout.Kind.Danger
@@ -424,101 +442,23 @@ Kirigami.ScrollablePage {
             }
         }
 
-        // ── Summary (/LF310/) ──
-        ColumnLayout {
+        // ── Summary (/LF310/, /LF608/) ──
+        TalkSummary {
+            id: talkSummary
             visible: conv.finished && page.summary !== null
             Layout.fillWidth: true
-            spacing: KanteStyle.unit(10)
-            KanteHeading { text: page.t("Bilanz", "Summary"); level: 2 }
-            // V-05: the marks of the talk above stay possible and correct the saved talk.
-            Text {
-                Layout.fillWidth: true
-                visible: Record.hint(page.recorded) !== "none"
-                text: Record.hint(page.recorded) === "kept"
-                    ? page.t("Markiert, die Aufzeichnung bleibt.", "Marked; the record stays.")
-                    : page.t("„Falsch erkannt“ und „Widersprechen“ oben korrigieren das gespeicherte Gespräch.", "“Misheard” and “Dispute” above correct the saved talk.")
-                color: KanteStyle.mutedTextColor
-                font: KanteStyle.smallFont
-                wrapMode: Text.Wrap
-            }
-            RowLayout {
-                spacing: KanteStyle.unit(28)
-                KanteKpi { label: page.t("Ziele", "Goals"); value: page.summary ? page.summary.goalsMet + " / " + page.summary.goalsTotal : "" }
-                KanteKpi { label: page.t("Gesprochen", "Spoken"); value: page.summary ? String(page.summary.spoken) : "" }
-                KanteKpi { label: page.t("Getippt", "Typed"); value: page.summary ? String(page.summary.typed) : "" }
-                KanteKpi { label: page.t("Hilfen", "Helps"); value: page.summary ? String(page.summary.helps) : "" }
-            }
-            Repeater {
-                model: page.summary ? page.summary.top : []
-                delegate: KanteHintCard {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    compact: true
-                    tier: modelData.tier === "red" ? KanteHintCard.Tier.Red
-                        : modelData.tier === "yellow" ? KanteHintCard.Tier.Yellow
-                        : modelData.tier === "blue" ? KanteHintCard.Tier.Blue : KanteHintCard.Tier.None
-                    tierText: modelData.tierText
-                    meta: modelData.meta
-                    titleItem: KanteDiffText { parts: modelData.parts }
-                }
-            }
-            Text {
-                Layout.fillWidth: true
-                visible: page.summary && page.summary.review.length > 0
-                text: page.t("In die Wiederholung: ", "Into the review: ") + (page.summary ? page.summary.review.join(" · ") : "")
-                color: KanteStyle.mutedTextColor
-                font: KanteStyle.defaultFont
-                wrapMode: Text.Wrap
-            }
-            // What the session did for the learning model (/LF310/, /LF603/; XP only with
-            // gamification, /LF605/).
-            RowLayout {
-                visible: page.recorded !== null
-                spacing: KanteStyle.unit(28)
-                KanteKpi { label: page.t("Minuten", "Minutes"); value: page.recorded ? String(page.recorded.minutes) : "" }
-                KanteKpi { label: page.t("Neu zum Wiederholen", "New to review"); value: page.recorded ? String(page.recorded.newItems) : "" }
-                KanteKpi {
-                    visible: Record.hasXp(page.recorded)
-                    label: "XP"
-                    value: Record.hasXp(page.recorded) ? String(page.recorded.xp) : ""
-                }
-            }
-            Repeater {
-                model: page.recorded ? page.recorded.xpWhy : []
-                delegate: Text {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    text: modelData
-                    color: KanteStyle.mutedTextColor
-                    font: KanteStyle.smallFont
-                    wrapMode: Text.Wrap
-                }
-            }
-            Text {
-                Layout.fillWidth: true
-                visible: page.recorded !== null && !!page.recorded.change
-                text: page.recorded && page.recorded.change ? page.recorded.change : ""
-                color: KanteStyle.textColor
-                font: KanteStyle.defaultFont
-                wrapMode: Text.Wrap
-            }
-            Text {
-                Layout.fillWidth: true
-                visible: page.recorded !== null && page.recorded.scenarioDone === true
-                text: page.t("Dieses Gespräch ist auf dem Lernpfad erledigt.", "This talk is done on the learning path.")
-                color: KanteStyle.textColor
-                font: KanteStyle.defaultFont
-                wrapMode: Text.Wrap
-            }
-            KanteButton {
-                text: page.t("Fertig", "Done")
-                emphasis: KanteButton.Emphasis.Primary
-                onClicked: page.done()
-            }
+            conv: conv
+            summary: page.summary
+            recorded: page.recorded
+            lang: page.lang
+            onNextTalk: function (scenario) { page.nextTalk(scenario) }
+            onToToday: { page.showToday(); page.done() }
         }
     }
 
     footer: ConversationBar {
+        // Nothing is said after the end: the summary gets the room.
+        visible: !conv.finished
         session: conv
         lang: page.lang
         keysTaken: leaveDialog.visible || grammarDialog.visible || wordPopup.visible

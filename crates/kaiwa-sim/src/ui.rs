@@ -19,7 +19,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "lena_retention" => retention(),
         "hinnerk_gamification_off" => gamification_off(root),
         "mara_day_sentence" => day_sentence(),
-        "mara_review_round" | "mara_words" => crate::round::check(id, root),
+        "mara_review_figure" | "mara_review_round" | "mara_words" => crate::round::check(id, root),
         "hinnerk_a11y_names" => a11y_names(root),
         "hinnerk_targets" => targets(root),
         "theo_keyboard" => keyboard(root),
@@ -29,6 +29,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "hinnerk_plain_words" => plain_words(root),
         _ => {
             return crate::offers::check(id)
+                .or_else(|| crate::ending::check(id))
                 .or_else(|| crate::cheer::check(id))
                 .or_else(|| crate::faces::check(id, root));
         }

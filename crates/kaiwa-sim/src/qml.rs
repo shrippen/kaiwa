@@ -34,12 +34,15 @@ const TESTS: &[(&str, &[&str])] = &[
         "hinnerk_gamification_off",
         &["tst_start.qml", "tst_starthero.qml", "tst_profile.qml"],
     ),
+    ("mara_review_figure", &["tst_review.qml"]),
     ("mara_review_round", &["tst_review.qml"]),
     ("mara_words", &["tst_words.qml"]),
     ("mara_day_sentence", &["tst_start.qml", "tst_starthero.qml"]),
     ("mara_week_chart", &["tst_start.qml"]),
     ("mara_week_review", &["tst_start.qml"]),
     ("mara_surprise", &["tst_start.qml"]),
+    ("mara_look_back", &["tst_summary.qml"]),
+    ("mara_stamps", &["tst_profile.qml", "tst_summary.qml"]),
 ];
 
 /// A test file ends or hangs: the longest it may take.

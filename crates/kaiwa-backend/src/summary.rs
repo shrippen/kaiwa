@@ -1,12 +1,12 @@
 //! The summary page of a finished talk: what the end of the session did, in words
-//! (/LF310/, /LF603/, /LF605/).
+//! (/LF310/, /LF603/, /LF605/), and the look back at what went well (/LF608/).
 
 use kaiwa_core::Lang;
 use kaiwa_core::feedback::{Shown, kind_word, severity_word};
-use kaiwa_core::{Session, Summary};
+use kaiwa_core::{Session, Summary, lookback, recap};
 use serde_json::{Value, json};
 
-use crate::{Backend, Recorded};
+use crate::{Backend, Recorded, lookup};
 
 /// One correction as the pages show it.
 pub fn shown_view(s: &Shown, lang: Lang) -> Value {
@@ -62,13 +62,67 @@ pub fn summary_view(s: &Session, lang: Lang) -> Value {
     })
 }
 
+/// The learner's sentences that worked without help, with furigana as the transcript has them.
+fn unaided_view(s: &Session) -> Vec<Value> {
+    lookback::unaided(s.turns())
+        .iter()
+        .map(|t| {
+            let line = if t.markup.is_empty() {
+                lookup::own_line(&t.learner)
+            } else {
+                lookup::line(&t.markup)
+            };
+            json!({ "text": t.learner, "segments": line["segments"] })
+        })
+        .collect()
+}
+
 impl Backend {
+    /// Today's daily goal for the lantern at the end of a talk; null with gamification off (/LF605/).
+    fn goal_view(&self) -> anyhow::Result<Value> {
+        let p = self.store.profile()?;
+        if !p.gamification {
+            return Ok(Value::Null);
+        }
+
+        let goal = crate::week::goal(&p, &self.opened_today(crate::now())?);
+        Ok(json!({
+            "spoken": goal.spoken,
+            "value": goal.value,
+            "met": goal.met,
+            "streak": goal.streak,
+            "fraction": goal.fraction,
+        }))
+    }
+
+    /// The talk the path offers now; `None` when the path is played through.
+    fn next_on_path(&self) -> anyhow::Result<Option<String>> {
+        let course = self.store.learning()?.course;
+        Ok(self.curriculum.next_scenario(&course))
+    }
+
     /// The summary of a recorded talk, and why the profile could not be read if it could not:
     /// the page then shows the summary with the defaults and says so.
     pub fn recorded_view(&self, r: &Recorded, s: &Session, lang: Lang) -> (Value, Option<String>) {
         let profile = self.profile();
         let unread = profile.as_ref().err().map(|e| e.to_string());
         let gamification = profile.map(|p| p.gamification).unwrap_or(true);
+
+        // A stamp only for the talk that just became done (/LF613/).
+        let stamp = (gamification && r.scenario_done)
+            .then(|| crate::stamps::earned(self, &s.scenario.id, lang));
+        let (stamp, no_stamp) = match stamp.transpose() {
+            Ok(stamp) => (stamp, None),
+            Err(e) => (None, Some(e.to_string())),
+        };
+        let (goal, no_goal) = match self.goal_view() {
+            Ok(goal) => (goal, None),
+            Err(e) => (Value::Null, Some(e.to_string())),
+        };
+        let (next, no_next) = match self.next_on_path() {
+            Ok(next) => (next, None),
+            Err(e) => (None, Some(e.to_string())),
+        };
         let change = r.change.as_ref().map(|c| c.words(lang));
         let view = json!({
             "xp": if gamification { Some(r.xp) } else { None },
@@ -76,9 +130,14 @@ impl Backend {
             "change": change,
             "newItems": r.new_items,
             "scenarioDone": r.scenario_done,
+            "stamp": stamp,
             "minutes": r.day.speaking_secs / 60,
+            "unaided": unaided_view(s),
+            "farewell": recap::farewell(s.scenario.register),
+            "goal": goal,
+            "next": next,
         });
-        (view, unread)
+        (view, unread.or(no_stamp).or(no_goal).or(no_next))
     }
 }
 
@@ -88,6 +147,7 @@ mod tests {
 
     use super::*;
     use crate::TempBackend;
+    use kaiwa_core::recap;
 
     const XP: u32 = 40;
 
@@ -197,6 +257,42 @@ mod tests {
                 .take(2)
                 .all(|g| g["done"] == true)
         );
+    }
+
+    /// /LF608/: the sentences that worked, the goodbye and the goal, for the look back.
+    #[test]
+    fn the_look_back_has_sentences_goodbye_and_goal() {
+        // The demo's recorded tutor understands this line.
+        let b = TempBackend::new("summary-lookback", true).unwrap();
+        let scenario = b.scenarios["n5-02-jikoshoukai"].clone();
+        let mut s = b.new_talk(scenario).unwrap().0;
+        let said = "マラです。よろしくおねがいします。";
+        s.turn(said, kaiwa_core::Input::Spoken).unwrap();
+        let now = crate::now();
+        let rec = DayRecord {
+            speaking_secs: 200,
+            ..Default::default()
+        };
+        b.store.put_day(now.day(), &rec).unwrap();
+
+        let (view, _) = b.recorded_view(&recorded(), &s, Lang::De);
+
+        assert_eq!(view["unaided"][0]["text"], said);
+        assert!(view["unaided"][0]["segments"].as_array().unwrap().len() > 1);
+        assert_eq!(view["farewell"], recap::farewell(s.scenario.register));
+        let goal = &view["goal"];
+        assert_eq!(goal["spoken"], 3, "{goal}");
+        assert_eq!(goal["value"], 5);
+        assert_eq!(goal["met"], false);
+        let today = crate::views::today(&b, now).unwrap();
+        assert_eq!(goal["streak"], today["streakDays"]);
+        assert_eq!(goal["fraction"], today["goalFraction"]);
+        assert_eq!(view["next"], today["next"]["id"]);
+
+        b.store.update_profile(|p| p.gamification = false).unwrap();
+        let (view, _) = b.recorded_view(&recorded(), &s, Lang::De);
+        assert!(view["goal"].is_null());
+        assert_eq!(view["unaided"][0]["text"], said);
     }
 
     #[test]

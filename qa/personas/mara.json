@@ -328,6 +328,20 @@
           "assert": "Die Startseite bietet höchstens einmal am Tag, solange das Tagesziel offen ist, „Jemand spricht dich an · 2 min“ an, ohne die Figur zu nennen und nur mit einem Szenario aus Einheiten, die schon dran waren; „Antworten“ startet ein kurzes Gespräch und braucht das Angebot für den Tag auf; ohne erledigte Einheit gibt es keins."
         },
         {
+          "id": "mara_look_back",
+          "requirements": [
+            "/LF608/"
+          ],
+          "assert": "Am Ende eines Gesprächs stehen bis zu drei eigene Sätze, die ohne Hilfe gelangen, ein Abschied der Figur in ihrem Register (einmal gesprochen, stumm nur zu lesen) und das Tagesziel als Balken, der sich einmal füllt, mit der Laterne des Tages, die beim erreichten Ziel aufleuchtet, bei reduzierter Bewegung sofort; von dort geht es ins nächste Gespräch oder zurück zu Heute. Ohne Gamification kein Tagesziel."
+        },
+        {
+          "id": "mara_stamps",
+          "requirements": [
+            "/LF613/"
+          ],
+          "assert": "Sind alle Gespräche an einem Ort erledigt, kommt der Stempel einmal in der Zusammenfassung herunter; das Profil zeigt alle Orte, erhaltene Stempel in roter Tinte, die anderen blass mit der Zahl der erledigten Gespräche. Ohne Gamification keine Stempel."
+        },
+        {
           "id": "mara_word_lookup",
           "requirements": [
             "/LF110/",
@@ -519,6 +533,13 @@
             "/LF230/"
           ],
           "assert": "Während einer Wiederholungsrunde steht „3 von 7“ über einem Fortschrittsbalken; die Zahlen kommen vom Backend und ändern sich nicht, solange sie antwortet. Am Ende zeigt die Seite „Geschafft“ und „6 von 7 ohne Hilfe gewusst“ (richtig, also ohne Tipp und ohne „Mit Mühe“) mit zwei Wegen weiter („Zurück zu Heute“, „Gespräch starten“); das Verlassen des Ergebnisses beendet die Runde, eine Runde unterwegs bleibt. Eine Runde zu einer Einheit zählt nur die Antworten dieser Einheit."
+        },
+        {
+          "id": "mara_review_figure",
+          "requirements": [
+            "/LF230/"
+          ],
+          "assert": "Ein Mini-Gespräch der Wiederholung zeigt die Figur an ihrem Ort, mit Name und Rolle: die des Gesprächs, aus dem der Eintrag stammt, auch wenn die Einheit mehrere Gespräche hat. Ein Eintrag ohne gemerktes Gespräch richtet sich nach seiner Einheit, wenn sie genau eines hat; sonst wird keine Figur geraten. Ein einfaches Wort nennt die Figur mit kleinem Porträt. Nach der Antwort steht die Figur der beantworteten Karte neben dem Ergebnis, nach einer richtigen freut sie sich, nach einer falschen bleibt sie freundlich."
         },
         {
           "id": "mara_words",

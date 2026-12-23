@@ -133,6 +133,7 @@ Kirigami.ApplicationWindow {
                 }
             }
             onShowSettings: tabs.currentIndex = root.views.indexOf("settings")
+            onShowToday: tabs.currentIndex = root.views.indexOf("start")
         }
     }
 
