@@ -22,6 +22,12 @@ QQC2.ScrollView {
 
     readonly property var today: kaiwa.today.length > 0 ? JSON.parse(kaiwa.today) : ({})
     readonly property bool compact: applicationWindow().compact
+
+    // Other pages use the voice too: what they could not say is no news here.
+    onVisibleChanged: {
+        hero.asked = false
+        dayCards.asked = false
+    }
     contentWidth: availableWidth
 
     ColumnLayout {
@@ -110,6 +116,7 @@ QQC2.ScrollView {
 
         // The next talk, in its place (/LF607/).
         StartHero {
+            id: hero
             Layout.fillWidth: true
             kaiwa: page.kaiwa
             hearing: page.hearing
@@ -119,6 +126,8 @@ QQC2.ScrollView {
             pageHeight: page.height
             scrolled: page.contentItem.contentY
             onGo: page.talk(page.today.next.id, false)
+            // The note why nothing is heard shows at the last "Listen" only.
+            onAskedChanged: if (asked) { dayCards.asked = false }
         }
 
         GridLayout {
@@ -163,7 +172,8 @@ QQC2.ScrollView {
                             Layout.fillWidth: true
                             spacing: KanteStyle.unit(16)
                             // A letter: paper, fold and stamp.
-                            PixelSprite {
+                            KantePixelSprite {
+                                objectName: "letter"
                                 rows: ["ffpppppppppppppf",
                                        "pffpppppppppppff",
                                        "pppffpppppppffpp",
@@ -173,7 +183,9 @@ QQC2.ScrollView {
                                        "ppppppppppppsspp",
                                        "ppppppppppppsspp",
                                        "pppppppppppppppp"]
-                                colors: ({ p: KanteStyle.textColor, f: KanteStyle.mutedTextColor, s: KanteStyle.negativeTextColor })
+                                // Paper is the lighter of page and text, whatever the style.
+                                readonly property bool lightPage: KanteStyle.backgroundColor.hslLightness > KanteStyle.textColor.hslLightness
+                                colors: ({ p: lightPage ? KanteStyle.backgroundColor : KanteStyle.textColor, f: KanteStyle.mutedTextColor, s: KanteStyle.negativeTextColor })
                             }
                             QQC2.Label {
                                 Layout.fillWidth: true
@@ -182,8 +194,10 @@ QQC2.ScrollView {
                                 color: KanteStyle.textColor
                                 text: page.today.refresher
                                     ? page.t("Eine kurze Auffrischung mit höchstens zehn Wörtern, dann geht es weiter. Was sonst fällig war, kommt in den nächsten Tagen.", "A short refresher of at most ten words, then on we go. What else was due comes over the next days.")
-                                    : page.t(page.today.due + " Wörter und Wendungen sind fällig, etwa " + page.today.reviewMinutes + " Minuten.",
-                                             page.today.due + " words and phrases are due, about " + page.today.reviewMinutes + " minutes.")
+                                    : (page.today.due === 1
+                                        ? page.t("1 Wort oder Wendung ist fällig, etwa ", "1 word or phrase is due, about ")
+                                        : page.t(page.today.due + " Wörter und Wendungen sind fällig, etwa ", page.today.due + " words and phrases are due, about "))
+                                        + Lang.minutes(page.kaiwa.lang, page.today.reviewMinutes) + "."
                             }
                         }
                         KanteButton {
@@ -201,6 +215,7 @@ QQC2.ScrollView {
                     kaiwa: page.kaiwa
                     hearing: page.hearing
                     info: page.today.cards || undefined
+                    onAskedChanged: if (asked) { hero.asked = false }
                 }
 
                 // Free talk on a topic (/LF116/), outside the path, at the learner's difficulty.

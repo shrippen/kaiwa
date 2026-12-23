@@ -153,7 +153,7 @@ Oberflächen:
 | /LF215/ | S | Starke Unterforderung (z. B. Erfolg ≥ 95 % über drei Sitzungen) führt zum **Angebot**, Einheiten zu überspringen (Duolingo „Jump ahead“). Die Sitzungen mit hohem Erfolg sind die Prüfung; ein eigenes Prüfgespräch gibt es nicht (U-04). | Herkunftssprecher und falsche Anfänger nicht langweilen (Emi). |
 | /LF220/ | M | Das **Curriculum** ist ein Graph aus Einheiten. Jede Einheit hat Kann-Beschreibungen, Grammatikpunkte, Kernwortschatz und Szenarien. Für 1.0 gilt N5 und N4 (orientiert an JLPT und JF-Standard A1–A2). | Klarer Pfad wie bei Duolingo, offen genug für Adaptivität. |
 | /LF221/ | M | Inhalte (Szenarien, Beispielsätze, Erklärungen) werden **geprüft**: automatisch (Niveau-Check gegen das Wörterbuch, Grammatik-Lint) und vor dem Release durch Muttersprachler-Review pro Einheit. | KI-erzeugte Inhalte enthalten Fehler. |
-| /LF230/ | M | **Wiederholung (SRS)** für Wörter, Wendungen und Grammatikmuster aus Gesprächen, Fehlern und /LF112/. Die Wiederholung findet als Mini-Gespräch oder als Nachsprechen statt, nicht als Karteikarte. Planung nach FSRS. | Langfristiges Behalten, das Sprechen bleibt im Mittelpunkt. |
+| /LF230/ | M | **Wiederholung (SRS)** für Wörter, Wendungen und Grammatikmuster aus Gesprächen, Fehlern und /LF112/. Die Wiederholung findet als Mini-Gespräch oder als Nachsprechen statt, nicht als Karteikarte. Planung nach FSRS. Was fällig ist, liegt auf der Startseite als Brief „Post für dich“. | Langfristiges Behalten, das Sprechen bleibt im Mittelpunkt. |
 | /LF231/ | S | Wer eine Pause einlegt (≥ 7 Tage), steigt mit einer **Auffrischung** wieder ein, statt mit einem Berg fälliger Wiederholungen. | Wiedereinstieg ohne Frust. |
 
 ### 4.3 Verbesserungsvorschläge
@@ -195,7 +195,7 @@ Oberflächen:
 | ID | Prio | Anforderung | Begründung |
 |---|---|---|---|
 | /LF600/ | M | **Lernpfad** mit Einheiten, Szenarien und Wiederholungsknoten als „Dein Viertel“: jede Einheit ein Haus an einem Weg, das gewählte Haus in einer Leiste unten. Erledigtes, Aktuelles und Gesperrtes ist erkennbar, und zwar nie nur über die Farbe. *Entwurf N3, 22.12.2026.* | Orientierung wie bei Duolingo. |
-| /LF601/ | M | **Tagesziel** in Minuten Sprechzeit, selbst wählbar (Standard 5 min). | Kleine, machbare Ziele. Entscheidung V-03, 13.11.2026: nur Minuten; ein Ziel in Szenarien belohnt kurze Gespräche. |
+| /LF601/ | M | **Tagesziel** in Minuten Sprechzeit, selbst wählbar (Standard 5 min). Die Startseite zeigt die Woche als Laternen, eine je Tag, die leuchtet, wenn dessen Ziel geschafft ist. | Kleine, machbare Ziele. Entscheidung V-03, 13.11.2026: nur Minuten; ein Ziel in Szenarien belohnt kurze Gespräche. |
 | /LF602/ | M | **Serie** (Tage mit erreichtem Tagesziel), mit Freeze (zwei pro Monat, automatisch) und Pausenmodus (Urlaub, Krankheit). | Motivation ohne Erpressung. |
 | /LF603/ | S | **XP** für Sprechzeit, erreichte Ziele und Wiederholungen. Getippte Züge zählen weniger, Einwort-Antworten und wiederholte Floskeln zählen nicht voll. | Anreize, die Sprechen belohnen und nicht das Ausnutzen (Jonas). |
 | /LF604/ | S | **Wochenrückblick**: Sprechzeit, neue Wörter, Fortschritt pro Fähigkeit. | Fortschritt sichtbar machen. |
@@ -383,3 +383,4 @@ Die Personas in [`qa/personas/`](../qa/personas/) sind **ausführbare Spezifikat
 | 0.4 | 2026-12-21 | Polish-Runde, Skizzen 21.12.2026: /LF118/, /LF119/, /LF123/, /LF124/, /LF607/ bis /LF609/, /LF611/ |
 | 0.5 | 2026-12-22 | /LF612/ Wochenrückblick (Skizzen 21.12.2026, F-4) |
 | 0.6 | 2026-12-22 | /LF118/ lebende Pixelporträts mit bewegtem Mund; /LF119/ Ortsbild im Kopf der Gesprächsseite |
+| 0.7 | 2026-12-23 | /LF230/, /LF601/, /LF607/ Startseite (Entwurf N2): Ort und Figur oben, Laternen der Woche, „Post für dich“ |

@@ -85,17 +85,6 @@ KantePictureTile {
             Accessible.ignored: true
         }
     }
-    // Where the place has no pixel picture: its flat image.
-    Image {
-        objectName: "houseImage"
-        anchors.fill: parent
-        visible: !!picture.item && !picture.item.known
-        source: visible && house.unit.place ? "qrc:/kaiwa/places/" + house.unit.place + ".svg" : ""
-        sourceSize.width: width
-        fillMode: Image.PreserveAspectFit
-        Accessible.ignored: true
-    }
-
     // About 25 frames a second, only while the picture may move.
     Timer {
         interval: 40

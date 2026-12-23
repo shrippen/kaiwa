@@ -85,6 +85,8 @@ Kirigami.ApplicationWindow {
     readonly property int styleKind: arg("--kind", "") !== "" ? Number(arg("--kind", "0")) : (profile.style || 0)
     Binding { target: KanteStyle; property: "kind"; value: root.styleKind }
     Binding { target: KanteStyle; property: "preferDark"; value: root.arg("--light", "0") !== "1" }
+    // Pixel stairs instead of the cut, as the pictures are drawn.
+    Binding { target: KanteStyle; property: "corners"; value: KanteStyle.Corners.Stepped }
 
     readonly property string shot: arg("--shot", "")
     readonly property var views: ["start", "path", "review", "words", "profile", "settings"]
@@ -97,6 +99,8 @@ Kirigami.ApplicationWindow {
     Hearing {
         id: hearing
     }
+    // As `app`: a page has a property of that name, and `hearing: hearing` can mean the page's own.
+    readonly property var voice: hearing
     Timer {
         interval: 60000
         running: true
@@ -209,7 +213,7 @@ Kirigami.ApplicationWindow {
                 asynchronous: tabs.currentIndex !== 0
                 sourceComponent: StartPage {
                     kaiwa: root.app
-                    hearing: hearing
+                    hearing: root.voice
                     onTalk: function (scenario, resume) { root.talk(scenario, resume) }
                     onShowTab: function (view) { kaiwa.openReview(""); tabs.currentIndex = root.views.indexOf(view) }
                     onPlace: root.place()
@@ -229,7 +233,7 @@ Kirigami.ApplicationWindow {
                 asynchronous: tabs.currentIndex !== 2
                 sourceComponent: ReviewPage {
                     kaiwa: root.app
-                    hearing: hearing
+                    hearing: root.voice
                     onShowTab: function (view) { tabs.currentIndex = root.views.indexOf(view) }
                     onStartTalk: function (scenario) { root.talk(scenario, false) }
                 }
@@ -239,7 +243,7 @@ Kirigami.ApplicationWindow {
                 asynchronous: tabs.currentIndex !== 3
                 sourceComponent: WordsPage {
                     kaiwa: root.app
-                    hearing: hearing
+                    hearing: root.voice
                     onReviewStarted: tabs.currentIndex = root.views.indexOf("review")
                 }
             }

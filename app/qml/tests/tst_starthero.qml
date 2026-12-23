@@ -28,6 +28,9 @@ Item {
                 met: [true, true, false, false, false, false, false], today: 2 },
         cards: { waiting: waiting }
     })
+    readonly property var sentence: ({
+        markup: "お願いします。", meaning: "Bitte.", voice: "jf_a", from: "next", unit: "N5-03"
+    })
 
     TestCase {
         name: "StartHero"
@@ -110,6 +113,20 @@ Item {
             compare(note.text, "Die Stimme fehlt.")
         }
 
+        function test_the_note_shows_only_where_listen_was_pressed_last() {
+            const p = page(Object.assign({}, view, { cards: { waiting: waiting, sentence: sentence } }))
+            const atHero = find(p, "heroNote")
+            const atCard = find(p, "sentenceNote")
+            shared.note = "Die Stimme fehlt."
+            verify(!atHero.visible && !atCard.visible, "nobody asked")
+            find(p, "heroListen").clicked()
+            verify(atHero.visible && !atCard.visible, "asked at the hero")
+            find(p, "sentenceListen").clicked()
+            verify(!atHero.visible && atCard.visible, "asked at the card")
+            find(p, "heroListen").clicked()
+            verify(atHero.visible && !atCard.visible, "asked at the hero again")
+        }
+
         function test_the_picture_is_whole_data() {
             return [{ tag: "wide", width: 1000, height: 700, beside: true },
                     { tag: "large", width: 1400, height: 900, beside: true },
@@ -188,8 +205,20 @@ Item {
             compare(days.map(d => d.font.bold), [false, false, true, false, false, false, false])
             const t = texts(p)
             verify(t.indexOf("Deine Laternen") >= 0, t.join("|"))
-            verify(t.indexOf("Leuchtet: 5 Minuten gesprochen. Heute: 2 von 5 Minuten gesprochen.") >= 0, t.join("|"))
+            verify(t.indexOf("Leuchtet, wenn das Tagesziel geschafft ist. Heute: 2 von 5 Minuten.") >= 0, t.join("|"))
             verify(t.indexOf("Tagesziel") >= 0)
+            p.kaiwa.lang = "en"
+            verify(texts(p).indexOf("Lights up when the daily goal is met. Today: 2 of 5 minutes.") >= 0, texts(p).join("|"))
+        }
+
+        function test_one_minute_is_singular() {
+            const one = Object.assign({}, view, {
+                week: Object.assign({}, view.week, { minutes: [1, 0, 0, 0, 0, 0, 0] }) })
+            const p = page(one)
+            const lantern = Tree.findAll(p, n => n.objectName === "lantern")[0]
+            compare(lantern.Accessible.name, "Mo: 1 Minute, Ziel erreicht")
+            p.kaiwa.lang = "en"
+            compare(lantern.Accessible.name, "Mo: 1 minute, goal met")
         }
 
         function test_the_lanterns_hang_apart() {
@@ -213,6 +242,45 @@ Item {
             p.showTab.connect(tab => tabs.push(tab))
             find(p, "mailOpen").clicked()
             compare(tabs, ["review"])
+        }
+
+        // Paper is the lighter of page and text in every style. The app always prefers dark; the
+        // platform's theme here is light, so System and Kante Light have a light page.
+        function test_the_letter_is_paper_in_every_style_data() {
+            return [{ tag: "system", kind: KanteStyle.Kind.System, dark: true },
+                    { tag: "kante light", kind: KanteStyle.Kind.KanteLight, dark: true },
+                    { tag: "kante", kind: KanteStyle.Kind.Kante, dark: true },
+                    { tag: "kante, light colours", kind: KanteStyle.Kind.Kante, dark: false }]
+        }
+        function test_the_letter_is_paper_in_every_style(data) {
+            const letter = find(page(view), "letter")
+            const kind = KanteStyle.kind
+            const dark = KanteStyle.preferDark
+            KanteStyle.kind = data.kind
+            KanteStyle.preferDark = data.dark
+            const paper = letter.colors.p.hslLightness
+            KanteStyle.kind = kind
+            KanteStyle.preferDark = dark
+            verify(paper > 0.7, "paper " + paper)
+        }
+
+        function test_one_due_is_singular() {
+            const p = page(Object.assign({}, view, { due: 1, reviewMinutes: 1 }))
+            verify(texts(p).indexOf("1 Wort oder Wendung ist fällig, etwa 1 Minute.") >= 0, texts(p).join("|"))
+            p.kaiwa.lang = "en"
+            verify(texts(p).indexOf("1 word or phrase is due, about 1 minute.") >= 0, texts(p).join("|"))
+            const two = page(Object.assign({}, view, { due: 2, reviewMinutes: 1 }))
+            verify(texts(two).indexOf("2 Wörter und Wendungen sind fällig, etwa 1 Minute.") >= 0, texts(two).join("|"))
+        }
+
+        // Words and review share the voice: what fails there says nothing here.
+        function test_leaving_the_page_forgets_who_asked() {
+            const p = page(view)
+            find(p, "heroListen").clicked()
+            p.visible = false
+            shared.note = "Die Stimme fehlt."
+            p.visible = true
+            verify(!find(p, "heroNote").visible)
         }
 
         function test_after_a_break_the_mail_welcomes_back() {

@@ -1,16 +1,14 @@
 //! The learning path as a neighbourhood (/LF600/, /LF119/), checked on the backend's view.
 
-use std::path::Path;
-
 use anyhow::Result;
 use kaiwa_backend::{Backend, views};
 
 use crate::profile::temp_dir;
 
 /// /LF600/, /LF119/: each level has its header and progress, every locked unit names its
-/// condition, and every unit names the face of its next talk and a place whose image is in the
-/// app's assets.
-pub(crate) fn check(root: &Path) -> Result<Option<String>> {
+/// condition, and every unit names the face and the place of its next talk. That the place is
+/// drawn is checked in the app's tests.
+pub(crate) fn check() -> Result<Option<String>> {
     let dir = temp_dir("path-way");
     let b = Backend::open_at(dir.join("mara.kaiwa"), false)?;
     let levels = views::path(&b)?;
@@ -21,11 +19,8 @@ pub(crate) fn check(root: &Path) -> Result<Option<String>> {
             if u["state"] == "locked" && u["note"].as_str().is_none_or(str::is_empty) {
                 return Ok(Some(format!("{id}: locked without a condition")));
             }
-            let (Some(place), Some(_)) = (u["place"].as_str(), u["face"].as_str()) else {
+            if u["place"].as_str().is_none() || u["face"].as_str().is_none() {
                 return Ok(Some(format!("{id}: no place or face")));
-            };
-            if !root.join(format!("app/assets/places/{place}.svg")).exists() {
-                return Ok(Some(format!("{id}: no image for {place}")));
             }
         }
         let header = level["header"].as_str().unwrap_or_default();
