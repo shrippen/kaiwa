@@ -17,8 +17,9 @@ use serde_json::{Value, json};
 use crate::Backend;
 use crate::merge::MergeError;
 
-/// The shape of a journal file; a device that reads a higher one refuses it (ADR-010).
-const FORMAT: u64 = 1;
+/// The shape of a journal file; a device that reads a higher one refuses it (ADR-010). 2: no
+/// knob for offered help (/LF114/); a lower one is brought up to date as it is read.
+const FORMAT: u64 = 2;
 
 /// How a device that does not sync yet takes part; the learner says it once (ADR-010).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -357,7 +358,11 @@ fn read(place: &dyn Remote, name: &str, passphrase: &str) -> Result<Vec<Value>, 
     if format > FORMAT {
         return Err(SyncError::Newer(name.into()));
     }
-    file["events"].as_array().cloned().ok_or_else(broken)
+    let mut events = file["events"].as_array().cloned().ok_or_else(broken)?;
+    if format < FORMAT {
+        kaiwa_store::upgrade_events(&mut events);
+    }
+    Ok(events)
 }
 
 #[cfg(test)]
@@ -368,6 +373,7 @@ mod tests {
 
     use super::*;
     use crate::TempBackend;
+    use crate::flow::{Length, Talk};
 
     const T0: Moment = Moment {
         unix: 1_791_100_000,
@@ -416,6 +422,64 @@ mod tests {
             }
         );
         assert_eq!(pc.store.day(T0.day()).unwrap().reviews_done, 1);
+    }
+
+    /// Puts the knob of format 1 back into every difficulty, as an older Kaiwa stored it.
+    fn put_knob(v: &mut Value) {
+        if let Some(steps) = v.get_mut("steps").and_then(Value::as_object_mut) {
+            steps.insert("help".into(), json!(1));
+        }
+        match v {
+            Value::Array(all) => all.iter_mut().for_each(put_knob),
+            Value::Object(fields) => fields.values_mut().for_each(put_knob),
+            _ => {}
+        }
+    }
+
+    /// Rewrites every file in `place` as format 1 had it.
+    fn age(place: &Memory) {
+        for name in place.list().unwrap() {
+            let plain = kaiwa_sync::open(&place.get(&name).unwrap(), PASS, &name).unwrap();
+            let mut file: Value = serde_json::from_slice(&plain).unwrap();
+            put_knob(&mut file);
+            file["format"] = json!(1);
+            for e in file["events"].as_array_mut().unwrap() {
+                if e["body"]["kind"] == "base" {
+                    e["body"]["state"]["schema"] = json!("kaiwa-export/6");
+                }
+            }
+            let sealed = kaiwa_sync::seal(&serde_json::to_vec(&file).unwrap(), PASS).unwrap();
+            place.put(&name, &sealed).unwrap();
+        }
+    }
+
+    /// Both devices were updated and find the other's file from before: neither may stop
+    /// there, or no file is ever written again.
+    #[test]
+    fn files_from_before_an_update_are_still_taken() {
+        let begin = |b: &Backend| {
+            Talk::begin(b, "n5-02-jikoshoukai", T0, Length::Short).unwrap();
+        };
+        let place = Memory::default();
+        let (pc, phone) = (with_card("old-pc"), backend("old-phone"));
+        pc.sync_with(&place, PASS, Start::Here, T0).unwrap();
+        phone.sync_with(&place, PASS, Start::Join, T0).unwrap();
+        begin(&pc);
+        begin(&phone);
+        pc.sync_with(&place, PASS, Start::Here, T0).unwrap();
+        phone.sync_with(&place, PASS, Start::Join, T0).unwrap();
+        age(&place);
+
+        assert!(pc.sync_with(&place, PASS, Start::Here, T0).unwrap().taken > 0);
+        age(&place);
+        phone.sync_with(&place, PASS, Start::Join, T0).unwrap();
+        age(&place);
+        let joining = backend("old-joining");
+        joining.sync_with(&place, PASS, Start::Join, T0).unwrap();
+        assert_eq!(
+            joining.journal().unwrap().len(),
+            phone.journal().unwrap().len()
+        );
     }
 
     #[test]

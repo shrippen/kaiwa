@@ -29,20 +29,17 @@ pub enum Knob {
     Furigana,
     /// Register range: polite only, polite and casual, with 敬語.
     Register,
-    /// When help is offered: after 4 s, after 8 s, only when asked.
-    Help,
     /// Goals per scenario.
     Goals,
 }
 
-pub const KNOBS: [Knob; 8] = [
+pub const KNOBS: [Knob; 7] = [
     Knob::Length,
     Knob::Vocabulary,
     Knob::Speed,
     Knob::Clauses,
     Knob::Goals,
     Knob::Furigana,
-    Knob::Help,
     Knob::Register,
 ];
 
@@ -56,7 +53,6 @@ impl Knob {
             Knob::Speed => 5,
             Knob::Furigana => 3,
             Knob::Register => 3,
-            Knob::Help => 3,
             Knob::Goals => 5,
         }
     }
@@ -106,13 +102,6 @@ impl Knob {
                     "politeness"
                 }
             }
-            Knob::Help => {
-                if de {
-                    "Hilfe-Angebot"
-                } else {
-                    "help offers"
-                }
-            }
             Knob::Goals => {
                 if de {
                     "Ziele pro Gespräch"
@@ -126,7 +115,6 @@ impl Knob {
 
 pub const SPEEDS: [f64; 5] = [0.7, 0.8, 0.9, 1.0, 1.1];
 pub const LENGTHS: [u32; 5] = [4, 6, 8, 11, 14];
-pub const HELP_AFTER_SECS: [Option<u32>; 3] = [Some(4), Some(8), None];
 
 /// The step of every knob.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -162,10 +150,6 @@ impl Difficulty {
 
     pub fn unknown_percent(&self) -> u8 {
         self.get(Knob::Vocabulary)
-    }
-
-    pub fn help_after(&self) -> Option<u32> {
-        HELP_AFTER_SECS[usize::from(self.get(Knob::Help))]
     }
 
     pub fn goals(&self) -> usize {
@@ -208,11 +192,6 @@ impl Difficulty {
                 _ => 2,
             },
             Knob::Vocabulary => round(s - 1.0, 5),
-            Knob::Help => match m.level(Skill::Fluency) {
-                x if x < 2.5 => 0,
-                x if x < 4.5 => 1,
-                _ => 2,
-            },
             Knob::Goals => round(s - 1.0, 4),
         }
     }
@@ -310,14 +289,6 @@ impl Change {
             (Knob::Register, true, false) => "Next time more polite forms.",
             (Knob::Register, false, true) => "Nächstes Mal weniger Höflichkeitsformen.",
             (Knob::Register, false, false) => "Next time fewer polite forms.",
-            (Knob::Help, true, true) => {
-                "Hilfe kommt nächstes Mal etwas später; du hast sie kaum gebraucht."
-            }
-            (Knob::Help, true, false) => {
-                "Next time help comes a little later; you hardly needed it."
-            }
-            (Knob::Help, false, true) => "Hilfe kommt nächstes Mal früher.",
-            (Knob::Help, false, false) => "Next time help comes sooner.",
             (Knob::Goals, true, true) => "Nächstes Mal ein Ziel mehr im Gespräch.",
             (Knob::Goals, true, false) => "Next time one more goal in the talk.",
             (Knob::Goals, false, true) => "Nächstes Mal ein Ziel weniger im Gespräch.",
@@ -445,7 +416,7 @@ impl Live {
         self.misses = 0;
         let mut easier = d.clone();
         let mut moved = false;
-        for k in [Knob::Speed, Knob::Length, Knob::Help] {
+        for k in [Knob::Speed, Knob::Length] {
             let s = easier.get(k);
             if s > 0 {
                 easier.set(k, s - 1);

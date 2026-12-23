@@ -4,7 +4,6 @@
   "fixtures": "n5-02-jikoshoukai",
   "note": "Text mode with recorded answers. mara_codeswitch and mara_explain_de judge the tutor and run with --live in the owner's local test (spec/LOKALER-TEST.md).",
   "steps": [
-    { "silence": 4.2 },
     { "help": 1 },
     { "help": 2 },
     { "help": 3 },

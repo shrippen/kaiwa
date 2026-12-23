@@ -7,7 +7,7 @@ Wo Kaiwa steht, was offen ist und was die Arbeit bisher gelehrt hat. Für die n�
 | Bereich | Stand | PRs |
 |---|---|---|
 | Planung | Lastenheft 0.2 (mit den Entscheidungen der Fragenpakete), Roadmap, 7 QA-Personas mit 82 Prüfregeln, ADR-001 bis -008 | #1, #3 |
-| Kern (`kaiwa-core`) | Gesprächslogik, Hilfe in drei Stufen, Korrekturen mit Schweregrad, Lernermodell, Schwierigkeitsregler (8 Stellgrößen, Ziel 80 %), FSRS-5, Tagesziel, Serie mit Freeze und Pause, XP gegen Ausnutzen, Curriculum N5 (16 Einheiten) und N4 (14 Einheiten, 22 Szenarien), Format v2 nach ADR-009 mit Grammatik-Katalog (119 Punkte), Einstufung per Gespräch, Rōmaji-Eingabe | #6, #14, #16 |
+| Kern (`kaiwa-core`) | Gesprächslogik, Hilfe in drei Stufen, Korrekturen mit Schweregrad, Lernermodell, Schwierigkeitsregler (7 Stellgrößen, Ziel 80 %), FSRS-5, Tagesziel, Serie mit Freeze und Pause, XP gegen Ausnutzen, Curriculum N5 (16 Einheiten) und N4 (14 Einheiten, 22 Szenarien), Format v2 nach ADR-009 mit Grammatik-Katalog (119 Punkte), Einstufung per Gespräch, Rōmaji-Eingabe | #6, #14, #16 |
 | Profil (`kaiwa-store`) | SQLite, Fortsetzen, Export nach `spec/export.schema.json`, Import, vollständiges Löschen | #15 |
 | Backend (`kaiwa-backend`) | Ansichten als JSON, Tutor-Wahl, Kostenbremse, mehrere Profile, Aufnahmen mit Opt-in, Statistik, Erinnerungsregel | #17 |
 | KI (`kaiwa-ai`) | Anthropic und OpenAI-kompatibel, aufgezeichnete Antworten (Demo), Token-Zähler, Schlüsselbund, „Was verlässt das Gerät?“ | #6, #17 |

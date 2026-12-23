@@ -213,7 +213,7 @@
         "App erstmals öffnen, UI-Sprache Deutsch, Cloud-Anbieter mit eigenem Schlüssel einrichten",
         "Einstufung mit 'Ich fange bei Null an' überspringen",
         "Szenario 'Sich vorstellen' starten, Kana mit Lesehilfe wählen",
-        "Auf die erste Frage 4 s schweigen, dann Hilfe Stufe 1 und 2 nutzen",
+        "Auf die erste Frage mit dem Hilfe-Knopf Stufe 1 und 2 holen",
         "Fünf Züge mit den eingebauten Fehlern sprechen, einmal ins Deutsche wechseln ('Wie sagt man Produzentin?')",
         "Bilanz lesen und schließen"
       ],
@@ -223,7 +223,7 @@
           "requirements": [
             "/LF114/"
           ],
-          "assert": "Nach ≥ 4 s Stille oder einem unverstandenen Zug wird Hilfe angeboten; Stufe 3 liefert einen vollständigen Satz mit Audio."
+          "assert": "Der Hilfe-Knopf gibt Hilfe in drei Stufen; Stufe 3 liefert einen vollständigen Satz mit Audio."
         },
         {
           "id": "mara_little_feedback",
