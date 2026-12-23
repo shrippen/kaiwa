@@ -82,7 +82,7 @@ Im Artefakt der Nacht beantwortet:
 | T-02 | Das Angebot bekommt einen zweiten Knopf „So lassen“; danach zählt die App neu |
 | T-03 | Schriftgröße 160 % (`hinnerk_font`): nur als lokales Skript, die CI bleibt, wie sie ist |
 | T-04 | Freies Gespräch nennt der Figur das Sprechniveau aus dem Lernermodell (#69): so lassen, im lokalen Test mit ansehen |
-| T-05 | Nächster Schwerpunkt: A, weiter Prüfregeln für Anforderungen ohne Prüfung und zweite Leser für Code ohne Tests (als Nächstes Wiederholen, Einstellungen, Einstufung, Modell-Downloads) |
+| T-05 | Nächster Schwerpunkt: A, weiter Prüfregeln für Anforderungen ohne Prüfung und zweite Leser für Code ohne Tests (als Nächstes Wiederholen, Einstellungen, Einstufung, Modell-Downloads). Rest in #274; seit 23.12.2026 ist #262 der nächste Schritt |
 | T-06 | Wiederholungen sperren den Lernpfad gar nicht mehr; sie werden nur empfohlen |
 | T-07 | Auffrischung nach einer Pause: zehn sind zehn, der Rest wird beim Wiedereinstieg einmal auf die nächsten Tage verteilt; Wiederholen zählt als Übung |
 | T-08 | Alle drei bauen: Import eines Exports in ein leeres Profil, ein Knopf „Überspringen“ am Hinweis des Lernpfads, „Pause beenden“ in den Einstellungen |
@@ -120,7 +120,7 @@ Im Artefakt der Nacht beantwortet:
 | Q-07 | Optionale Felder `level`, `topics`, `review` und Grammatik-Katalog `data/grammar/`; ADR „Curriculum-Format v2“ |
 | Q-08 | Muttersprachler-Review: später entscheiden |
 | Q-09 | Jede zweite N4-Einheit bekommt zusätzlich ein Szenario in Freundesform, wo es im Leben vorkommt |
-| Q-10 | JF-Can-do-Ids im Datensatz (Verweis; Kann-Sätze bleiben eigene Formulierung) |
+| Q-10 | JF-Can-do-Ids im Datensatz (Verweis; Kann-Sätze bleiben eigene Formulierung). n5-03, n5-04, n5-09, n5-15, n4-03 und n4-11 bis n4-14 haben keine, weil kein Eintrag passt |
 | Q-11 | Dialekt erst ab N2 und nur zum Hören, ab N1 aktiv verstehen; bis dahin Standardsprache |
 | Q-13 | Namen aus JMnedict in kaiwa-data 0.2 (Paket wird deutlich größer); der IPADIC-Entwurf auf `m3/namen` wird nicht gemergt |
 | Q-14 | Reihenfolge: Curriculum-Format v2, N5 auf 16 Einheiten, danach `n4.json` nach dem Entwurf |
@@ -135,7 +135,7 @@ Im Artefakt der Nacht beantwortet:
 | L-05 | Nächster Schwerpunkt: Wörterbuch und Wort nachschlagen |
 | L-06 | Datenpaket als GitHub-Release des Repos `kaiwa-data` |
 | L-07 | Kante Leinen: `positive` #3a6e4e (4,92:1), Prüfung `hinnerk_targets` aktiv |
-| L-08 | PR-Agent zweimal gescheitert: grüne CI reicht |
+| L-08 | Ersetzt durch G-11 und G-12 (Oktober 2026): kein Merge ohne Review, siehe `RULES.md` und `REVIEW.md` |
 | L-09 | JLPT-Listen von tanos.co.uk nur mit im Webarchiv bestätigter Lizenz |
 
 ## Fragenpaket 4
