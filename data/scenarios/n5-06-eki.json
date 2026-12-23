@@ -2,7 +2,7 @@
   "id": "n5-06-eki",
   "unit": "n5-06",
   "place": "bahnhof",
-  "name": "駅員 · Schalter",
+  "name": "前田 · Maeda",
   "face": "schalter",
   "role": { "de": "Schalterangestellte", "en": "Ticket clerk" },
   "title": {
@@ -10,8 +10,8 @@
     "en": "At the station"
   },
   "character": {
-    "de": "Angestellte am Fahrkartenschalter in Osaka. Höflich und sachlich, nennt Gleise (番線) und Uhrzeiten.",
-    "en": "Clerk at the ticket counter in Osaka. Polite and matter-of-fact, gives platforms (番線) and times."
+    "de": "Frau Maeda, Angestellte am Fahrkartenschalter in Osaka. Höflich und sachlich, nennt Gleise (番線) und Uhrzeiten.",
+    "en": "Ms Maeda, a clerk at the ticket counter in Osaka. Polite and matter-of-fact, gives platforms (番線) and times."
   },
   "register": "polite",
   "voice": "jf_tebukuro",

@@ -2,13 +2,13 @@
   "id": "n5-04-konbini",
   "unit": "n5-04",
   "place": "konbini",
-  "name": "店員 · Kasse",
+  "name": "原田 · Harada",
   "face": "kasse",
   "role": { "de": "Kassiererin", "en": "Cashier" },
   "title": { "de": "An der Konbini", "en": "At the konbini" },
   "character": {
-    "de": "Kassiererin in einer Konbini in Tokio. Spricht höflich in です/ます-Form und mit den festen Wendungen des Ladens (いらっしゃいませ, 温めますか, 袋はご利用ですか).",
-    "en": "Cashier in a konbini in Tokyo. Speaks politely in the です/ます form and with the shop's set phrases (いらっしゃいませ, 温めますか, 袋はご利用ですか)."
+    "de": "Frau Harada, Kassiererin in einer Konbini in Tokio. Spricht höflich in です/ます-Form und mit den festen Wendungen des Ladens (いらっしゃいませ, 温めますか, 袋はご利用ですか).",
+    "en": "Ms Harada, a cashier in a konbini in Tokyo. Speaks politely in the です/ます form and with the shop's set phrases (いらっしゃいませ, 温めますか, 袋はご利用ですか)."
   },
   "register": "polite",
   "voice": "jf_alpha",

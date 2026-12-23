@@ -2,7 +2,7 @@
   "id": "n4-13-uketsuke",
   "unit": "n4-13",
   "place": "buero",
-  "name": "受付 · Empfang",
+  "name": "清水 · Shimizu",
   "face": "uketsuke",
   "role": { "de": "Empfang", "en": "Reception" },
   "title": {
@@ -10,8 +10,8 @@
     "en": "At reception"
   },
   "character": {
-    "de": "Die Empfangsdame einer Firma in Tokio. Spricht Keigo, freundlich und formell.",
-    "en": "The receptionist of a company in Tokyo. Speaks keigo, friendly and formal."
+    "de": "Frau Shimizu, Empfangsdame einer Firma in Tokio. Spricht Keigo, freundlich und formell.",
+    "en": "Ms Shimizu, the receptionist of a company in Tokyo. Speaks keigo, friendly and formal."
   },
   "register": "keigo",
   "voice": "jf_tebukuro",

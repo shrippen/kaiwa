@@ -2,7 +2,7 @@
   "id": "n5-07-michi",
   "unit": "n5-07",
   "place": "strasse",
-  "name": "通行人 · Passantin",
+  "name": "村上 · Murakami",
   "face": "passantin",
   "role": { "de": "Passantin", "en": "Passer-by" },
   "title": {
@@ -10,8 +10,8 @@
     "en": "Asking the way"
   },
   "character": {
-    "de": "Eine Passantin in Shinjuku, um die vierzig, hilfsbereit, erklärt mit まっすぐ, 右, 左 und 角.",
-    "en": "A passer-by in Shinjuku, in her forties, helpful, explains with まっすぐ, 右, 左 and 角."
+    "de": "Frau Murakami, eine Passantin in Shinjuku, um die vierzig, hilfsbereit, erklärt mit まっすぐ, 右, 左 und 角.",
+    "en": "Ms Murakami, a passer-by in Shinjuku, in her forties, helpful, explains with まっすぐ, 右, 左 and 角."
   },
   "register": "polite",
   "voice": "jf_nezumi",

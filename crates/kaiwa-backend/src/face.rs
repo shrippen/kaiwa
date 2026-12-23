@@ -109,6 +109,34 @@ mod tests {
         }
     }
 
+    /// /LF117/: a figure is somebody, not a job ("店員 · Kasse"), and two faces do not share
+    /// a name, which also keys what a figure remembers (/LF123/).
+    #[test]
+    fn every_figure_has_its_own_name() {
+        const ROLES: [&str; 5] = ["店員", "駅員", "通行人", "受付", "宿の人"];
+        // Shared before this rule.
+        const SHARED: [&str; 4] = [
+            "鈴木 · Suzuki",
+            "佐藤 · Satō",
+            "山田 · Yamada",
+            "小林 · Kobayashi",
+        ];
+
+        let mut faces: std::collections::BTreeMap<String, String> = Default::default();
+        for s in scenarios() {
+            let name = s.name.unwrap_or_else(|| panic!("{}: no name", s.id));
+            let role = ROLES.iter().any(|r| name.starts_with(r));
+            assert!(!role, "{}: {name} is a role", s.id);
+
+            let face = s.face.unwrap();
+            let owner = faces.entry(name.clone()).or_insert_with(|| face.clone());
+            assert!(
+                *owner == face || SHARED.contains(&name.as_str()),
+                "{name}: {owner} and {face}"
+            );
+        }
+    }
+
     #[test]
     fn the_mood_follows_the_last_turn() {
         assert_eq!(mood_after(0, Reading::Whole, 0), Mood::Happy);
