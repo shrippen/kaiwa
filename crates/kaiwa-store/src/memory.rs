@@ -124,4 +124,48 @@ mod tests {
         assert_eq!(base["memory"], serde_json::json!([]));
         Store::in_memory().unwrap().load_state(base).unwrap();
     }
+
+    /// A figure called by its job before migration 11 keeps what it remembers, and what the
+    /// learner deleted stays deleted when the journal is folded.
+    #[test]
+    fn what_a_figure_remembers_moves_to_its_new_name() {
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        for sql in &crate::MIGRATIONS[..10] {
+            db.execute_batch(sql).unwrap();
+        }
+        db.pragma_update(None, "user_version", 10).unwrap();
+        for (i, character) in ["店員 · Kellner", "店員 · Kellnerin", "田中 · Tanaka"]
+            .iter()
+            .enumerate()
+        {
+            db.execute(
+                "INSERT INTO memory (character, keyword, reading, day, talk)
+                 VALUES (?1, 'x', '', 1, 't')",
+                [character],
+            )
+            .unwrap();
+            let body = serde_json::json!({ "kind": "forgot", "character": character });
+            db.execute(
+                "INSERT INTO events (id, device, seq, at, offset_min, body)
+                 VALUES (?1, 'd', ?2, 0, 0, ?3)",
+                rusqlite::params![format!("d-{i}"), i as i64, body.to_string()],
+            )
+            .unwrap();
+        }
+
+        let s = Store::init(db).unwrap();
+
+        let want = ["西村 · Nishimura", "上田 · Ueda", "田中 · Tanaka"];
+        let kept: Vec<String> = s
+            .memories()
+            .unwrap()
+            .into_iter()
+            .map(|m| m.character)
+            .collect();
+        assert_eq!(kept, want);
+        let events = s.events_json().unwrap();
+        for (event, name) in events.iter().zip(want) {
+            assert_eq!(event["body"]["character"], name);
+        }
+    }
 }
