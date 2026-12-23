@@ -70,6 +70,8 @@ jobs:
     env:
       QMAKE: /usr/bin/qmake6
       QT_QPA_PLATFORM: offscreen
+      # Without a terminal Qt sends messages to the journal; the greps below would see none.
+      QT_FORCE_STDERR_LOGGING: 1
     steps:
       - name: Runs in the Arch container
         run: grep -q '^ID=arch' /etc/os-release
