@@ -97,6 +97,8 @@ Belege: `app/src/app.rs:224`, `:426-442`; `app/src/memory.rs:53`, `:84-91`; `app
 
 ### 7. Der Gesprächsteil der App und der simulierte Monat sind weiter die größten Brocken.
 
+Teilweise behoben: #PRNR (der simulierte Monat); offen sind Mikrofon und Stimme.
+
 In der größten Datei der App liegen Einstufung, Stimme der Figur, Mikrofon mit Spracherkennung und Hilfe nebeneinander. Einige Teile sind schon ausgelagert, die Datei ist aber nur um 37 Zeilen kleiner geworden. Die längste Funktion, die einen ganzen Monat Lernen nachspielt, ist unverändert 391 Zeilen lang und vergibt Punkte zum Teil selbst, statt das Backend zu fragen.
 
 **Was das teurer macht:** die Handy-App, die denselben Gesprächsablauf braucht, sowie jede Änderung an Mikrofon, Stimme oder Punkten.

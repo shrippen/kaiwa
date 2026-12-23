@@ -117,8 +117,6 @@ A change that needs more places than its row lists is a finding for the next aud
   `models`), but the app holds them (one `Hearing` in `Main.qml` serves the start cards, the words and the
   review, and goes when a talk starts) and drives when to load, listen, speak and unload. For
   `kaiwad` (M4) that flow still has to move into the backend.
-- `kaiwa-sim`'s day simulation still adds up points per turn itself instead of the core's
-  `turn_xp`.
 - Some persona checks still read source text: scans of all pages for strings, names,
   handlers and gamification text, the palette's colours, the voice's pace in
   `app/src/conversation.rs` and the one file that downloads (`kaiwa-backend/src/models.rs`).
