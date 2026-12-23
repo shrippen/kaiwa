@@ -126,7 +126,7 @@ Belege: `app/src/conversation.rs:366-452` (Einstufung), `:732-811` (Stimme), `:1
 **Teilweise behoben, Rest offen**
 
 - Die Simulation startet die Gespräche der Testpersonen jetzt über das Backend (#206). Einige andere Prüfungen bauen sich ihr Gespräch noch selbst; das ist in der Architekturbeschreibung als bekannte Abweichung vermerkt. Belege: `crates/kaiwa-sim/src/talk.rs:34`, `crates/kaiwa-sim/src/engine.rs:474`
-- Von den großen Dateien ist die Datenablage aufgeteilt (#203); ihre Hauptdatei schrumpfte von 1154 auf 761 Zeilen. Offen sind der Gesprächsteil der App und der simulierte Monat, siehe Fund 7. Beleg: `crates/kaiwa-store/src/lib.rs`
+- Von den großen Dateien ist die Datenablage aufgeteilt (#203); ihre Hauptdatei schrumpfte von 1154 auf 761 Zeilen. Offen ist der Gesprächsteil der App, siehe Fund 7. Beleg: `crates/kaiwa-store/src/lib.rs`
 
 **Abgelehnt**
 

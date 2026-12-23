@@ -24,6 +24,10 @@ use serde_json::Value;
 use super::persona::{self, Persona, Slot};
 use super::{DaysRun, DaysScript, Rng, SimSession, p_success};
 
+/// Stands for what the learner says, as a simulated turn has no text: long enough to earn the
+/// full XP of its input.
+const ANY_LINE: &str = "駅までの道を教えてください。";
+
 /// What the learner did with the due items before a talk.
 struct Reviewed {
     refresher: bool,
@@ -35,7 +39,7 @@ struct Reviewed {
 /// The turns and goals of one simulated talk.
 struct Talked {
     stats: Stats,
-    /// Spoken turns without a mistake in form.
+    /// Turns without a mistake in form.
     clean: u32,
     turns: u32,
     typed: u32,
@@ -304,7 +308,7 @@ impl<'a> Month<'a> {
     /// The learner's turns at listening level `lis` and content level `con`; returns their XP.
     fn turns(&mut self, talk: &mut Talked, (lis, con): (f64, f64)) -> u32 {
         let mut xp = 0;
-        for n in 0..talk.turns {
+        for _ in 0..talk.turns {
             let st = &mut talk.stats;
             st.turns += 1;
             let p_l = p_success(self.ability[&Skill::Listening], lis);
@@ -316,9 +320,7 @@ impl<'a> Month<'a> {
             } else {
                 Input::Spoken
             };
-            // There is no text; a long one of its own earns the full XP of its input.
-            let text = format!("Zug {n} der Sitzung {}", self.sessions.len());
-            xp += turn_xp(&text, input, &[], false).0;
+            xp += turn_xp(ANY_LINE, input, &[], false).0;
 
             if self.rng.chance(p_l) {
                 st.understood += 1;
