@@ -1,6 +1,6 @@
 //! `kaiwa-sim run`: plays a persona's journey in text mode against the engine.
 //!
-//! A journey script (`qa/scripts/<journey>.json`) lists what the learner does: silence, asking
+//! A journey script (`qa/scripts/<journey>.json`) lists what the learner does: asking
 //! for help, saying or typing a sentence (with the ids of the errors it plants). The engine
 //! plays through the backend's talk flow (`steps.rs`); the tutor answers from recorded fixtures
 //! (`qa/fixtures/<scenario>.json`, ADR-004: live providers are tried in the owner's local test).
@@ -43,9 +43,6 @@ pub struct Script {
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
 pub enum Step {
-    Silence {
-        silence: f64,
-    },
     Help {
         help: u8,
     },
@@ -59,10 +56,6 @@ pub enum Step {
 
 #[derive(Debug, Serialize)]
 pub enum Event {
-    Silence {
-        secs: f64,
-        help_offered: bool,
-    },
     Help(HelpStep),
     Turn {
         say: String,
@@ -474,12 +467,8 @@ pub fn check(id: &str, run: &Run) -> Option<Outcome> {
             }
             Some(Outcome::Pass)
         }
-        // /LF114/: help after 4 s of silence, three steps, the last a full sentence.
+        // /LF114/: help on request, three steps, the last a full sentence.
         "mara_hint_offered" => {
-            let offered = run
-                .events
-                .iter()
-                .any(|e| matches!(e, Event::Silence { secs, help_offered: true } if *secs >= 4.0));
             let levels: Vec<u8> = run
                 .events
                 .iter()
@@ -495,9 +484,6 @@ pub fn check(id: &str, run: &Run) -> Option<Outcome> {
                 Event::Help(h) if h.level == 3 => Some(h.clone()),
                 _ => None,
             });
-            if !offered {
-                return fail("no help offered after 4 s of silence".into());
-            }
             if levels != [1, 2, 3] {
                 return fail(format!("help levels {levels:?}, expected [1, 2, 3]"));
             }

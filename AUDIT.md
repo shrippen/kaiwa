@@ -43,6 +43,8 @@ Belege: `crates/kaiwa-backend/src/lastweek.rs:34-59`, `:118-120`; `crates/kaiwa-
 
 ### 3. Die Hilfe nach längerem Schweigen gibt es nur in der Simulation, die App bietet sie nie an.
 
+Behoben: #PRNR (Entscheidung vom 23.12.2026: Stellgröße, Texte und dieser Teil der Prüfung entfallen)
+
 Der Kern kann entscheiden, dass nach einigen Sekunden Stille Hilfe angeboten wird. Diese Entscheidung fragen nur die Simulation und Tests ab; die App hat dafür nur den Hilfe-Knopf. Die Prüfung der Testperson Mara ist trotzdem grün. Im Profil steht „Hilfe-Angebot“ als Stellgröße, und Lernende können lesen „Hilfe kommt nächstes Mal früher“, obwohl sich in der App dadurch nichts ändert. Nach einem Gespräch wird höchstens eine Stellgröße verändert; trifft es diese, bleibt die Anpassung wirkungslos. Die gesonderte Hilfe nach mehreren missglückten Sätzen ist davon nicht betroffen.
 
 **Was das teurer macht:** jede Änderung an der Schwierigkeit. Sie muss eine Stellgröße mitführen, die nichts bewirkt, und die grüne Prüfung täuscht darüber hinweg.
