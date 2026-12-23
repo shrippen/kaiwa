@@ -19,9 +19,10 @@ pub use crate::stats::Stats;
 use crate::{Lang, plain};
 
 /// How the learner gave the turn. Typed turns do not count as speaking (/LF120/).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Input {
+    #[default]
     Spoken,
     Typed,
 }
@@ -47,7 +48,7 @@ pub enum Aid {
 #[derive(Debug, Clone, Serialize)]
 pub struct TurnOutcome {
     pub reply: String,
-    /// The learner's line with the tutor's furigana ([`own_reading`]); empty without.
+    /// The learner's line with the tutor's furigana ([`crate::own_reading`]); empty without.
     pub own_markup: String,
     pub understood: bool,
     /// Corrections to show, for the feedback amount of the session.
@@ -67,20 +68,8 @@ pub struct TurnOutcome {
     pub incomplete: bool,
 }
 
-/// The tutor's reading of the learner's line as clean furigana markup, only when it is the
-/// line itself: without the markup exactly the text (a reading that changed a character is
-/// dropped, the dictionary's furigana stay), and with at least one reading.
-pub fn own_reading(text: &str, reading: &str) -> String {
-    let markup = crate::clean_markup(reading);
-    if markup.contains('{') && crate::plain(&markup) == text {
-        markup
-    } else {
-        String::new()
-    }
-}
-
 /// A learner turn as kept in the session (and in the profile, /LD030/).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct TurnRecord {
     pub learner: String,
     pub input: Input,
@@ -91,6 +80,9 @@ pub struct TurnRecord {
     /// A listening aid was used on the line this turn answers.
     pub aided: bool,
     pub from_help: bool,
+    /// Any step of the help was on screen before this turn or for a goal it met (/LF114/).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub helped: bool,
     pub xp: u32,
     pub reply: String,
     /// The learner marked the transcript as misrecognised (/LF113/): no learning mistakes from it.
@@ -584,11 +576,10 @@ impl Session {
             self.goals_unjudged.extend(goals_met_now.iter().cloned());
         }
 
-        let from_help = self.help_level == 3
-            && self
-                .goals()
-                .iter()
-                .any(|g| crate::norm(&g.help.example) == crate::norm(text));
+        let helped =
+            self.help_level > 0 || goals_met_now.iter().any(|g| self.goals_helped.contains(g));
+        let from_help =
+            self.help_level == 3 && self.goals().iter().any(|g| g.help.is_example(text));
         let earlier: Vec<&str> = self.turns.iter().map(|t| t.learner.as_str()).collect();
         let (mut xp, xp_reason) = turn_xp(text, input, &earlier, from_help);
         // A goal reached by reading out the full example is practice, not an achievement:
@@ -624,7 +615,7 @@ impl Session {
             self.difficulty = d.clone();
         }
 
-        let own_markup = own_reading(text, &analysis.reading);
+        let own_markup = crate::own_reading(text, &analysis.reading);
         let shown = visible(&analysis.corrections, self.amount);
         let interrupt = shown.iter().find(|s| s.interrupts).cloned();
         self.turns.push(TurnRecord {
@@ -635,6 +626,7 @@ impl Session {
             understood: analysis.understood,
             aided: self.aid_on_line,
             from_help,
+            helped,
             xp,
             reply: reply.clone(),
             misrecognized: false,
@@ -1131,30 +1123,6 @@ mod tests {
         let out = s.turn("こんにちは。", Input::Typed).unwrap();
         assert_eq!(out.reply, "お{仕事|しごと}は{何|なん}ですか。角");
         assert_eq!(s.messages.last().unwrap().content, "お仕事は何ですか。角");
-    }
-
-    #[test]
-    fn the_tutors_reading_of_the_learners_line_counts_only_when_it_is_the_line() {
-        assert_eq!(
-            own_reading("何を食べますか。", "{何|なに}を{食|た}べますか。"),
-            "{何|なに}を{食|た}べますか。"
-        );
-        // Not kana, a changed character, or no reading at all: the dictionary's stay.
-        assert_eq!(
-            own_reading("何を食べますか。", "{何|nani}を食べますか。"),
-            ""
-        );
-        assert_eq!(
-            own_reading("何を食べますか。", "{何|なに}を{食|た}べますか？"),
-            ""
-        );
-        assert_eq!(
-            own_reading("ビール二ください。", "ビール{二|ふた}つください。"),
-            "",
-            "a corrected line is not the learner's"
-        );
-        assert_eq!(own_reading("はい。", "はい。"), "");
-        assert_eq!(own_reading("何を食べますか。", ""), "");
     }
 
     #[test]

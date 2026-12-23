@@ -1,0 +1,116 @@
+{
+  "places": [
+    {
+      "id": "zuhause",
+      "name": {
+        "de": "Zuhause",
+        "en": "Home"
+      },
+      "markup": "{家|いえ}"
+    },
+    {
+      "id": "cafe",
+      "name": {
+        "de": "Café",
+        "en": "Café"
+      },
+      "markup": "{喫茶店|きっさてん}"
+    },
+    {
+      "id": "klassenzimmer",
+      "name": {
+        "de": "Klassenzimmer",
+        "en": "Classroom"
+      },
+      "markup": "{教室|きょうしつ}"
+    },
+    {
+      "id": "konbini",
+      "name": {
+        "de": "Konbini",
+        "en": "Konbini"
+      },
+      "markup": "コンビニ"
+    },
+    {
+      "id": "bahnhof",
+      "name": {
+        "de": "Bahnhof",
+        "en": "Station"
+      },
+      "markup": "{駅|えき}"
+    },
+    {
+      "id": "strasse",
+      "name": {
+        "de": "Straße",
+        "en": "Street"
+      },
+      "markup": "{道|みち}"
+    },
+    {
+      "id": "unterkunft",
+      "name": {
+        "de": "Unterkunft",
+        "en": "Lodging"
+      },
+      "markup": "{宿|やど}"
+    },
+    {
+      "id": "buero",
+      "name": {
+        "de": "Büro",
+        "en": "Office"
+      },
+      "markup": "{事務所|じむしょ}"
+    },
+    {
+      "id": "restaurant",
+      "name": {
+        "de": "Restaurant",
+        "en": "Restaurant"
+      },
+      "markup": "レストラン"
+    },
+    {
+      "id": "kleidung",
+      "name": {
+        "de": "Kleiderladen",
+        "en": "Clothes shop"
+      },
+      "markup": "{服屋|ふくや}"
+    },
+    {
+      "id": "laden",
+      "name": {
+        "de": "Gemüseladen",
+        "en": "Greengrocer"
+      },
+      "markup": "{八百屋|やおや}"
+    },
+    {
+      "id": "klinik",
+      "name": {
+        "de": "Arztpraxis",
+        "en": "Doctor's office"
+      },
+      "markup": "クリニック"
+    },
+    {
+      "id": "matsuri",
+      "name": {
+        "de": "Fest",
+        "en": "Festival"
+      },
+      "markup": "{祭|まつ}り"
+    },
+    {
+      "id": "izakaya",
+      "name": {
+        "de": "Izakaya",
+        "en": "Izakaya"
+      },
+      "markup": "{居酒屋|いざかや}"
+    }
+  ]
+}

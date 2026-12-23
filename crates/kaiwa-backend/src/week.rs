@@ -5,7 +5,8 @@ use kaiwa_core::clock::Moment;
 use kaiwa_core::progress::DailyGoal;
 use serde_json::{Value, json};
 
-use crate::Backend;
+use crate::{Backend, Profile};
+use kaiwa_store::Today;
 
 /// The minutes spoken today and the rest of the sentence: "2" and "von 5 Minuten gesprochen".
 pub(crate) fn goal_words(lang: Lang, goal_minutes: u32, speaking_secs: u32) -> (u32, String) {
@@ -14,6 +15,30 @@ pub(crate) fn goal_words(lang: Lang, goal_minutes: u32, speaking_secs: u32) -> (
         format!("of {goal_minutes} minutes spoken"),
     );
     (speaking_secs / 60, rest)
+}
+
+/// Today's daily goal as the start page and the end of a talk show it (/LF601/, /LF608/).
+pub(crate) struct Goal {
+    pub spoken: u32,
+    /// "von 5 Minuten gesprochen".
+    pub rest: String,
+    pub value: u32,
+    pub met: bool,
+    pub streak: u32,
+    pub fraction: f64,
+}
+
+pub(crate) fn goal(p: &Profile, t: &Today) -> Goal {
+    let DailyGoal::Minutes(value) = p.daily_goal;
+    let (spoken, rest) = goal_words(p.ui_lang, value, t.record.speaking_secs);
+    Goal {
+        spoken,
+        rest,
+        value,
+        met: t.record.met(p.daily_goal),
+        streak: t.streak.days,
+        fraction: t.goal_fraction,
+    }
 }
 
 /// The calendar week, Monday to Sunday, for the start page's bars: its labels, the minutes

@@ -328,6 +328,20 @@
           "assert": "Die Startseite bietet höchstens einmal am Tag, solange das Tagesziel offen ist, „Jemand spricht dich an · 2 min“ an, ohne die Figur zu nennen und nur mit einem Szenario aus Einheiten, die schon dran waren; „Antworten“ startet ein kurzes Gespräch und braucht das Angebot für den Tag auf; ohne erledigte Einheit gibt es keins."
         },
         {
+          "id": "mara_look_back",
+          "requirements": [
+            "/LF608/"
+          ],
+          "assert": "Am Ende eines Gesprächs stehen bis zu drei eigene Sätze, die ohne Hilfe gelangen, ein Abschied der Figur in ihrem Register (einmal gesprochen, stumm nur zu lesen) und das Tagesziel als Balken, der sich einmal füllt, mit der Laterne des Tages, die beim erreichten Ziel aufleuchtet, bei reduzierter Bewegung sofort; von dort geht es ins nächste Gespräch oder zurück zu Heute. Ohne Gamification kein Tagesziel."
+        },
+        {
+          "id": "mara_stamps",
+          "requirements": [
+            "/LF613/"
+          ],
+          "assert": "Sind alle Gespräche an einem Ort erledigt, kommt der Stempel einmal in der Zusammenfassung herunter; das Profil zeigt alle Orte, erhaltene Stempel in roter Tinte, die anderen blass mit der Zahl der erledigten Gespräche. Ohne Gamification keine Stempel."
+        },
+        {
           "id": "mara_word_lookup",
           "requirements": [
             "/LF110/",

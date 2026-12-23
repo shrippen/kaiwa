@@ -156,6 +156,43 @@ Item {
             verify(!streak.visible)
         }
 
+        // /LF613/: the stamp book, earned stamps with their word, the others with their count.
+        function test_the_stamp_book_shows_what_is_earned_and_what_is_left() {
+            const r = page()
+            const book = Tree.find(r.page, n => n.objectName === "stampBook")
+            verify(!book.visible, "no stamps in the view yet")
+            const stamp = (place, name, markup, done, total) =>
+                ({ place: place, name: name, markup: markup, done: done, total: total, earned: done === total })
+            r.kaiwa.profile = JSON.stringify({ gamification: true, stamps: [
+                stamp("bahnhof", "Bahnhof", "{駅|えき}", 2, 2), stamp("cafe", "Café", "{喫茶店|きっさてん}", 1, 3)] })
+            verify(book.visible)
+            const texts = []
+            Tree.findAll(book, n => n.visible && typeof n.text === "string").forEach(n => texts.push(n.text))
+            verify(texts.indexOf("1 von 2 Stempeln") >= 0, texts.join("|"))
+            verify(texts.indexOf("1 von 3") >= 0, texts.join("|"))
+            verify(texts.indexOf("駅") >= 0, "the word of the earned stamp")
+            verify(texts.indexOf("喫茶店") < 0, "no word before the stamp is earned")
+            verify(Tree.find(book, n => n.children !== undefined && n.Accessible.name === "Bahnhof, Stempel erhalten"))
+            verify(Tree.find(book, n => n.children !== undefined && n.Accessible.name === "Café, 1 von 3 Gesprächen erledigt"))
+            r.kaiwa.profile = JSON.stringify({ gamification: false, stamps: null })
+            verify(!book.visible)
+        }
+
+        // The app builds its pages ahead of time: 1512 rectangles nobody saw cost 20 MB (/LL012/).
+        function test_the_stamps_are_drawn_once_the_page_is_open() {
+            const r = page()
+            r.page.visible = false
+            r.kaiwa.profile = JSON.stringify({ gamification: true, stamps: [
+                { place: "bahnhof", name: "Bahnhof", markup: "{駅|えき}", done: 2, total: 2, earned: true }] })
+            const book = Tree.find(r.page, n => n.objectName === "stampBook")
+            const drawn = () => Tree.findAll(book, n => n.rows !== undefined && n.dot !== undefined).length
+            compare(drawn(), 0)
+            r.page.visible = true
+            compare(drawn(), 1)
+            r.page.visible = false
+            compare(drawn(), 1, "kept for the next visit")
+        }
+
         function test_how_kaiwa_sees_you_is_folded_until_clicked() {
             const r = page()
             const fold = Tree.find(r.page, n => n.objectName === "einschaetzung")

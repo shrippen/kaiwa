@@ -205,6 +205,12 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "pollMouth"]
         fn poll_mouth(self: Pin<&mut Conversation>);
+
+        /// The goodbye at the end of a talk (/LF608/, furigana markup): said once the
+        /// character is quiet; `interrupt` drops it, muted it is not said.
+        #[qinvokable]
+        #[cxx_name = "sayFarewell"]
+        fn say_farewell(self: Pin<&mut Conversation>, markup: &QString);
     }
 }
 
@@ -229,6 +235,7 @@ use crate::state::{now, state};
 use crate::util::{add_troubles, append_notice, book_latency, idle_long, keep_mark, or_default};
 
 mod mouth;
+mod quiet;
 mod recognizer;
 mod voice_load;
 use recognizer::load_recognizer;
@@ -295,6 +302,8 @@ pub struct ConversationRust {
     /// is ahead of this (the talk state does not say it: it can speak while the learner's
     /// turn is still being recognised, or after a microphone error).
     quiet: Arc<AtomicU64>,
+    /// The goodbye waiting for the character to be quiet.
+    farewell: Option<String>,
     /// What this conversation already said, so "again" plays at once (/LF111/).
     said: Said,
     /// The voice of this conversation's character (/LF117/); a loaded voice switches to it.
@@ -796,7 +805,7 @@ impl qobject::Conversation {
                     if *q.talk_state() == SPEAKING {
                         q.as_mut().set_talk_state(READY);
                     }
-                    q.as_mut().listen_again();
+                    q.as_mut().after_speaking();
                 }
             });
         });
@@ -1045,23 +1054,6 @@ impl qobject::Conversation {
         self.as_mut().interrupt();
         let speed = self.speed(Pace::Normal);
         self.speak_at(&text, speed, false);
-    }
-
-    fn interrupt(mut self: Pin<&mut Self>) {
-        let id = self.utterance.fetch_add(1, Ordering::SeqCst) + 1;
-        self.quiet.store(id, Ordering::SeqCst);
-        if let Some(speaker) = &self.speaker {
-            speaker.silence();
-        }
-        self.as_mut().poll_mouth();
-        if *self.talk_state() == SPEAKING {
-            self.as_mut().set_talk_state(READY);
-        }
-    }
-
-    /// Whether the character is speaking or about to (a sentence being made).
-    fn speaking(&self) -> bool {
-        self.utterance.load(Ordering::SeqCst) != self.quiet.load(Ordering::SeqCst)
     }
 
     fn chime(&self) {

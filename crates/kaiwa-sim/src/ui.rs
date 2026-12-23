@@ -29,6 +29,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
         "hinnerk_plain_words" => plain_words(root),
         _ => {
             return crate::offers::check(id)
+                .or_else(|| crate::ending::check(id))
                 .or_else(|| crate::cheer::check(id))
                 .or_else(|| crate::faces::check(id, root));
         }
