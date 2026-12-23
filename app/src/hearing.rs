@@ -44,7 +44,7 @@ use cxx_qt::{CxxQtThread, CxxQtType, Threading};
 use cxx_qt_lib::QString;
 use kaiwa_backend::voice::{self, Enhance, Line, Pace, Said, Speaker};
 
-use crate::state::state;
+use crate::state::{state, ui_lang};
 use crate::util::idle_long;
 
 #[derive(Default)]
@@ -129,10 +129,7 @@ impl qobject::Hearing {
                 if q.utterance.load(Ordering::SeqCst) != id {
                     return;
                 }
-                let lang = state()
-                    .profile()
-                    .map_or(kaiwa_backend::Lang::De, |p| p.ui_lang);
-                let note = failed.map(|e| voice::voice_text(&e, lang));
+                let note = failed.map(|e| voice::voice_text(&e, ui_lang()));
                 q.as_mut()
                     .set_note(QString::from(&note.unwrap_or_default()));
                 q.as_mut().set_playing(false);
@@ -149,11 +146,8 @@ fn load(thread: &CxxQtThread<qobject::Hearing>, name: &str, began: u64) {
             Ok(speaker) => speaker,
             Err(e) => {
                 q.as_mut().rust_mut().voice.loading = false;
-                let lang = state()
-                    .profile()
-                    .map_or(kaiwa_backend::Lang::De, |p| p.ui_lang);
                 q.as_mut()
-                    .set_note(QString::from(&voice::voice_text(&e, lang)));
+                    .set_note(QString::from(&voice::voice_text(&e, ui_lang())));
                 q.as_mut().rust_mut().waiting = None;
                 q.as_mut().set_playing(false);
                 return;

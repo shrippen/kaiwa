@@ -87,6 +87,8 @@ Belege: `crates/kaiwa-backend/src/models.rs:75-88`, `:192-205`; `crates/kaiwa-sp
 
 ### 6. Zwei Teile der App übersetzen einen fehlgeschlagenen Speichervorgang je selbst in Worte.
 
+Behoben: #255
+
 Die Sätze stehen an einem gemeinsamen Ort, aber welcher Satz zu welchem Fehler gehört, entscheiden die Einstellungen und die Seite mit den Erinnerungen der Figuren jeweils selbst. Auch die Sprache der Oberfläche liest fast jeder Teil auf eigene Weise aus.
 
 **Was das teurer macht:** jede neue Fehlerart und jede neue Seite, die etwas speichert; ebenso die Handy-App, die diese Zuordnung noch einmal bräuchte.

@@ -58,12 +58,11 @@ use std::time::Instant;
 
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::QString;
-use kaiwa_backend::Lang;
 use kaiwa_backend::ears::{self, Clip, Hands, Mic, Recognition};
 use kaiwa_backend::voice::Playback;
 use serde_json::json;
 
-use crate::state::state;
+use crate::state::{state, ui_lang};
 
 // 0 is ready, the default.
 const RECORDING: i32 = 1;
@@ -88,10 +87,6 @@ pub struct MicTestRust {
     player: Option<Playback>,
 }
 
-fn lang() -> Lang {
-    state().profile().map(|p| p.ui_lang).unwrap_or_default()
-}
-
 impl qobject::MicTest {
     fn refresh_devices(mut self: Pin<&mut Self>) {
         let list: Vec<_> = ears::devices()
@@ -110,7 +105,7 @@ impl qobject::MicTest {
             p.silence();
         }
         self.as_mut().set_playing(false);
-        // Own statement: the state guard must not live through the arms, `lang()` locks it again.
+        // Own statement: the state guard must not live through the arms, `ui_lang()` locks it again.
         let opened = Mic::open(&state(), Hands::Button).mic;
         match opened {
             Ok(m) => {
@@ -123,7 +118,7 @@ impl qobject::MicTest {
                 self.as_mut().set_phase(RECORDING);
             }
             Err(e) => {
-                let text = ears::speech_text(&e, lang());
+                let text = ears::speech_text(&e, ui_lang());
                 self.as_mut().set_error(QString::from(&text));
                 self.as_mut().set_phase(ERROR);
             }
@@ -152,7 +147,7 @@ impl qobject::MicTest {
         };
         self.as_mut().set_level(0.0);
         self.as_mut().set_remaining(0.0);
-        let lang = lang();
+        let lang = ui_lang();
         let rec = match m.stop() {
             Ok(r) => r,
             Err(e) => {
@@ -213,7 +208,7 @@ impl qobject::MicTest {
             match Playback::open() {
                 Ok(p) => self.as_mut().rust_mut().player = Some(p),
                 Err(e) => {
-                    let text = ears::speech_text(&e, lang());
+                    let text = ears::speech_text(&e, ui_lang());
                     // The result stays; the speaker problem shows under it.
                     self.as_mut().set_error(QString::from(&text));
                     return;

@@ -53,7 +53,7 @@ use cxx_qt_lib::QString;
 use kaiwa_backend::meanings::{PhraseAnswer, Stopper, Taken};
 use kaiwa_backend::{now, wordlist, words};
 
-use crate::state::state;
+use crate::state::{state, ui_lang};
 
 #[derive(Default)]
 pub struct WordbookRust {
@@ -149,7 +149,7 @@ impl qobject::Wordbook {
 
     fn say(mut self: Pin<&mut Self>, e: &anyhow::Error) {
         // Own statement: the state guard must not live through the call.
-        let lang = state().profile().map(|p| p.ui_lang).unwrap_or_default();
+        let lang = ui_lang();
         self.as_mut()
             .set_error(QString::from(&words::unloaded(e, lang)));
     }
