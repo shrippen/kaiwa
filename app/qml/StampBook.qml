@@ -21,6 +21,11 @@ ColumnLayout {
     readonly property real cellWidth: KanteStyle.unit(112)
     readonly property real faint: 0.4
 
+    // Drawn at the first look: the app builds its pages ahead, and the stamps are many dots.
+    property bool seen: false
+    onVisibleChanged: seen = seen || visible
+    Component.onCompleted: seen = visible
+
     visible: stamps.length > 0
     spacing: KanteStyle.unit(10)
 
@@ -49,7 +54,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: KanteStyle.unit(8)
         Repeater {
-            model: book.stamps
+            model: book.seen ? book.stamps : []
             delegate: ColumnLayout {
                 id: cell
                 required property var modelData
