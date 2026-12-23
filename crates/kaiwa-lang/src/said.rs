@@ -22,8 +22,8 @@ pub(crate) enum Reader {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Place {
     Anywhere,
-    /// Not as the second part of a compound, which is voiced or read in the Chinese way:
-    /// 箱 はこ, but 弁当箱 ばこ.
+    /// At the start of a phrase or after one of [`LOOSE`]. As the second part of a compound it is
+    /// voiced or read in the Chinese way (弁当箱, くすり箱: ばこ), and the dictionary knows.
     Alone,
 }
 
@@ -55,6 +55,10 @@ const STEMS: &[(&str, &str, &str, Place)] = &[
     ("通", "つう", "じ", Place::Anywhere),
 ];
 
+/// The last kana before a word on its own: a particle, or the end of an adjective or a verb
+/// (大きい箱, きれいな箱, 買った箱).
+const LOOSE: &str = "のをがはにともでいなるた";
+
 /// How the word at `at` in `text`, `surface`, is said; `None` when the reading of `reader`
 /// stands.
 pub(crate) fn said(text: &str, at: usize, surface: &str, reader: Reader) -> Option<Said> {
@@ -62,45 +66,48 @@ pub(crate) fn said(text: &str, at: usize, surface: &str, reader: Reader) -> Opti
         return Some(Said::Unsure);
     }
 
-    let compound = text[..at]
-        .chars()
-        .next_back()
-        .is_some_and(|c| crate::is_kanji(c) || matches!(c, 'ァ'..='ヺ' | 'ー'));
-    let holds = |p: Place| p == Place::Anywhere || !compound;
+    let before = text[..at].chars().next_back();
+    let alone = before.is_none_or(|c| !c.is_alphanumeric() || LOOSE.contains(c));
+    let holds = |p: Place| p == Place::Anywhere || alone;
     if let Some((word, reading, _)) = WHOLE.iter().find(|(w, _, p)| *w == surface && holds(*p)) {
         return Some(Said::As(format!("{{{word}|{reading}}}")));
     }
 
     STEMS.iter().find_map(|(kanji, reading, next, place)| {
         let rest = surface.strip_prefix(kanji)?;
-        // Another kanji in the word (過ぎ去る) has a reading only the dictionary gives.
-        let fits = rest.starts_with(|c| next.contains(c)) && !rest.contains(crate::is_kanji);
+        // Another kanji in the word (過ぎ去る) has a reading only the dictionary gives; じゃ
+        // is another word (生じゃがいも).
+        let fits = rest.starts_with(|c| next.contains(c))
+            && !rest.contains(crate::is_kanji)
+            && !text[at + kanji.len()..].starts_with("じゃ");
         (fits && holds(*place)).then(|| Said::As(format!("{{{kanji}|{reading}}}{rest}")))
     })
 }
 
 /// Both readings are usual and `reader` takes one for all. `text` starts with the word.
 fn unsure(text: &str, surface: &str, reader: Reader) -> bool {
-    // この種 (しゅ), 花の種 (たね); 窓が開く (あく), 本を開く (ひらく).
-    if surface == "種" || begins(text, "開", "かきいくこ") {
+    // この種 (しゅ), 花の種 (たね).
+    if surface == "種" {
         return true;
     }
-    if reader == Reader::Unidic {
-        return false;
+    // 窓が開く (あく), 本を開く (ひらく); but 開かれる is ひらかれる only.
+    if begins(text, "開", "かきいくこ") {
+        return !text.starts_with("開かれ");
     }
-
     // 帽子を被る (かぶる), 影響を被る (こうむる); 氷が解ける (とける), 紐が解ける (ほどける).
     if begins(text, "被", "らりるれろっ") || begins(text, "解", "け") {
         return true;
     }
-    // 雨が降ります (ふり), 駅で降ります (おり). 降りる, 降りて, 降りない are おり only.
+
+    // 雨が降ります (ふり), 駅で降ります (おり): UniDic mostly tells them apart. 降りる, 降りて,
+    // 降りない are おり only.
     let Some(rest) = text.strip_prefix("降り") else {
         return false;
     };
     let one_reading = [
         "る", "て", "た", "ない", "なか", "なけ", "ら", "れ", "ろ", "よ",
     ];
-    !one_reading.iter().any(|e| rest.starts_with(e))
+    reader == Reader::Ipadic && !one_reading.iter().any(|e| rest.starts_with(e))
 }
 
 fn begins(text: &str, kanji: &str, next: &str) -> bool {

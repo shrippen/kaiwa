@@ -208,6 +208,7 @@ const FIXED: &[(&str, &str)] = &[
     ("お祖母さん", "お{祖母|ばあ}さん"),
     ("富士山", "{富士山|ふじさん}"),
     ("一昨年", "{一昨年|おととし}"),
+    ("一昨年度", "{一昨年度|いっさくねんど}"),
 ];
 
 fn read(words: &Words, text: &str, safe: &impl Fn(&str) -> String) -> String {
@@ -603,6 +604,7 @@ mod tests {
             "お{父|とう}さんとお{兄|にい}さんは？"
         );
         assert_eq!(furigana(&words, "一昨年です。"), "{一昨年|おととし}です。");
+        assert!(furigana(&words, "一昨年度の予算").starts_with("{一昨年度|いっさくねんど}の"));
         assert!(furigana(&words, "富士山に登りました。").starts_with("{富士山|ふじさん}に"));
     }
 
@@ -622,6 +624,12 @@ mod tests {
             // Only 降ります and the like are two words (ふり, おり).
             ("バスを降りてください。", "バスを{降|お}りてください。"),
             ("降りる", "{降|お}りる"),
+            ("生じゃがいも", "{生|なま}じゃがいも"),
+            (
+                "会議が開かれました。",
+                "{会議|かいぎ}が{開|ひら}かれました。",
+            ),
+            ("うたぐり深い", "うたぐり{深|ぶか}い"),
             // The rest of a word keeps its readings.
             ("過ぎ去る", "{過|す}ぎ{去|さ}る"),
             // Which reading it is only the sentence says.
@@ -671,7 +679,22 @@ mod tests {
             ]),
             "{弁当|べんとう}{箱|ばこ}"
         );
+        assert_eq!(
+            read(&[
+                ("くすり", None, false, false),
+                ("箱", Some("ばこ"), false, false)
+            ]),
+            "くすり{箱|ばこ}"
+        );
         assert_eq!(read(&[("箱", Some("ばこ"), false, false)]), "{箱|はこ}");
+        assert_eq!(
+            read(&[
+                ("大きい", Some("おおきい"), false, false),
+                ("箱", Some("ばこ"), false, false)
+            ]),
+            "{大|おお}きい{箱|はこ}"
+        );
+        assert_eq!(read(&[("解ける", Some("とける"), false, false)]), "解ける");
         assert_eq!(
             read(&[
                 ("興味", Some("きょうみ"), false, false),
