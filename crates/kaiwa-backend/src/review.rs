@@ -1,9 +1,9 @@
 //! The review answer (/LF502/): checks what the learner said against the card and journals the
 //! grade. The app's review page and the plasmoid's short talk both use it.
 
-use kaiwa_core::Event;
 use kaiwa_core::clock::Moment;
 use kaiwa_core::srs::{Grade, Item};
+use kaiwa_core::{Event, Lang};
 use kaiwa_store::Result as StoreResult;
 use serde_json::{Value, json};
 
@@ -116,6 +116,8 @@ pub(crate) fn rows(st: &Backend, due: &[kaiwa_core::srs::Item]) -> anyhow::Resul
                     // The character's line to answer: a mini conversation (/LF230/).
                     // The line it answered, with furigana over every kanji like in the talk.
                     "cue": i.cue.as_deref().map(|c| kaiwa_lang::complete(crate::lookup::words(), c)),
+                    // Who to meet again (/LF230/).
+                    "figure": figure_of(st, i, lang),
                     // What the correction was about, in words (Höflichkeit, Partikel …).
                     "practises": match &i.source {
                         kaiwa_core::srs::Source::Correction { kind } => crate::views::kind_word(kind, lang),
@@ -125,6 +127,25 @@ pub(crate) fn rows(st: &Backend, due: &[kaiwa_core::srs::Item]) -> anyhow::Resul
             })
             .collect(),
     ))
+}
+
+/// The character of the talk the item comes from (`face::figure_view`). `null` for a word
+/// looked up, without a unit or where several talks could be meant: a figure is never guessed.
+fn figure_of(st: &Backend, item: &Item, lang: Lang) -> Value {
+    if item.source == kaiwa_core::srs::Source::Lookup {
+        return Value::Null;
+    }
+
+    let unit = item
+        .unit
+        .as_deref()
+        .and_then(|id| st.curriculum.units.iter().find(|u| u.id == id));
+    let Some([talk]) = unit.map(|u| u.scenarios.as_slice()) else {
+        return Value::Null;
+    };
+    st.scenarios
+        .get(talk)
+        .map_or(Value::Null, |s| crate::face::figure_view(s, lang))
 }
 
 #[cfg(test)]
@@ -150,6 +171,47 @@ mod tests {
             assert!(r["markup"].as_str().unwrap().contains("{学校|"), "{r}");
             assert_eq!(r["voice"], crate::daily::DEFAULT_VOICE, "{r}");
         }
+    }
+
+    #[test]
+    fn an_item_of_a_unit_with_one_talk_names_its_figure() {
+        use kaiwa_core::srs::{ItemKind, Source};
+
+        let b = crate::TempBackend::new("review-figure", false).unwrap();
+        let now = crate::now();
+        let units = &b.curriculum.units;
+        let one = units.iter().find(|u| u.scenarios.len() == 1).unwrap();
+        let two = units.iter().find(|u| u.scenarios.len() > 1).unwrap();
+        for (text, unit) in [
+            ("はじめまして", Some(&one.id)),
+            ("おはよう", Some(&two.id)),
+            ("ありがとう", None),
+            ("天気", Some(&one.id)),
+        ] {
+            let mut item = Item::new(text, ItemKind::Phrase, Source::NewWord, now);
+            item.unit = unit.cloned();
+            item.due = now.day();
+            if text == "天気" {
+                item.source = Source::Lookup;
+            }
+            b.store.put_item(&item).unwrap();
+        }
+
+        let v = review(&b, now, 10).unwrap();
+        let figure = |text: &str| {
+            let rows = v.as_array().unwrap();
+            rows.iter().find(|r| r["text"] == text).unwrap()["figure"].clone()
+        };
+        let talk = b.scenario(&one.scenarios[0]).unwrap();
+        let lang = b.store.profile().unwrap().ui_lang;
+        assert_eq!(
+            figure("はじめまして"),
+            crate::face::figure_view(&talk, lang)
+        );
+        assert_eq!(figure("おはよう"), Value::Null, "two talks: no guess");
+        assert_eq!(figure("ありがとう"), Value::Null, "no unit: no guess");
+        // Looked up elsewhere, e.g. on the start page: nobody said it in a talk.
+        assert_eq!(figure("天気"), Value::Null);
     }
 
     #[test]

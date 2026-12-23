@@ -51,7 +51,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF215/ | S | Starke Unterforderung (z. B. Erfolg ≥ 95 % über drei Sitzungen) führt … | app, backend, core | geprüft | 2 von 2 automatisch grün: `emi_skip`, `emi_skip_once` |
 | /LF220/ | M | Das Curriculum ist ein Graph aus Einheiten. | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_path` |
 | /LF221/ | M | Inhalte (Szenarien, Beispielsätze, Erklärungen) werden geprüft … | core, lang | Code | – |
-| /LF230/ | M | Wiederholung (SRS) für Wörter, Wendungen und Grammatikmuster aus … | app, backend, core, store | geprüft | 3 von 3 automatisch grün: `emi_srs_keigo`, `mara_review_round`, `mara_srs_errors` |
+| /LF230/ | M | Wiederholung (SRS) für Wörter, Wendungen und Grammatikmuster aus … | app, backend, core, store | geprüft | 4 von 4 automatisch grün: `emi_srs_keigo`, `mara_review_figure`, `mara_review_round`, `mara_srs_errors` |
 | /LF231/ | S | Wer eine Pause einlegt (≥ 7 Tage), steigt mit einer Auffrischung … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_comeback` |
 | /LF300/ | M | Nach jedem eigenen Zug bewertet das System Grammatik, Wortwahl … | – | geprüft | 2 von 3 automatisch grün: `emi_keigo_detect`, `jonas_analysis_gaps`, `selin_register_flag` |
 | /LF301/ | M | Jeder Vorschlag zeigt: eigene Form → bessere Form (als Diff), eine … | app | geprüft | 1 von 1 automatisch grün: `mara_diff_audio` |
@@ -83,7 +83,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF603/ | S | XP für Sprechzeit, erreichte Ziele und Wiederholungen. | app, backend, core | geprüft | 1 von 1 automatisch grün: `jonas_xp_fair` |
 | /LF604/ | S | Wochenrückblick: Sprechzeit, neue Wörter, Fortschritt pro Fähigkeit. | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_progress` |
 | /LF605/ | M | Gamification lässt sich ganz abschalten (keine XP, keine Serie, nur … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `hinnerk_gamification_off` |
-| /LF606/ | M | Es gibt keine Herzen, Leben oder Sperren nach Fehlern. | core | geprüft | 1 von 1 automatisch grün: `hinnerk_no_hearts` |
+| /LF606/ | M | Es gibt keine Herzen, Leben oder Sperren nach Fehlern. | app, core | geprüft | 1 von 1 automatisch grün: `hinnerk_no_hearts` |
 | /LF607/ | S | Satz des Tages auf der Startseite: ein Satz aus der nächsten Einheit … | app, backend | geprüft | 1 von 1 automatisch grün: `mara_day_sentence` |
 | /LF608/ | S | Rückblick am Ende eines Gesprächs: die eigenen Sätze, die ohne Hilfe … | – | offen | – |
 | /LF609/ | K | Überraschung: Höchstens einmal am Tag, solange das Tagesziel offen … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_surprise` |

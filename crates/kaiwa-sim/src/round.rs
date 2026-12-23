@@ -11,6 +11,9 @@ pub fn check(id: &str, root: &Path) -> Result<Option<String>> {
     if id == "mara_words" {
         return words(root);
     }
+    if id == "mara_review_figure" {
+        return figures();
+    }
     review_round()
 }
 
@@ -51,6 +54,36 @@ pub fn review_round() -> Result<Option<String>> {
     let r = round()?;
     let goes_on = r["done"] != 0 || r["finished"] != false;
     found.extend(goes_on.then(|| format!("the round goes on after its result was left: {r}")));
+    Ok((!found.is_empty()).then(|| found.join("; ")))
+}
+
+/// /LF230/: what comes back from a talk names who it was with, so the page can show them in
+/// their place; a unit with two talks names nobody. `tst_review.qml` tries what the page shows.
+fn figures() -> Result<Option<String>> {
+    let now = kaiwa_backend::now();
+    let b = TempBackend::new("sim-ui-review-figure", true)?;
+    let due = views::review(&b, now, 10)?;
+    let due = due.as_array().cloned().unwrap_or_default();
+    let talks: Vec<&Value> = due.iter().filter(|r| !r["cue"].is_null()).collect();
+    if talks.is_empty() {
+        return Ok(Some("the demo has no mini conversation due".into()));
+    }
+    let mut found = Vec::new();
+    for row in due.iter() {
+        let unit = row["unit"].as_str().unwrap_or_default();
+        let units = &b.curriculum().units;
+        let scenarios = units.iter().find(|u| u.id == unit).map(|u| &u.scenarios);
+        let want = scenarios
+            .filter(|s| s.len() == 1)
+            .and_then(|s| b.scenario(&s[0]))
+            .and_then(|s| s.face);
+        if row["figure"]["face"].as_str() != want.as_deref() {
+            found.push(format!(
+                "{} of {unit} shows {}, wanted {want:?}",
+                row["text"], row["figure"]
+            ));
+        }
+    }
     Ok((!found.is_empty()).then(|| found.join("; ")))
 }
 

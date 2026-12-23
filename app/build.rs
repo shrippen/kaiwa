@@ -38,6 +38,7 @@ fn main() {
         "qml/ConversationBar.qml",
         "qml/GoalChips.qml",
         "qml/Face.qml",
+        "qml/PlaceScene.qml",
         "qml/CharacterStage.qml",
         "qml/TalkHead.qml",
         "qml/CharacterHead.qml",
