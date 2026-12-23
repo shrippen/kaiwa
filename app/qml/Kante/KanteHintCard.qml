@@ -70,7 +70,9 @@ Item {
     Rectangle {
         visible: card.compact
         width: KanteStyle.unit(3)
-        height: parent.height
+        readonly property real stair: KanteOutline.reach(card.width, card.height, KanteStyle.unit(10))
+        y: stair
+        height: parent.height - 2 * stair
         color: card.tone
     }
 

@@ -8,7 +8,8 @@ Item {
     property string mood: ""
     property vector4d mouth
     property bool moving: false
-    readonly property bool known: place === "konbini" && who !== ""
+    property bool vacant: false
+    readonly property bool known: place === "konbini" && (who !== "" || vacant)
 
     property int frames: 0
     property var pokes: []

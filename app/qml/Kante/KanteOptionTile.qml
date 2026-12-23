@@ -84,18 +84,16 @@ QQC2.AbstractButton {
         // normal (45°: d·√2), none when the card has no cut corner (System).
         readonly property real e: Math.max(0, c - d * (2 - Math.SQRT2))
         anchors.fill: parent
-        antialiasing: true
+        antialiasing: !KanteOutline.stepped(e, 0)
         ShapePath {
             fillColor: "transparent"
             strokeColor: KanteStyle.focusColor
             strokeWidth: outline.lineWidth
             joinStyle: ShapePath.MiterJoin
-            startX: outline.d; startY: outline.d
-            PathLine { x: outline.width - outline.d - outline.e; y: outline.d }
-            PathLine { x: outline.width - outline.d; y: outline.d + outline.e }
-            PathLine { x: outline.width - outline.d; y: outline.height - outline.d }
-            PathLine { x: outline.d; y: outline.height - outline.d }
-            PathLine { x: outline.d; y: outline.d }
+            PathPolyline {
+                path: KanteOutline.points(outline.width, outline.height, outline.d, outline.e, 0,
+                                          KanteOutline.Stepped.All)
+            }
         }
     }
 

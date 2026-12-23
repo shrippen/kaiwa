@@ -95,6 +95,7 @@
   <file>Kante/KanteNoteState.qml</file>
   <file>Kante/KanteOdometer.qml</file>
   <file>Kante/KanteOptionTile.qml</file>
+  <file>Kante/KanteOutline.qml</file>
   <file>Kante/KanteOverlayButton.qml</file>
   <file>Kante/KantePageBar.qml</file>
   <file>Kante/KantePageDots.qml</file>
@@ -102,8 +103,10 @@
   <file>Kante/KantePalette.qml</file>
   <file>Kante/KantePath.qml</file>
   <file>Kante/KantePickedFrame.qml</file>
+  <file>Kante/KantePictureTile.qml</file>
   <file>Kante/KantePill.qml</file>
   <file>Kante/KantePitchCurve.qml</file>
+  <file>Kante/KantePixelSprite.qml</file>
   <file>Kante/KantePolygon.qml</file>
   <file>Kante/KantePopover.qml</file>
   <file>Kante/KantePopupSkin.qml</file>
@@ -133,6 +136,7 @@
   <file>Kante/KanteSliderSkin.qml</file>
   <file>Kante/KanteSongMap.qml</file>
   <file>Kante/KanteSparkline.qml</file>
+  <file>Kante/KanteSpeechBubble.qml</file>
   <file>Kante/KanteSpinBox.qml</file>
   <file>Kante/KanteSplitHandle.qml</file>
   <file>Kante/KanteStaffFrame.qml</file>

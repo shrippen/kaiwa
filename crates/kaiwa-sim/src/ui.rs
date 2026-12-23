@@ -569,7 +569,6 @@ fn keyboard(root: &Path) -> Result<Option<String>> {
         "KanteTextField",
         "KanteComboBox",
         "KanteTabBar",
-        "KantePath",
         "KanteCheckSkin",
         "KanteChip",
         "KanteRubyText",

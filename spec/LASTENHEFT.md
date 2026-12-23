@@ -131,7 +131,7 @@ Oberflächen:
 | /LF116/ | S | **Freies Gespräch** zu einem gewählten Thema auf dem eigenen Niveau. | Für Fortgeschrittene (Theo, Emi). |
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. Kellnerin, Kollege, Großmutter). Das Register (です/ます, Umgangssprache, 敬語) folgt der Rolle. | Register üben, Wiedererkennung. |
 | /LF118/ | S | Jede Figur hat ein **Gesicht** in den Kante-Farben (kein Foto, kein Anime-Stil) mit drei Stimmungen: neutral, freut sich, denkt nach. Die Stimmung folgt dem Gespräch. Gezeichnet ist es als **Pixelporträt** (nur dieser Look, Eigentümer 22.12.2026). Die Figur steht groß an ihrem Ort über dem Gespräch; ihr Mund folgt der Stimme. *In Rust gezeichnet, keine SVG-Dateien (Skizzen 21.12.2026, D-5; ADR-011).* | Wiedererkennung, Wärme. |
-| /LF119/ | K | Jeder **Ort** eines Szenarios hat ein kleines flaches Bild in den Kante-Farben auf den Pfadkarten. Im Gespräch steht er als Pixelbild mit der Figur darin links im Kopf der Gesprächsseite, immer ganz; daneben Titel, Name und Ziele (schmal: darunter) (ADR-011, Eigentümer 22.12.2026). *Selbst gezeichnet (Skizzen 21.12.2026, F-5).* | Jedes Gespräch spielt woanders. |
+| /LF119/ | K | Jeder **Ort** eines Szenarios ist ein Pixelbild; auf dem Lernpfad ist es das Haus der Einheit, bewegt nur beim aktuellen (Entwurf N3, 22.12.2026). Im Gespräch steht er als Pixelbild mit der Figur darin links im Kopf der Gesprächsseite, immer ganz; daneben Titel, Name und Ziele (schmal: darunter) (ADR-011, Eigentümer 22.12.2026). *Selbst gezeichnet (Skizzen 21.12.2026, F-5).* | Jedes Gespräch spielt woanders. |
 | /LF120/ | M | **Tippen statt Sprechen** (Kana-IME oder Rōmaji mit Umwandlung). Getippte Züge werden im Lernermodell als „geschrieben“ markiert und zählen nicht als Sprechübung. | Barrierefreiheit, ruhige Umgebung, ohne das Sprechziel zu verwässern (Jonas). |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle fortsetzen. | Kurze Zeitfenster (Mara). |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). Die KI antwortet mit der japanischen Form und bittet um Nachsprechen. | Code-Switching ist echtes Lernerverhalten. |
@@ -194,7 +194,7 @@ Oberflächen:
 
 | ID | Prio | Anforderung | Begründung |
 |---|---|---|---|
-| /LF600/ | M | **Lernpfad** mit Einheiten, Szenarien und Wiederholungsknoten. Erledigtes, Aktuelles und Gesperrtes ist erkennbar, und zwar nie nur über die Farbe. | Orientierung wie bei Duolingo. |
+| /LF600/ | M | **Lernpfad** mit Einheiten, Szenarien und Wiederholungsknoten als „Dein Viertel“: jede Einheit ein Haus an einem Weg, das gewählte Haus in einer Leiste unten. Erledigtes, Aktuelles und Gesperrtes ist erkennbar, und zwar nie nur über die Farbe. *Entwurf N3, 22.12.2026.* | Orientierung wie bei Duolingo. |
 | /LF601/ | M | **Tagesziel** in Minuten Sprechzeit, selbst wählbar (Standard 5 min). | Kleine, machbare Ziele. Entscheidung V-03, 13.11.2026: nur Minuten; ein Ziel in Szenarien belohnt kurze Gespräche. |
 | /LF602/ | M | **Serie** (Tage mit erreichtem Tagesziel), mit Freeze (zwei pro Monat, automatisch) und Pausenmodus (Urlaub, Krankheit). | Motivation ohne Erpressung. |
 | /LF603/ | S | **XP** für Sprechzeit, erreichte Ziele und Wiederholungen. Getippte Züge zählen weniger, Einwort-Antworten und wiederholte Floskeln zählen nicht voll. | Anreize, die Sprechen belohnen und nicht das Ausnutzen (Jonas). |
