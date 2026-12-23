@@ -91,7 +91,7 @@ pub struct TurnRecord {
     /// A listening aid was used on the line this turn answers.
     pub aided: bool,
     pub from_help: bool,
-    /// Any step of the help was on screen for the goal this turn was about (/LF120/).
+    /// Any step of the help was on screen before this turn or for a goal it met (/LF114/).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub helped: bool,
     pub xp: u32,
@@ -587,7 +587,8 @@ impl Session {
             self.goals_unjudged.extend(goals_met_now.iter().cloned());
         }
 
-        let helped = self.help_level > 0;
+        let helped =
+            self.help_level > 0 || goals_met_now.iter().any(|g| self.goals_helped.contains(g));
         let from_help = self.help_level == 3
             && self
                 .goals()
@@ -1245,6 +1246,14 @@ mod tests {
         let mut s = Session::new(scenario(), provider(), Amount::Little, Lang::De);
         s.help().unwrap();
         s.help().unwrap();
+        s.turn(said, Input::Spoken).unwrap();
+        assert!(unaided(&s).is_empty());
+
+        // Another goal in between does not make the hinted one unaided.
+        let mut s = Session::new(scenario(), provider(), Amount::Little, Lang::De);
+        s.help().unwrap();
+        s.turn("ドイツのハンブルクから来ました。", Input::Spoken)
+            .unwrap();
         s.turn(said, Input::Spoken).unwrap();
         assert!(unaided(&s).is_empty());
     }
