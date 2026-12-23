@@ -178,6 +178,21 @@ Item {
             verify(!book.visible)
         }
 
+        // The app builds its pages ahead of time: 1512 rectangles nobody saw cost 20 MB (/LL012/).
+        function test_the_stamps_are_drawn_once_the_page_is_open() {
+            const r = page()
+            r.page.visible = false
+            r.kaiwa.profile = JSON.stringify({ gamification: true, stamps: [
+                { place: "bahnhof", name: "Bahnhof", markup: "{駅|えき}", done: 2, total: 2, earned: true }] })
+            const book = Tree.find(r.page, n => n.objectName === "stampBook")
+            const drawn = () => Tree.findAll(book, n => n.rows !== undefined && n.dot !== undefined).length
+            compare(drawn(), 0)
+            r.page.visible = true
+            compare(drawn(), 1)
+            r.page.visible = false
+            compare(drawn(), 1, "kept for the next visit")
+        }
+
         function test_how_kaiwa_sees_you_is_folded_until_clicked() {
             const r = page()
             const fold = Tree.find(r.page, n => n.objectName === "einschaetzung")
