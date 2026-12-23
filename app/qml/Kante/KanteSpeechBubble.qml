@@ -38,9 +38,12 @@ Item {
     readonly property int _base: 4 * _step
 
     // The tail keeps clear of the top right cut, with straight edge between, and of the stairs at
-    // the far end.
-    readonly property int _start: side === KanteSpeechBubble.Side.Right ? Math.max(_padding, _cut + _depth) : _padding
-    readonly property int _end: side === KanteSpeechBubble.Side.Top ? _cut + _depth : _depth
+    // the far end. A stepped tail would merge with a corner stair (as far as _depth): it starts
+    // two steps after it and ends one before the next.
+    readonly property int _cutStart: side === KanteSpeechBubble.Side.Right ? Math.max(_padding, _cut + _depth) : _padding
+    readonly property int _cutEnd: side === KanteSpeechBubble.Side.Top ? _cut + _depth : _depth
+    readonly property int _start: _stepped ? Math.max(_cutStart, 2 * _depth) : _cutStart
+    readonly property int _end: _stepped ? Math.max(_cutEnd, _depth + _step) : _cutEnd
     readonly property int _edge: _start + _base + _end
 
     readonly property int _cardImplicitWidth: Math.ceil(Math.max(body.implicitWidth + 2 * _padding,

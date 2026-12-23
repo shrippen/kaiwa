@@ -517,7 +517,7 @@
             "/LF600/",
             "/LF119/"
           ],
-          "assert": "Der Lernpfad ist „Dein Viertel“: Der Kopf nennt die erledigten Einheiten und eine Leiste zeigt den Anteil; jede Einheit ist ein Haus an einem Weg, mit Zustand in Worten und der Marke der fälligen Wiederholungen. Eine Leiste unten zeigt das gewählte Haus mit seinen Gesprächen als Knöpfen oder, wenn es geschlossen ist, seiner Bedingung. Jede Einheit nennt einen Ort, dessen Bild in der App liegt."
+          "assert": "Der Lernpfad ist „Dein Viertel“: Der Kopf nennt die erledigten Einheiten und eine Leiste zeigt den Anteil; jede Einheit ist ein Haus an einem Weg, mit Zustand in Worten und der Marke der fälligen Wiederholungen. Eine Leiste unten zeigt das gewählte Haus mit seinen Gesprächen als Knöpfen oder, wenn es geschlossen ist, seiner Bedingung. Jede Einheit nennt einen Ort und eine Figur."
         },
         {
           "id": "mara_progress",
