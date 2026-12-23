@@ -18,6 +18,7 @@ ConversationTest {
             t.conv.finished = false
             t.conv.summary = ""
             t.conv.recorded = ""
+            t.conv.notice = ""
             show(1)
             view.contentY = view.originY - view.topMargin
         }
@@ -52,8 +53,8 @@ ConversationTest {
             wait(700)
             const before = view.contentHeight
             show(6, { text: "コーヒーが好きです。".repeat(20), markup: "コーヒーが好きです。".repeat(20) })
-            verify(view.contentHeight > before)
-            verify(below() < 2, "hidden below: " + below())
+            tryVerify(() => view.contentHeight > before)
+            tryVerify(() => below() < 2)
         }
 
         function test_who_reads_further_up_stays_there() {
@@ -75,6 +76,20 @@ ConversationTest {
             const heading = t.find(i => i.text === "Bilanz" && i.visible)
             const y = heading.mapToItem(view, 0, 0).y
             verify(y >= 0 && y < view.height / 2, "the heading is at " + y)
+        }
+
+        // A talk that was not saved says so above the summary: that comes first.
+        function test_a_failure_at_the_end_is_in_view() {
+            show(8)
+            t.conv.notice = "Die Platte ist voll."
+            // Long enough to scroll the message out of view.
+            t.conv.recorded = JSON.stringify({ xp: 30, xpWhy: Array(20).fill("Grund"), minutes: 4, newItems: 1, scenarioDone: true,
+                unaided: [], farewell: "では、また。", goal: null, stamp: null, next: "" })
+            t.conv.summary = JSON.stringify({ goalsMet: 1, goalsTotal: 1, top: [], review: [], spoken: 3, typed: 0, helps: 0 })
+            t.conv.finished = true
+            wait(100)
+            const y = t.find(i => i.text === "Die Platte ist voll." && i.visible).mapToItem(view, 0, 0).y
+            verify(y >= 0 && y < view.height, "the message is at " + y)
         }
     }
 }

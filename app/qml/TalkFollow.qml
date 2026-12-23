@@ -11,8 +11,8 @@ Item {
     /** The page's Flickable and the number of lines in it. */
     required property Flickable view
     property int lines: 0
-    /** The summary, or null while the talk runs. */
-    property Item summary: null
+    /** What the end shows from its top on, or null while the talk runs. */
+    property Item ending: null
 
     readonly property real highest: view.originY - view.topMargin
     readonly property real lowest: Math.max(highest, view.originY + view.contentHeight + view.bottomMargin - view.height)
@@ -30,7 +30,7 @@ Item {
         }
         seen = lines
     }
-    onSummaryChanged: if (summary) { start() }
+    onEndingChanged: if (ending) { start() }
 
     function start() {
         following = true
@@ -40,7 +40,7 @@ Item {
         if (!following) {
             return
         }
-        const goal = summary ? view.contentItem.mapFromItem(summary, 0, 0).y : lowest
+        const goal = ending ? view.contentItem.mapFromItem(ending, 0, 0).y - KanteStyle.unit(14) : lowest
         const to = Math.max(highest, Math.min(goal, lowest))
         gliding.stop()
         if (Math.abs(to - view.contentY) < 1) {
@@ -64,9 +64,10 @@ Item {
             gliding.stop()
             follow.following = false
         }
-        // The wheel moves it without a "movement".
+        // The wheel moves it without a "movement". At the end is where the view itself puts
+        // it when it grows, and where the learner is at the newest line anyway.
         function onContentYChanged() {
-            if (!follow.own) {
+            if (!follow.own && Math.abs(follow.view.contentY - follow.lowest) >= 1) {
                 follow.following = false
             }
         }

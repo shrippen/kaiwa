@@ -106,6 +106,21 @@ ConversationTest {
             tryCompare(named("stampMark"), "opacity", 1, 3000)
         }
 
+        // It would land unseen below the window's edge.
+        function test_the_stamp_lands_in_view() {
+            finish()
+            wait(100)
+            const view = t.page.flickable
+            const y = named("stampMark").mapToItem(view, 0, 0).y
+            verify(y >= 0 && y + named("stampMark").height <= view.height, "the stamp is at " + y)
+        }
+
+        function test_nothing_more_can_be_said() {
+            verify(t.answerField().visible)
+            finish()
+            verify(!t.answerField().visible)
+        }
+
         function test_the_stamp_comes_down_once() {
             finish()
             const stamp = named("stampMark")

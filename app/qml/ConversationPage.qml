@@ -126,7 +126,8 @@ Kirigami.ScrollablePage {
         TalkFollow {
             view: page.flickable
             lines: page.turnCount
-            summary: talkSummary.visible ? talkSummary : null
+            // What went wrong stands above the summary and is seen first.
+            ending: !talkSummary.visible ? null : [noAnswer, notSaved, talkSummary].find(i => i.visible)
         }
 
         // What the head has no room for: title, buttons, goals (TalkHead).
@@ -337,6 +338,7 @@ Kirigami.ScrollablePage {
             text: conv.voiceNote
         }
         KanteCallout {
+            id: noAnswer
             Layout.fillWidth: true
             visible: conv.error.length > 0
             kind: KanteCallout.Kind.Danger
@@ -344,6 +346,7 @@ Kirigami.ScrollablePage {
             text: conv.error
         }
         KanteCallout {
+            id: notSaved
             Layout.fillWidth: true
             visible: conv.notice.length > 0
             kind: KanteCallout.Kind.Danger
@@ -454,6 +457,8 @@ Kirigami.ScrollablePage {
     }
 
     footer: ConversationBar {
+        // Nothing is said after the end: the summary gets the room.
+        visible: !conv.finished
         session: conv
         lang: page.lang
         keysTaken: leaveDialog.visible || grammarDialog.visible || wordPopup.visible
