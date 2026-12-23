@@ -24,6 +24,9 @@ pub const PER_CHARACTER: usize = 10;
 /// does not fill the character's memory alone.
 pub const PER_TALK: usize = 3;
 
+/// What follows a name when someone is spoken to.
+const HONORIFICS: [&str; 4] = ["さん", "ちゃん", "くん", "様"];
+
 /// A keyword a character remembers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Memory {
@@ -49,13 +52,13 @@ pub struct Noun {
 
 /// The nouns of the learner's own lines, once each, in the order they were last said.
 /// Lines marked as misrecognised (/LF113/) and the words the character's name is
-/// made of (田中先生: 先生) stay out; nothing the character said is looked at.
+/// made of (田中先生: 先生), also as an address (さくらさん), stay out; nothing the character said is looked at.
 pub fn said(turns: &[TurnRecord], character: &str, nouns: impl Fn(&str) -> Vec<Noun>) -> Vec<Noun> {
     let own = nouns(character);
     let mut out: Vec<Noun> = Vec::new();
     for turn in turns.iter().filter(|t| !t.misrecognized) {
         for noun in nouns(&turn.learner) {
-            if own.iter().any(|n| n.key == noun.key) {
+            if own.iter().any(|n| names(&noun.key, &n.key)) {
                 continue;
             }
             out.retain(|n| n.key != noun.key);
@@ -63,6 +66,12 @@ pub fn said(turns: &[TurnRecord], character: &str, nouns: impl Fn(&str) -> Vec<N
         }
     }
     out
+}
+
+/// Whether `word` is `name`, alone or with an honorific the segmenter left on it.
+fn names(word: &str, name: &str) -> bool {
+    word.strip_prefix(name)
+        .is_some_and(|rest| rest.is_empty() || HONORIFICS.contains(&rest))
 }
 
 /// Adds the newest [`PER_TALK`] of `said` to `all` (oldest first, all characters) as the

@@ -246,6 +246,7 @@ mod tests {
             ("橋本 · Hashimoto", "本を読みます", &["本"]),
             ("田中先生 · Tanaka-sensei", "先生と本を読みます", &["本"]),
             ("さくら · Sakura", "さくらと水を飲みます", &["水"]),
+            ("さくら · Sakura", "さくらさん、水を飲みますか", &["水"]),
         ] {
             let turn = kaiwa_core::session::TurnRecord {
                 learner: line.into(),

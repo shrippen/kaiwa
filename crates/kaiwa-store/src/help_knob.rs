@@ -1,4 +1,4 @@
-//! Migration 10: help is no longer offered after a silence (/LF114/, owner 23.12.2026), so the
+//! What later versions took out of stored talks. Migration 10: help is no longer offered after a silence (/LF114/, owner 23.12.2026), so the
 //! knob that set when leaves every stored JSON text: the profile's, and the journals other
 //! devices left in the place to sync with.
 
@@ -46,14 +46,23 @@ pub(super) fn drop_help_knob(db: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// Brings the events of another device's journal to today's form, as the migration does with
-/// the profile's own.
+/// Lists a journal's start lacks if it was begun before migrations 8 and 9.
+const LATER_LISTS: [&str; 2] = ["memory", "meanings"];
+
+/// Brings the events of another device's journal to today's form, as migrations 8 to 11 do
+/// with the profile's own.
 pub fn upgrade_events(events: &mut [Value]) {
     for e in events {
         strip(e);
         rename_in(e);
         if e["body"]["kind"] == "base" {
-            e["body"]["state"]["schema"] = EXPORT_SCHEMA.into();
+            let state = &mut e["body"]["state"];
+            state["schema"] = EXPORT_SCHEMA.into();
+            for list in LATER_LISTS {
+                if state[list].is_null() {
+                    state[list] = Value::Array(Vec::new());
+                }
+            }
         }
     }
 }
@@ -221,5 +230,22 @@ mod tests {
                 "help_level": 2,
             })
         );
+    }
+
+    /// A journal begun before the figures remembered anything has no such lists.
+    #[test]
+    fn a_start_from_before_the_memories_is_taken() {
+        let store = Store::in_memory().unwrap();
+        let now = kaiwa_core::clock::Moment::new(0, 0);
+        let mut state = store.export(now).unwrap();
+        for list in ["memory", "meanings"] {
+            state.as_object_mut().unwrap().remove(list);
+        }
+        let mut events = [json!({ "body": { "kind": "base", "state": state } })];
+
+        upgrade_events(&mut events);
+
+        let joining = Store::in_memory().unwrap();
+        joining.load_state(&events[0]["body"]["state"]).unwrap();
     }
 }
