@@ -87,6 +87,18 @@ pub fn plain(markup: &str) -> String {
     unmark(markup, false)
 }
 
+/// The tutor's reading of the learner's line as clean furigana markup, only when it is the
+/// line itself: without the markup exactly the text (a reading that changed a character is
+/// dropped, the dictionary's furigana stay), and with at least one reading.
+pub(crate) fn own_reading(text: &str, reading: &str) -> String {
+    let markup = clean_markup(reading);
+    if markup.contains('{') && plain(&markup) == text {
+        markup
+    } else {
+        String::new()
+    }
+}
+
 /// Text as it is spoken: the readings in place of the kanji, in katakana (`{田中|たなか}` →
 /// `タナカ`), so the voice says names and rare words as written and a tokenizer keeps each
 /// reading as one word.
@@ -174,5 +186,29 @@ mod tests {
     #[test]
     fn norm_ignores_punctuation() {
         assert_eq!(norm("コーヒーが 好きです。"), norm("コーヒーが好きです"));
+    }
+
+    #[test]
+    fn the_tutors_reading_of_the_learners_line_counts_only_when_it_is_the_line() {
+        assert_eq!(
+            own_reading("何を食べますか。", "{何|なに}を{食|た}べますか。"),
+            "{何|なに}を{食|た}べますか。"
+        );
+        // Not kana, a changed character, or no reading at all: the dictionary's stay.
+        assert_eq!(
+            own_reading("何を食べますか。", "{何|nani}を食べますか。"),
+            ""
+        );
+        assert_eq!(
+            own_reading("何を食べますか。", "{何|なに}を{食|た}べますか？"),
+            ""
+        );
+        assert_eq!(
+            own_reading("ビール二ください。", "ビール{二|ふた}つください。"),
+            "",
+            "a corrected line is not the learner's"
+        );
+        assert_eq!(own_reading("はい。", "はい。"), "");
+        assert_eq!(own_reading("何を食べますか。", ""), "");
     }
 }

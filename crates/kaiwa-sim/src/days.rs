@@ -951,20 +951,9 @@ fn progress_views(run: &DaysRun, path: &Path) -> Result<Option<String>> {
                 .transpose()?
                 .unwrap_or_default();
             state.turns.push(kaiwa_core::session::TurnRecord {
-                learner: String::new(),
-                input: kaiwa_core::Input::Spoken,
                 corrections,
-                new_words: Vec::new(),
                 understood: t < s.understood_unaided,
-                aided: false,
-                from_help: false,
-                helped: false,
-                xp: 0,
-                reply: String::new(),
-                misrecognized: false,
-                disputed: Vec::new(),
-                markup: String::new(),
-                incomplete: false,
+                ..Default::default()
             });
         }
         let ended = s.start.plus_secs((s.minutes * 60.0) as i64);
