@@ -4,6 +4,7 @@
 pub mod accent;
 pub mod dict;
 pub mod pos;
+mod said;
 pub mod unidic;
 pub mod words;
 
@@ -15,6 +16,13 @@ use thiserror::Error;
 pub use accent::Accent;
 pub use dict::{Dictionary, Entry};
 pub use words::{Word, Words};
+
+use said::{Reader, Said, said};
+use words::{Tie, tie_at};
+
+/// Words and the line before a part read on its own (after markup or a [`FIXED`] word): the
+/// part's tokens do not show the word before them (弁当|箱, 大|きい箱).
+type Outer<'a> = Option<(&'a Words, &'a str)>;
 
 /// The directory of the data package release this Kaiwa reads (kaiwa-data, L-06): the
 /// archive's top directory, kept as it is under [`models_dir`].
@@ -173,29 +181,36 @@ pub fn annotate(words: &Words, markup: &str) -> (Vec<Segment>, Vec<LineWord>) {
 /// Furigana markup for plain text (the learner's own line, recognised or typed; kanji the
 /// tutor left without a reading): the readings IPADIC gives, kana around the kanji kept apart
 /// (`{歩|ある}いて`). Cautious (owner, 9.11.2026): IPADIC reads without the sentence, so a
-/// word it often reads wrong stays without ([`unsure`]); a number with its counter has no
+/// word it often reads wrong stays without ([`unsure`], [`said`]: 開く, 降ります); a number with its counter has no
 /// reading anyway. A word whose reading does not fit its kana gets the reading over the
 /// whole word. Braces and bars in the text become full-width, so they stay text.
 pub fn furigana(words: &Words, text: &str) -> String {
+    furigana_after(words, "", text)
+}
+
+/// [`furigana`] of `text`, which follows `before` on its line.
+fn furigana_after(words: &Words, before: &str, text: &str) -> String {
     let safe = |t: &str| t.replace('{', "｛").replace('}', "｝").replace('|', "｜");
     // The words with a fixed reading first; the dictionaries read the parts between them.
     let mut out = String::new();
+    let mut line = before.to_string();
     let mut rest = text;
     while let Some((at, word, markup)) = FIXED
         .iter()
         .filter_map(|(w, m)| rest.find(w).map(|at| (at, *w, *m)))
         .min_by_key(|(at, w, _)| (*at, std::cmp::Reverse(w.len())))
     {
-        out.push_str(&read(words, &rest[..at], &safe));
+        out.push_str(&read(words, &line, &rest[..at], &safe));
         out.push_str(markup);
+        line.push_str(&rest[..at + word.len()]);
         rest = &rest[at + word.len()..];
     }
-    out.push_str(&read(words, rest, &safe));
+    out.push_str(&read(words, &line, rest, &safe));
     out
 }
 
-/// Words both dictionaries read wrong, with the reading people say (お父さん: UniDic ちち,
-/// 富士山: やま).
+/// Words a dictionary cuts in two and reads wrong, with the reading people say (お父さん:
+/// UniDic ちち, 富士山: やま). For whole words see [`said`].
 const FIXED: &[(&str, &str)] = &[
     ("お父さん", "お{父|とう}さん"),
     ("お母さん", "お{母|かあ}さん"),
@@ -204,29 +219,47 @@ const FIXED: &[(&str, &str)] = &[
     ("お祖父さん", "お{祖父|じい}さん"),
     ("お祖母さん", "お{祖母|ばあ}さん"),
     ("富士山", "{富士山|ふじさん}"),
+    ("一昨年", "{一昨年|おととし}"),
+    ("一昨年度", "{一昨年度|いっさくねんど}"),
+    // Cut after 度, 末 alone is すえ.
+    ("一昨年度末", "{一昨年度末|いっさくねんどまつ}"),
 ];
 
-fn read(words: &Words, text: &str, safe: &impl Fn(&str) -> String) -> String {
+fn read(words: &Words, line: &str, text: &str, safe: &impl Fn(&str) -> String) -> String {
     if text.is_empty() {
         return String::new();
     }
+    let outer = (!line.is_empty()).then_some((words, line));
     match unidic::tokens(text) {
-        Some(tokens) => with_unidic(text, &tokens, safe),
-        None => with_ipadic(words, text, safe),
+        Some(tokens) => with_unidic(text, &tokens, outer, safe),
+        None => with_ipadic(words, text, outer, safe),
     }
 }
 
+/// The tie before the word at `at` of `text`: from the line before where there is one, else
+/// `own`, as the reader of `text` sees it.
+fn tie_before(outer: Outer, text: &str, at: usize, own: impl FnOnce() -> Tie) -> Tie {
+    let Some((words, line)) = outer else {
+        return own();
+    };
+    let head = format!("{line}{}", &text[..at]);
+    tie_at(&words.words(&head), &head)
+}
+
 /// [`furigana`] with IPADIC's readings, cautiously ([`unsure`]).
-fn with_ipadic(words: &Words, text: &str, safe: &impl Fn(&str) -> String) -> String {
+fn with_ipadic(words: &Words, text: &str, outer: Outer, safe: &impl Fn(&str) -> String) -> String {
     let mut out = String::new();
     let mut pos = 0;
-    for w in words.words(text) {
+    let found = words.words(text);
+    for w in &found {
         if w.start < pos {
             continue;
         }
         out.push_str(&safe(&text[pos..w.start]));
-        let reading = if unsure(&w) { "" } else { w.reading.as_str() };
-        out.push_str(&ruby(&safe(&w.surface), reading));
+        let reading = if unsure(w) { "" } else { w.reading.as_str() };
+        let before = tie_before(outer, text, w.start, || tie_at(&found, &text[..w.start]));
+        let said = said(text, w.start, &w.surface, Reader::Ipadic, before);
+        out.push_str(&aloud(said, &safe(&w.surface), reading));
         pos = w.end;
     }
     out.push_str(&safe(&text[pos..]));
@@ -237,19 +270,27 @@ fn with_ipadic(words: &Words, text: &str, safe: &impl Fn(&str) -> String) -> Str
 /// tutor's, `new` included), the plain parts get IPADIC's as in [`furigana`]. A tutor reply
 /// usually comes without markup; the reading aid over every kanji is the default (/LF110/).
 pub fn complete(words: &Words, markup: &str) -> String {
-    parse(markup)
-        .iter()
-        .map(|m| match (m.reading.is_empty(), m.is_new) {
-            (true, _) => furigana(words, &m.text),
+    let mut out = String::new();
+    let mut line = String::new();
+    for m in parse(markup) {
+        out.push_str(&match (m.reading.is_empty(), m.is_new) {
+            (true, _) => furigana_after(words, &line, &m.text),
             (false, true) => format!("{{{}|{}|new}}", m.text, m.reading),
             (false, false) => format!("{{{}|{}}}", m.text, m.reading),
-        })
-        .collect()
+        });
+        line.push_str(&m.text);
+    }
+    out
 }
 
 /// [`furigana`] with UniDic's readings: a number or counter next to another one, or right
 /// after digits, has none (三本 さんぼん, 三千 さんぜん change together).
-fn with_unidic(text: &str, tokens: &[unidic::Token], safe: &impl Fn(&str) -> String) -> String {
+fn with_unidic(
+    text: &str,
+    tokens: &[unidic::Token],
+    outer: Outer,
+    safe: &impl Fn(&str) -> String,
+) -> String {
     let digits = |s: &str| {
         !s.is_empty()
             && s.chars().all(|c| {
@@ -288,7 +329,13 @@ fn with_unidic(text: &str, tokens: &[unidic::Token], safe: &impl Fn(&str) -> Str
             Some(r) if !group && !after_digits && !orphan => r.as_str(),
             _ => "",
         };
-        out.push_str(&ruby(&safe(&t.surface), reading));
+        let before = tie_before(outer, text, t.start, || {
+            let prev = i.checked_sub(1).map(|j| &tokens[j]);
+            prev.filter(|p| p.end == t.start)
+                .map_or(Tie::Loose, |p| p.tie)
+        });
+        let said = said(text, t.start, &t.surface, Reader::Unidic, before);
+        out.push_str(&aloud(said, &safe(&t.surface), reading));
         pos = t.end;
     }
     out.push_str(&safe(&text[pos..]));
@@ -316,9 +363,19 @@ fn kanji(c: char) -> bool {
     matches!(c, '\u{3400}'..='\u{9fff}' | '々' | '〆')
 }
 
-/// One word with its reading as markup.
+/// One word as markup, read as people say it ([`said`]) or as the dictionary does.
+fn aloud(said: Option<Said>, surface: &str, reading: &str) -> String {
+    match said {
+        Some(Said::As(markup)) if !reading.is_empty() => markup,
+        Some(Said::Unsure) => surface.to_string(),
+        _ => ruby(surface, reading),
+    }
+}
+
+/// One word with its reading as markup. IPADIC gives a form it does not read as it is
+/// written (来); that is no reading.
 fn ruby(surface: &str, reading: &str) -> String {
-    if reading.is_empty() || !surface.chars().any(kanji) {
+    if reading.is_empty() || reading.chars().any(kanji) || !surface.chars().any(kanji) {
         return surface.to_string();
     }
     // Runs of kanji and of everything else.
@@ -429,7 +486,7 @@ mod tests {
 
     /// The IPADIC path, whether UniDic is installed on this machine or not.
     fn ipadic(words: &Words, text: &str) -> String {
-        with_ipadic(words, text, &|t: &str| {
+        with_ipadic(words, text, None, &|t: &str| {
             t.replace('{', "｛").replace('}', "｝").replace('|', "｜")
         })
     }
@@ -511,6 +568,8 @@ mod tests {
                     reading: reading.map(Into::into),
                     counted,
                     suffix,
+                    // Not what these tests are about.
+                    tie: Tie::Loose,
                 }
             })
             .collect();
@@ -521,7 +580,7 @@ mod tests {
     fn nani_alone_goes_without() {
         let read = |parts: &[(&str, Option<&str>, bool, bool)]| {
             let (text, tokens) = unidic_tokens(parts);
-            with_unidic(&text, &tokens, &|s: &str| s.to_string())
+            with_unidic(&text, &tokens, None, &|s: &str| s.to_string())
         };
         let nan = Some("なん");
         assert_eq!(
@@ -538,7 +597,7 @@ mod tests {
     fn a_number_before_a_suffix_counter_goes_without() {
         let read = |parts: &[(&str, Option<&str>, bool, bool)]| {
             let (text, tokens) = unidic_tokens(parts);
-            with_unidic(&text, &tokens, &|s: &str| s.to_string())
+            with_unidic(&text, &tokens, None, &|s: &str| s.to_string())
         };
         // 人 and 冊 come as 接尾辞, not 助数詞 (probe, 9.11.2026).
         assert_eq!(
@@ -586,7 +645,47 @@ mod tests {
             furigana(&words, "お父さんとお兄さんは？"),
             "お{父|とう}さんとお{兄|にい}さんは？"
         );
+        assert_eq!(furigana(&words, "一昨年です。"), "{一昨年|おととし}です。");
+        assert!(furigana(&words, "一昨年度の予算").starts_with("{一昨年度|いっさくねんど}の"));
+        assert_eq!(
+            furigana(&words, "一昨年度末"),
+            "{一昨年度末|いっさくねんどまつ}"
+        );
         assert!(furigana(&words, "富士山に登りました。").starts_with("{富士山|ふじさん}に"));
+    }
+
+    /// The word list showed 温める as ぬくめる.
+    #[test]
+    fn everyday_words_read_as_people_say_them() {
+        let words = Words::new().unwrap();
+        for (text, want) in [
+            ("温める", "{温|あたた}める"),
+            ("服が汚れました。", "{服|ふく}が{汚|よご}れました。"),
+            (
+                "学生が大勢います。",
+                "{学生|がくせい}が{大勢|おおぜい}います。",
+            ),
+            ("時間が過ぎる。", "{時間|じかん}が{過|す}ぎる。"),
+            ("荷物を預ける。", "{荷物|にもつ}を{預|あず}ける。"),
+            // Only 降ります and the like are two words (ふり, おり).
+            ("バスを降りてください。", "バスを{降|お}りてください。"),
+            ("降りる", "{降|お}りる"),
+            ("生じゃがいも", "{生|なま}じゃがいも"),
+            (
+                "会議が開かれました。",
+                "{会議|かいぎ}が{開|ひら}かれました。",
+            ),
+            ("うたぐり深い", "うたぐり{深|ぶか}い"),
+            // The rest of a word keeps its readings.
+            ("過ぎ去る", "{過|す}ぎ{去|さ}る"),
+            // Which reading it is only the sentence says.
+            ("窓が開いています。", "{窓|まど}が開いています。"),
+            ("雨が降りそうです。", "{雨|あめ}が降りそうです。"),
+            // No reading is no reason to write the kanji over itself.
+            ("来ないって。", "来ないって。"),
+        ] {
+            assert_eq!(ipadic(&words, text), want);
+        }
     }
 
     #[test]

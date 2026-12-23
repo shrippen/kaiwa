@@ -153,6 +153,7 @@
   <file>Kante/KanteTabStaff.qml</file>
   <file>Kante/KanteTableHeader.qml</file>
   <file>Kante/KanteTagPicker.qml</file>
+  <file>Kante/KanteTalkBase.qml</file>
   <file>Kante/KanteTalkButton.qml</file>
   <file>Kante/KanteTalkRound.qml</file>
   <file>Kante/KanteTechniqueMark.qml</file>
@@ -174,6 +175,7 @@
   <file>Kante/KanteWaveform.qml</file>
   <file>Kante/KanteWeekTimeline.qml</file>
   <file>Kante/KanteWeekView.qml</file>
+  <file>Kante/KanteWheelGround.qml</file>
   <file>Kante/KanteWindowScope.qml</file>
   <file>Kante/KanteZoomWheel.qml</file>
   <file>Kante/fonts/Bravura.otf</file>

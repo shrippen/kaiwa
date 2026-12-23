@@ -18,7 +18,7 @@ use lindera::segmenter::Segmenter;
 use lindera_dictionary::builder::DictionaryBuilder;
 use lindera_dictionary::dictionary::metadata::Metadata;
 
-use crate::words::hiragana;
+use crate::words::{Tie, hiragana};
 
 /// The directory under [`crate::models_dir`].
 pub const DIR: &str = "unidic-mecab-2.1.2";
@@ -124,6 +124,7 @@ pub struct Token {
     /// A suffix (接尾辞): read with the word before (日本人, 中国人: じん), which UniDic does
     /// not always see (にん); it gets none.
     pub suffix: bool,
+    pub(crate) tie: Tie,
 }
 
 /// The words of `text` with their readings; `None` without UniDic.
@@ -150,6 +151,7 @@ pub fn tokens(text: &str) -> Option<Vec<Token>> {
                     reading: reading(&d),
                     counted: counted(&d),
                     suffix: field(&d, 0) == "接尾辞",
+                    tie: tie(&surface, &d),
                     surface,
                     start,
                     end,
@@ -161,6 +163,25 @@ pub fn tokens(text: &str) -> Option<Vec<Token>> {
 
 fn field<'a>(d: &[&'a str], i: usize) -> &'a str {
     d.get(i).copied().filter(|s| *s != "*").unwrap_or_default()
+}
+
+/// Nouns in kana that UniDic files as adverbs (くすり as in くすりと笑う): くすり箱 is a compound.
+const NOUNS_AS_ADVERBS: &[&str] = &["くすり", "ゆめ", "ちょきん", "ぼきん"];
+
+/// [`Tie`] of a token from its UniDic fields (see [`reading`]; 5 is the conjugation form). An
+/// adjective-like suffix (子供っぽい) inflects and binds no more than an adjective does.
+fn tie(surface: &str, d: &[&str]) -> Tie {
+    let binds = match field(d, 0) {
+        // 毎日, 今, 全部 say when or how much, like an adverb: 毎日米を食べます.
+        "名詞" => field(d, 2) != "副詞可能",
+        "接頭辞" | "形状詞" => true,
+        "接尾辞" => matches!(field(d, 1), "名詞的" | "形状詞的"),
+        "動詞" => field(d, 5) == "連用形-一般",
+        "形容詞" => field(d, 5).starts_with("語幹"),
+        "副詞" => NOUNS_AS_ADVERBS.contains(&surface),
+        _ => false,
+    };
+    if binds { Tie::Binds } else { Tie::Loose }
 }
 
 /// A number, a counter, or a word that can be one (時間, 分, 月: 助数詞可能); next to a
