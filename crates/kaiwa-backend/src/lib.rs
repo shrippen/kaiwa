@@ -87,216 +87,16 @@ const GRAMMAR: &[&str] = &[
     include_str!("../../../data/grammar/n5.json"),
     include_str!("../../../data/grammar/n4.json"),
 ];
-const SCENARIOS: &[&str] = &[
-    include_str!("../../../data/scenarios/n5-01-aisatsu.json"),
-    include_str!("../../../data/scenarios/n5-02-jikoshoukai.json"),
-    include_str!("../../../data/scenarios/n5-04-konbini.json"),
-    include_str!("../../../data/scenarios/n5-05-kafe.json"),
-    include_str!("../../../data/scenarios/n5-06-eki.json"),
-    include_str!("../../../data/scenarios/n5-07-michi.json"),
-    include_str!("../../../data/scenarios/n5-09-tomodachi.json"),
-    include_str!("../../../data/scenarios/n5-10-yotei.json"),
-    include_str!("../../../data/scenarios/n5-12-resutoran.json"),
-    include_str!("../../../data/scenarios/n5-13-kaimono.json"),
-    include_str!("../../../data/scenarios/n5-13-yaoya.json"),
-    include_str!("../../../data/scenarios/n5-14-kazoku.json"),
-    include_str!("../../../data/scenarios/n5-16-kinou.json"),
-    include_str!("../../../data/scenarios/n5-03-jugyou.json"),
-    include_str!("../../../data/scenarios/n5-11-ichinichi.json"),
-    include_str!("../../../data/scenarios/n5-15-sumai.json"),
-    include_str!("../../../data/scenarios/n5-08-onsen.json"),
-    include_str!("../../../data/scenarios/n4-01-keiken.json"),
-    include_str!("../../../data/scenarios/n4-02-byouin.json"),
-    include_str!("../../../data/scenarios/n4-02-kaze.json"),
-    include_str!("../../../data/scenarios/n4-03-fudousan.json"),
-    include_str!("../../../data/scenarios/n4-04-omiyage.json"),
-    include_str!("../../../data/scenarios/n4-04-tanjoubi.json"),
-    include_str!("../../../data/scenarios/n4-05-mokuhyou.json"),
-    include_str!("../../../data/scenarios/n4-05-natsuyasumi.json"),
-    include_str!("../../../data/scenarios/n4-07-ryokan.json"),
-    include_str!("../../../data/scenarios/n4-07-soudan.json"),
-    include_str!("../../../data/scenarios/n4-06-baito.json"),
-    include_str!("../../../data/scenarios/n4-08-tenki.json"),
-    include_str!("../../../data/scenarios/n4-08-uwasa.json"),
-    include_str!("../../../data/scenarios/n4-10-hoteru.json"),
-    include_str!("../../../data/scenarios/n4-10-wasuremono.json"),
-    include_str!("../../../data/scenarios/n4-11-tonari.json"),
-    include_str!("../../../data/scenarios/n4-13-denwa.json"),
-    include_str!("../../../data/scenarios/n4-13-uketsuke.json"),
-    include_str!("../../../data/scenarios/n4-14-guchi.json"),
-    include_str!("../../../data/scenarios/n4-09-kisetsu.json"),
-    include_str!("../../../data/scenarios/n4-09-matsuri.json"),
-    include_str!("../../../data/scenarios/n4-12-henpin.json"),
-    // Free talk on a topic, outside the path (/LF116/).
-    include_str!("../../../data/scenarios/frei-shumi.json"),
-    include_str!("../../../data/scenarios/frei-tabemono.json"),
-    include_str!("../../../data/scenarios/frei-ryokou.json"),
-    include_str!("../../../data/scenarios/frei-mainichi.json"),
-];
+// SCENARIOS: every file of data/scenarios, listed by build.rs.
+include!(concat!(env!("OUT_DIR"), "/scenarios.rs"));
 
 /// What the recorded tutor says to a sentence it has no answer for.
 #[cfg(any(test, feature = "demo"))]
 const RECORDED_FALLBACK: &str = "すみません、もう一度お願いします。";
 
+// FIXTURES: every recording of qa/fixtures (test and demo only), listed by build.rs.
 #[cfg(any(test, feature = "demo"))]
-const FIXTURES: &[(&str, &str)] = &[
-    (
-        "n5-01-aisatsu",
-        include_str!("../../../qa/fixtures/n5-01-aisatsu.json"),
-    ),
-    (
-        "n5-02-jikoshoukai",
-        include_str!("../../../qa/fixtures/n5-02-jikoshoukai.json"),
-    ),
-    (
-        "n5-04-konbini",
-        include_str!("../../../qa/fixtures/n5-04-konbini.json"),
-    ),
-    (
-        "n5-05-kafe",
-        include_str!("../../../qa/fixtures/n5-05-kafe.json"),
-    ),
-    (
-        "n5-06-eki",
-        include_str!("../../../qa/fixtures/n5-06-eki.json"),
-    ),
-    (
-        "n5-07-michi",
-        include_str!("../../../qa/fixtures/n5-07-michi.json"),
-    ),
-    (
-        "n5-09-tomodachi",
-        include_str!("../../../qa/fixtures/n5-09-tomodachi.json"),
-    ),
-    (
-        "n5-10-yotei",
-        include_str!("../../../qa/fixtures/n5-10-yotei.json"),
-    ),
-    (
-        "n5-12-resutoran",
-        include_str!("../../../qa/fixtures/n5-12-resutoran.json"),
-    ),
-    (
-        "n5-13-kaimono",
-        include_str!("../../../qa/fixtures/n5-13-kaimono.json"),
-    ),
-    (
-        "n5-13-yaoya",
-        include_str!("../../../qa/fixtures/n5-13-yaoya.json"),
-    ),
-    (
-        "n5-14-kazoku",
-        include_str!("../../../qa/fixtures/n5-14-kazoku.json"),
-    ),
-    (
-        "n5-16-kinou",
-        include_str!("../../../qa/fixtures/n5-16-kinou.json"),
-    ),
-    (
-        "n5-03-jugyou",
-        include_str!("../../../qa/fixtures/n5-03-jugyou.json"),
-    ),
-    (
-        "n5-11-ichinichi",
-        include_str!("../../../qa/fixtures/n5-11-ichinichi.json"),
-    ),
-    (
-        "n5-15-sumai",
-        include_str!("../../../qa/fixtures/n5-15-sumai.json"),
-    ),
-    (
-        "n5-08-onsen",
-        include_str!("../../../qa/fixtures/n5-08-onsen.json"),
-    ),
-    (
-        "n4-01-keiken",
-        include_str!("../../../qa/fixtures/n4-01-keiken.json"),
-    ),
-    (
-        "n4-02-byouin",
-        include_str!("../../../qa/fixtures/n4-02-byouin.json"),
-    ),
-    (
-        "n4-02-kaze",
-        include_str!("../../../qa/fixtures/n4-02-kaze.json"),
-    ),
-    (
-        "n4-03-fudousan",
-        include_str!("../../../qa/fixtures/n4-03-fudousan.json"),
-    ),
-    (
-        "n4-04-omiyage",
-        include_str!("../../../qa/fixtures/n4-04-omiyage.json"),
-    ),
-    (
-        "n4-04-tanjoubi",
-        include_str!("../../../qa/fixtures/n4-04-tanjoubi.json"),
-    ),
-    (
-        "n4-05-mokuhyou",
-        include_str!("../../../qa/fixtures/n4-05-mokuhyou.json"),
-    ),
-    (
-        "n4-05-natsuyasumi",
-        include_str!("../../../qa/fixtures/n4-05-natsuyasumi.json"),
-    ),
-    (
-        "n4-07-ryokan",
-        include_str!("../../../qa/fixtures/n4-07-ryokan.json"),
-    ),
-    (
-        "n4-07-soudan",
-        include_str!("../../../qa/fixtures/n4-07-soudan.json"),
-    ),
-    (
-        "n4-06-baito",
-        include_str!("../../../qa/fixtures/n4-06-baito.json"),
-    ),
-    (
-        "n4-08-tenki",
-        include_str!("../../../qa/fixtures/n4-08-tenki.json"),
-    ),
-    (
-        "n4-08-uwasa",
-        include_str!("../../../qa/fixtures/n4-08-uwasa.json"),
-    ),
-    (
-        "n4-10-hoteru",
-        include_str!("../../../qa/fixtures/n4-10-hoteru.json"),
-    ),
-    (
-        "n4-10-wasuremono",
-        include_str!("../../../qa/fixtures/n4-10-wasuremono.json"),
-    ),
-    (
-        "n4-11-tonari",
-        include_str!("../../../qa/fixtures/n4-11-tonari.json"),
-    ),
-    (
-        "n4-13-denwa",
-        include_str!("../../../qa/fixtures/n4-13-denwa.json"),
-    ),
-    (
-        "n4-13-uketsuke",
-        include_str!("../../../qa/fixtures/n4-13-uketsuke.json"),
-    ),
-    (
-        "n4-14-guchi",
-        include_str!("../../../qa/fixtures/n4-14-guchi.json"),
-    ),
-    (
-        "n4-09-kisetsu",
-        include_str!("../../../qa/fixtures/n4-09-kisetsu.json"),
-    ),
-    (
-        "n4-09-matsuri",
-        include_str!("../../../qa/fixtures/n4-09-matsuri.json"),
-    ),
-    (
-        "n4-12-henpin",
-        include_str!("../../../qa/fixtures/n4-12-henpin.json"),
-    ),
-];
+include!(concat!(env!("OUT_DIR"), "/fixtures.rs"));
 
 /// The recorded answers of a scenario (demo mode without a provider).
 #[cfg(any(test, feature = "demo"))]
@@ -737,6 +537,45 @@ mod tests {
         for (id, json) in FIXTURES {
             assert!(MockProvider::from_json(json).is_ok(), "{id}");
         }
+    }
+
+    /// The `.json` files of a folder of the repository: name without the ending, content.
+    fn json_files(folder: &str) -> Vec<(String, String)> {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .join(folder);
+        std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|e| e == "json"))
+            .map(|p| {
+                let name = p.file_stem().unwrap().to_str().unwrap().to_string();
+                (name, std::fs::read_to_string(p).unwrap())
+            })
+            .collect()
+    }
+
+    /// A new scenario or recording is its file alone: none may be left out of the backend.
+    #[test]
+    fn every_content_file_is_shipped() {
+        let b = TempBackend::new("content-files", false).unwrap();
+        let scenarios = json_files("data/scenarios");
+        for (name, json) in &scenarios {
+            let id = Scenario::from_json(json).unwrap().id;
+            assert!(b.has_scenario(&id), "scenario {name} is not loaded");
+        }
+        assert_eq!(b.scenarios.len(), scenarios.len());
+
+        // The word list's phrases go to every recorded tutor, they belong to no scenario.
+        let recorded = json_files("qa/fixtures")
+            .into_iter()
+            .filter(|(name, _)| name != "phrases");
+        let mut count = 0;
+        for (name, json) in recorded {
+            assert_eq!(fixtures(&name), Some(json.as_str()), "recording {name}");
+            count += 1;
+        }
+        assert_eq!(FIXTURES.len(), count);
     }
 
     /// V-05: the last turn ends the talk with a mistake; marking it afterwards takes the
