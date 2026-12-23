@@ -12,6 +12,41 @@ use serde::Serialize;
 
 use crate::LangError;
 
+/// What a word is to the one right after it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Tie {
+    /// A noun, prefix or stem: the next word makes a compound with it (弁当|箱, うたぐり|深い).
+    Binds,
+    /// A particle, a verb form, an adverb …: the next word stands alone (買った|箱).
+    Loose,
+}
+
+/// The tie at the end of `head`, whose words are `found`. Without a word there, latin letters
+/// and digits bind (3箱), marks and spaces do not.
+pub(crate) fn tie_at(found: &[Word], head: &str) -> Tie {
+    if let Some(word) = found.iter().find(|w| w.end == head.len()) {
+        return word.tie;
+    }
+
+    if head.ends_with(char::is_alphanumeric) {
+        Tie::Binds
+    } else {
+        Tie::Loose
+    }
+}
+
+/// [`Tie`] of an IPADIC token: its part of speech, subtype and conjugation form.
+fn tie(pos: &str, sub: &str, form: &str) -> Tie {
+    match pos {
+        // 毎日, 今 say when, like an adverb: 毎日米を食べます.
+        "名詞" if !matches!(sub, "代名詞" | "副詞可能") => Tie::Binds,
+        "接頭詞" => Tie::Binds,
+        "動詞" if form == "連用形" => Tie::Binds,
+        "形容詞" if form == "ガル接続" => Tie::Binds,
+        _ => Tie::Loose,
+    }
+}
+
 /// One word of a sentence.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Word {
@@ -39,6 +74,9 @@ pub struct Word {
     /// A proper noun (固有名詞: names, places), whose reading IPADIC often guesses.
     #[serde(skip)]
     pub proper: bool,
+    /// Of its last token.
+    #[serde(skip)]
+    pub(crate) tie: Tie,
 }
 
 pub struct Words {
@@ -53,6 +91,7 @@ struct Token {
     sub: String,
     base: String,
     reading: String,
+    tie: Tie,
 }
 
 impl Words {
@@ -113,6 +152,7 @@ impl Words {
                     b => b,
                 };
                 Token {
+                    tie: tie(&field(0), &field(1), &field(5)),
                     start,
                     end,
                     pos: field(0),
@@ -149,14 +189,7 @@ impl Words {
                 && let (Some(_), Some(w)) = (&prev, out.last_mut())
                 && w.end == t.start
             {
-                w.surface.push_str(&t.surface);
-                w.end = t.end;
-                w.key = w.surface.clone();
-                w.reading = hiragana(&w.surface);
-                w.plain = true;
-                w.pos = "名詞".into();
-                w.sub.clear();
-                w.fallback = None;
+                merge_unknown(w, &t);
                 prev = Some((w.pos.clone(), String::new()));
                 continue;
             }
@@ -175,6 +208,7 @@ impl Words {
                 }
                 w.surface.push_str(&t.surface);
                 w.end = t.end;
+                w.tie = t.tie;
                 counted |= prev.as_ref().is_some_and(|(_, sub)| sub == "数") || t.sub == "数";
                 if counted {
                     w.reading.clear();
@@ -204,6 +238,7 @@ impl Words {
                     sub: t.sub.clone(),
                     fallback: None,
                     proper: t.sub == "固有名詞",
+                    tie: t.tie,
                 });
             }
             digits_end = None;
@@ -211,6 +246,19 @@ impl Words {
         }
         out
     }
+}
+
+/// Makes `word` and the piece `t` after it one unknown noun.
+fn merge_unknown(word: &mut Word, t: &Token) {
+    word.surface.push_str(&t.surface);
+    word.end = t.end;
+    word.key = word.surface.clone();
+    word.reading = hiragana(&word.surface);
+    word.plain = true;
+    word.pos = "名詞".into();
+    word.sub.clear();
+    word.fallback = None;
+    word.tie = Tie::Binds;
 }
 
 /// Whether a token belongs to the word before it.

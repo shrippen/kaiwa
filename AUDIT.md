@@ -57,6 +57,8 @@ Belege: `crates/kaiwa-core/src/session.rs:465`; `crates/kaiwa-core/src/difficult
 
 ### 4. Welche Einstellungen nur für ein Gerät gelten, steht in zwei Listen, die niemand vergleicht.
 
+Behoben: #254
+
 Einstellungen wie das Mikrofon oder der Freihand-Modus sollen beim Abgleich zwischen Geräten nicht überschrieben werden. Eine Liste sagt, was nicht in den Abgleich geht, eine zweite, was danach zurückgeholt wird. Heute passen sie zusammen.
 
 **Was das teurer macht:** jede neue Geräteeinstellung. Wer sie nur in die erste Liste einträgt, verliert ihren Wert beim nächsten Abgleich, ohne dass ein Test es meldet.
@@ -68,6 +70,8 @@ Einstellungen wie das Mikrofon oder der Freihand-Modus sollen beim Abgleich zwis
 Belege: `crates/kaiwa-backend/src/keys.rs:66-79`, `:84-92`; `crates/kaiwa-backend/src/settings.rs:196`; `crates/kaiwa-backend/src/merge.rs:185`, `:260-298`
 
 ### 5. Ob das Modell für Aussprache-Hinweise vorhanden ist, entscheidet die App nach zwei verschiedenen Regeln.
+
+Behoben: #251
 
 Alle Sprachmodelle stehen in einer gemeinsamen Liste, die prüft, ob jede nötige Datei da ist. Für die Aussprache-Hinweise gibt es daneben eine zweite Beschreibung, der die Hauptdatei allein genügt. Nach einem unvollständigen Herunterladen meldet die Einstellung das Modell deshalb als vorhanden, obwohl es sich nicht laden lässt und die gemeinsame Liste es als fehlend führt.
 
