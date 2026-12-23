@@ -16,7 +16,7 @@ KanteCard {
 
     function t(de, en) { return Lang.pick(kaiwa ? kaiwa.lang : "", de, en) }
 
-    function minutes(n) { return n + (n === 1 ? t(" Minute", " minute") : t(" Minuten", " minutes")) }
+    function minutes(n) { return Lang.minutes(kaiwa ? kaiwa.lang : "", n) }
 
     readonly property var week: today.week || ({ labels: [], minutes: [], met: [], today: -1 })
     // Cap, edge, body and stripes of the paper.

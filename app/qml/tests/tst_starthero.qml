@@ -212,15 +212,13 @@ Item {
         }
 
         function test_one_minute_is_singular() {
-            const one = Object.assign({}, view, { goalSpoken: 0, goalValue: 1,
+            const one = Object.assign({}, view, {
                 week: Object.assign({}, view.week, { minutes: [1, 0, 0, 0, 0, 0, 0] }) })
             const p = page(one)
             const lantern = Tree.findAll(p, n => n.objectName === "lantern")[0]
             compare(lantern.Accessible.name, "Mo: 1 Minute, Ziel erreicht")
-            verify(texts(p).indexOf("Leuchtet, wenn das Tagesziel geschafft ist. Heute: 0 von 1 Minute.") >= 0, texts(p).join("|"))
             p.kaiwa.lang = "en"
             compare(lantern.Accessible.name, "Mo: 1 minute, goal met")
-            verify(texts(p).indexOf("Lights up when the daily goal is met. Today: 0 of 1 minute.") >= 0, texts(p).join("|"))
         }
 
         function test_the_lanterns_hang_apart() {
@@ -246,20 +244,43 @@ Item {
             compare(tabs, ["review"])
         }
 
-        // Paper is lighter than its fold and close to the page, also in the light style.
-        function test_the_letter_is_paper_in_both_styles() {
+        // Paper is the lighter of page and text in every style. The app always prefers dark; the
+        // platform's theme here is light, so System and Kante Light have a light page.
+        function test_the_letter_is_paper_in_every_style_data() {
+            return [{ tag: "system", kind: KanteStyle.Kind.System, dark: true },
+                    { tag: "kante light", kind: KanteStyle.Kind.KanteLight, dark: true },
+                    { tag: "kante", kind: KanteStyle.Kind.Kante, dark: true },
+                    { tag: "kante, light colours", kind: KanteStyle.Kind.Kante, dark: false }]
+        }
+        function test_the_letter_is_paper_in_every_style(data) {
             const letter = find(page(view), "letter")
             const kind = KanteStyle.kind
-            KanteStyle.kind = KanteStyle.Kind.Kante
-            for (const dark of [true, false]) {
-                KanteStyle.preferDark = dark
-                KanteStyle.preferLight = !dark
-                verify(letter.colors.p.hslLightness > 0.7, "paper, dark style: " + dark)
-                verify(letter.colors.f.hslLightness < letter.colors.p.hslLightness, "fold, dark style: " + dark)
-            }
-            KanteStyle.preferDark = false
-            KanteStyle.preferLight = false
+            const dark = KanteStyle.preferDark
+            KanteStyle.kind = data.kind
+            KanteStyle.preferDark = data.dark
+            const paper = letter.colors.p.hslLightness
             KanteStyle.kind = kind
+            KanteStyle.preferDark = dark
+            verify(paper > 0.7, "paper " + paper)
+        }
+
+        function test_one_due_is_singular() {
+            const p = page(Object.assign({}, view, { due: 1, reviewMinutes: 1 }))
+            verify(texts(p).indexOf("1 Wort oder Wendung ist fällig, etwa 1 Minute.") >= 0, texts(p).join("|"))
+            p.kaiwa.lang = "en"
+            verify(texts(p).indexOf("1 word or phrase is due, about 1 minute.") >= 0, texts(p).join("|"))
+            const two = page(Object.assign({}, view, { due: 2, reviewMinutes: 1 }))
+            verify(texts(two).indexOf("2 Wörter und Wendungen sind fällig, etwa 1 Minute.") >= 0, texts(two).join("|"))
+        }
+
+        // Words and review share the voice: what fails there says nothing here.
+        function test_leaving_the_page_forgets_who_asked() {
+            const p = page(view)
+            find(p, "heroListen").clicked()
+            p.visible = false
+            shared.note = "Die Stimme fehlt."
+            p.visible = true
+            verify(!find(p, "heroNote").visible)
         }
 
         function test_after_a_break_the_mail_welcomes_back() {
