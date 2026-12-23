@@ -165,6 +165,32 @@ fn content_words_are_in_the_dictionary() {
     assert!(unknown.is_empty(), "not in the dictionary: {unknown:?}");
 }
 
+/// A click on a figure's name shows no other word of the same spelling: 上田 (うえだ) is also
+/// じょうでん, fertile fields.
+#[test]
+fn a_figures_name_is_no_other_word() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/scenarios");
+    let (d, words) = (dict(), Words::new().unwrap());
+    let mut wrong = Vec::new();
+    for e in std::fs::read_dir(dir).unwrap() {
+        let text = std::fs::read_to_string(e.unwrap().path()).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+        // "田中 · Tanaka": the part that stands in a line. phrases.json has no name.
+        let Some(name) = v["name"].as_str().and_then(|n| n.split(" · ").next()) else {
+            continue;
+        };
+        let line = format!("{name}です。");
+        let w = &annotate(&words, &line).1[0];
+        let read = w.reading.as_deref().map(kaiwa_lang::words::hiragana);
+        if let (Some(entry), Some(read)) = (d.lookup_word(w, "de").unwrap(), read)
+            && entry.reading != read
+        {
+            wrong.push(format!("{name}: {} for {read}", entry.reading));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
 /// The entry a click on the word `text` of `line` shows (/LF112/).
 fn shown(line: &str, text: &str) -> kaiwa_lang::Entry {
     let (_, ws) = annotate(&Words::new().unwrap(), line);

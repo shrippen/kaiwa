@@ -2,7 +2,7 @@
   "id": "n5-12-resutoran",
   "unit": "n5-12",
   "place": "restaurant",
-  "name": "上田 · Ueda",
+  "name": "吉田 · Yoshida",
   "face": "kellnerin",
   "role": { "de": "Kellnerin", "en": "Waitress" },
   "title": {
@@ -10,8 +10,8 @@
     "en": "At a restaurant"
   },
   "character": {
-    "de": "Frau Ueda, Kellnerin in einem Familienrestaurant in Yokohama. Höflich, fragt nach der Zahl der Gäste und nach Getränken.",
-    "en": "Ms Ueda, a waitress in a family restaurant in Yokohama. Polite, asks for the number of guests and for drinks."
+    "de": "Frau Yoshida, Kellnerin in einem Familienrestaurant in Yokohama. Höflich, fragt nach der Zahl der Gäste und nach Getränken.",
+    "en": "Ms Yoshida, a waitress in a family restaurant in Yokohama. Polite, asks for the number of guests and for drinks."
   },
   "register": "polite",
   "voice": "jf_tebukuro",

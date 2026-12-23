@@ -155,7 +155,7 @@ mod tests {
 
         let s = Store::init(db).unwrap();
 
-        let want = ["西村 · Nishimura", "上田 · Ueda", "田中 · Tanaka"];
+        let want = ["西村 · Nishimura", "吉田 · Yoshida", "田中 · Tanaka"];
         let kept: Vec<String> = s
             .memories()
             .unwrap()
@@ -179,7 +179,7 @@ mod tests {
         assert_eq!(events[0]["body"]["character"], "原田 · Harada");
         assert_eq!(
             events[1]["body"]["state"]["memory"][0]["character"],
-            "上田 · Ueda"
+            "吉田 · Yoshida"
         );
     }
 }
