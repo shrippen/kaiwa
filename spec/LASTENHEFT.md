@@ -5,7 +5,7 @@
 | Produkt | Kaiwa (会話), Arbeitstitel |
 | Auftraggeber | shrippen |
 | Stand | 2026-12-22, Version 0.6 (Entwurf, Entscheidungen der Fragenpakete und der Skizzen eingearbeitet) |
-| Bezug | [Roadmap](../ROADMAP.md), [QA-Personas](../qa/personas/), [Rückverfolgung](RUECKVERFOLGUNG.md), [Stand](STAND.md) |
+| Bezug | [QA-Personas](../qa/personas/), [Rückverfolgung](RUECKVERFOLGUNG.md), [Entscheidungen](ENTSCHEIDUNGEN.md) |
 
 Das Lastenheft beschreibt, **was** das Produkt leisten soll und **warum**. Das **Wie** steht im Pflichtenheft und in den ADRs (`spec/adr/`). Die Nummerierung folgt Balzert:
 
@@ -186,7 +186,7 @@ Oberflächen:
 | /LF506/ | M | Das Plasmoid funktioniert ohne geöffnete App. | Eigenständig nutzbar. |
 | /LF507/ | S | Eine Plasmoid-Sitzung lässt sich in der App **fortsetzen** und umgekehrt. | Nahtloser Wechsel. |
 | /LF510/ | S | App und Plasmoid teilen Modelle, Profil und Mikrofon (ein Dienst, kein doppeltes Laden). | Speicher und Konsistenz. |
-| /LF520/ | S | Erinnerungen über das Benachrichtigungssystem (KNotification), zur selbst gewählten Uhrzeit, mit Aktionen „Jetzt 5 min“ und „Später“. *Freie Uhrzeit (I-07), kommt mit dem Plasmoid (Roadmap M4).* | Gewohnheit aufbauen. |
+| /LF520/ | S | Erinnerungen über das Benachrichtigungssystem (KNotification), zur selbst gewählten Uhrzeit, mit Aktionen „Jetzt 5 min“ und „Später“. *Freie Uhrzeit (I-07), kommt mit dem Plasmoid (#272).* | Gewohnheit aufbauen. |
 | /LF521/ | S | Globales Tastenkürzel für Push-to-Talk und „Kurzsitzung starten“ (KGlobalAccel). | Plasma-Integration. |
 | /LF522/ | K | KRunner-Plugin: Wort nachschlagen, vorsprechen lassen, in die Wiederholung übernehmen. | Plasma-Integration. |
 
@@ -323,7 +323,7 @@ Mengengerüst: bis 10 000 Sitzungen und 20 000 Lernobjekte pro Profil ohne spür
 | Sprache | **Rust** (stable, Edition 2024) für Kern, Sprachverarbeitung, Dienst und QA-Läufer |
 | GUI | **Qt 6 / QML** mit **Kirigami**, Brücke Rust ↔ QML über **cxx-qt** (Entscheidung in ADR-001) |
 | Designsystem | **Kante**: `qml/Kante` und `qml/KantePlasma` unverändert übernommen (Kopie oder qrc), keine eigenen Farben, Schriften, Größen oder Varianten. Fehlende Bausteine kommen zuerst nach Kante (GUI-Regel, `AGENT-RULE.md`). |
-| Plasma | Plasmoid als Plasma-6-Paket (QML), Backend über das QML-Modul `org.shrippen.kaiwa` oder den D-Bus-Dienst `kaiwad` (ADR-008). Zeitlich nach den anderen Plattformen, wenn die App nahe 1.0 ist (Roadmap M4) |
+| Plasma | Plasmoid als Plasma-6-Paket (QML), Backend über das QML-Modul `org.shrippen.kaiwa` oder den D-Bus-Dienst `kaiwad` (ADR-008). Zeitlich nach den anderen Plattformen, wenn die App nahe 1.0 ist (#272) |
 | Sprache (Modelle) | Spracherkennung ReazonSpeech über sherpa-onnx (ADR-002), Übergangsstimme Kokoro (ADR-003), Moren-Prüfung mit dem eigenen Modell `kaiwa-kana-ctc` (ADR-005). Modelle werden heruntergeladen, wie das lokale Sprachmodell mit Quelle, Größe und Lizenz vorher angezeigt (F-08), nie im Repository oder Programm |
 | Daten | SQLite, ein Profil = eine Datei, Migrationen versioniert |
 | KI-Anbieter | Lokal: OpenAI-kompatible Schnittstelle (llama.cpp-Server, Ollama). Cloud: z. B. Anthropic Claude. Strukturierte Ausgabe per JSON-Schema. |

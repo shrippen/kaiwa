@@ -67,7 +67,7 @@ cargo run -p kaiwa-sim -- run --persona lena --journey lena_local_only --netns -
 ## Regeln
 
 - Jede Muss-Anforderung aus Kap. 4 und 6.1–6.5 des Lastenhefts steht in mindestens einer Prüfregel; `validate` meldet Lücken. Ausgenommen sind Daten (Kap. 5, über Unit-Tests und `lena_export`), Plattform- und Architekturvorgaben (6.6), die QA selbst (Kap. 9) und das Review /LF221/.
-- Eine neue Funktion ist erst fertig, wenn eine Reise sie prüft (Definition of Done, Roadmap).
+- Eine neue Funktion ist erst fertig, wenn eine Reise sie prüft (Definition of Done, `spec/ENTSCHEIDUNGEN.md`).
 - Personas ändern sich nur zusammen mit ihren Prüfregeln. Wahrheit (`start_level`) und Fehlerlisten dürfen nicht an die Ergebnisse angepasst werden, damit ein Lauf grün wird.
 - Namen und Ids aus der Demo-Welt bleiben stabil. Ändert sich dort etwas, wird hier nachgezogen.
 - Screenshots aus `gui`-Läufen (de und en) sind das Material für das Release-Log (Release-Regel).

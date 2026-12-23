@@ -231,8 +231,8 @@ pub fn table(root: &Path) -> Result<String> {
          `hinnerk_font`, `lena_idle_memory`, `lena_app_egress`, `lena_app_start`) laufen im Qt-Job der CI \
          (`kaiwa-sim run --app`) und zählen darum als grün. Zeitgrenzen (`lena_stats_fast`) prüft \
          `kaiwa-sim run` in der CI, nicht diese Tabelle.\n\
-         - Was bewusst ruht (Plasmoid auf dem Zweig `later/plasmoid`), steht in \
-         [`STAND.md`](STAND.md).\n\
+         - Was bewusst ruht (Plasmoid auf dem Zweig `later/plasmoid`), steht im \
+         Gitea-Issue zum Plasmoid.\n\
          \n\
          | Priorität | geprüft | Code | offen | Vorgabe | rot |\n\
          |---|---|---|---|---|---|\n\

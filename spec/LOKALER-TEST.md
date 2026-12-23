@@ -2,7 +2,7 @@
 
 Manches geht nur auf deinem Rechner: der echte Tutor (ADR-004), Mikrofon und Stimme, VOICEVOX mit seinen Stimmlizenzen (ADR-003) und Messwerte auf der Referenzhardware, dem Framework 13 (ADR-006). Jeder Schritt sagt, was du ausführst und was dabei herauskommt.
 
-**Ergebnisse:** Leg einen Ordner `qa/local/<datum>/` an (z. B. `qa/local/2026-11-15/`) und kopier [`qa/local/VORLAGE.md`](../qa/local/VORLAGE.md) als `notizen.md` hinein. Die Vorlage hat für jede Prüfregel, die nicht automatisch läuft, eine Zeile zum Ankreuzen. Dazu kommen die Dateien, die die Schritte schreiben. Alles geht als PR ins Repository (H-05). Claude wertet aus und trägt die Ergebnisse in ADRs, Personas und `STAND.md` ein.
+**Ergebnisse:** Leg einen Ordner `qa/local/<datum>/` an (z. B. `qa/local/2026-11-15/`) und kopier [`qa/local/VORLAGE.md`](../qa/local/VORLAGE.md) als `notizen.md` hinein. Die Vorlage hat für jede Prüfregel, die nicht automatisch läuft, eine Zeile zum Ankreuzen. Dazu kommen die Dateien, die die Schritte schreiben. Alles geht als PR ins Repository (H-05). Claude wertet aus und trägt die Ergebnisse in ADRs, Personas und das Issue #270 ein.
 
 Du musst nicht alles an einem Tag machen. Die Reihenfolge unten ist die, die am meisten bringt: zuerst Schritt 1 (etwa 15 Minuten, kostet bei Anthropic ein paar Cent), dann 2 und 3.
 
@@ -134,7 +134,7 @@ Die Modelle: `kokoro-v1.0.onnx` und `voices-v1.0.bin` (kokoro-onnx Releases), gg
 
 | Prüfregeln | Warum später |
 |---|---|
-| `mara_plasmoid_*`, `mara_ptt_shortcut` | Plasmoid und `kaiwad` ruhen bis M4 (Zweig `later/plasmoid`). |
+| `mara_plasmoid_*`, `mara_ptt_shortcut` | Plasmoid und `kaiwad` ruhen bis M4 (#272, Zweig `later/plasmoid`). |
 | `jonas_noise`, `jonas_sync` | Android und Sync gehören zu M5/M6. |
 | `selin_win_keys`, `selin_win_style` | Windows gehört zu M6. |
 | `theo_pitch_detect`, `theo_pitch_no_nitpick`, `theo_compare` | Pitch-Bewertung erst nach 1.0 (L-02 bis L-04). |

@@ -40,7 +40,7 @@ Report only findings that matter:
   furigana, full-width characters, mora counting).
 - A feature without its requirement id (spec/LASTENHEFT.md), tests or
   persona journey; personas changed to make a run pass.
-- Docs (ROADMAP, spec, ADRs) that the change made wrong.
+- Docs (spec, ADRs) that the change made wrong.
 - Other breaches of the repository rules (agent.md, RULES.md).
 
 Label each finding **Wichtig**, **Kleinigkeit** or **Bestand** as REVIEW.md

@@ -22,7 +22,7 @@ notices or learns from:
   API key in a file or log instead of the keyring, a model downloaded
   without a click or a checksum, the demo in a shipped binary (Q-15).
 - **Breaks the contract:** an older profile or export no longer loads.
-- **Lies:** STAND, ROADMAP, LASTENHEFT, ADRs or comments say what the
+- **Lies:** open issues, LASTENHEFT, ADRs or comments say what the
   code does not do.
 
 ## What to check in particular
