@@ -835,7 +835,6 @@ FocusScope {
                     boundsBehavior: Flickable.StopAtBounds
                     interactive: grid.scrolling
                     clip: grid.scrolling
-                    QQC2.ScrollBar.horizontal: bar
 
                     onWidthChanged: Qt.callLater(grid.keepInView)
                     onContentWidthChanged: Qt.callLater(grid.keepInView)
@@ -1055,13 +1054,12 @@ FocusScope {
                     }
                 }
                 // Where the view stands while the cells scroll.
-                QQC2.ScrollBar {
-                    id: bar
+                KanteScrollBar {
                     objectName: "kanteHeatScrollBar"
                     width: view.width
-                    orientation: Qt.Horizontal
+                    height: KanteStyle.unit(10)
                     visible: grid.scrolling
-                    policy: QQC2.ScrollBar.AlwaysOn
+                    sideways: view
                 }
             }
         }

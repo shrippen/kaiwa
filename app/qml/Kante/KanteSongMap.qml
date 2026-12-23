@@ -71,6 +71,8 @@ FocusScope {
     readonly property real barWidth: count > 0
         ? Math.max(minBarWidth, (width - spacing * (count - 1)) / count) : minBarWidth
     readonly property real stripWidth: count > 0 ? count * barWidth + (count - 1) * spacing : 0
+    // Not the bar's `visible`, which is false on a hidden page too: the height would jump.
+    readonly property bool scrollable: stripWidth > width + 0.5
     readonly property int lowIndex: Math.min(selectionFrom, selectionTo)
     readonly property int highIndex: Math.max(selectionFrom, selectionTo)
     readonly property bool mirrored: LayoutMirroring.enabled
@@ -95,7 +97,7 @@ FocusScope {
     onMirroredChanged: placeView()
 
     implicitWidth: stripWidth
-    implicitHeight: barHeight + labelHeight + (flick.contentWidth > flick.width ? KanteStyle.unit(8) : 0)
+    implicitHeight: barHeight + labelHeight + (scrollable ? scrollBar.height + KanteStyle.unit(2) : 0)
     activeFocusOnTab: interactive && count > 0
 
     Accessible.role: Accessible.List
@@ -229,9 +231,6 @@ FocusScope {
         clip: true
         interactive: false
         boundsBehavior: Flickable.StopAtBounds
-        QQC2.ScrollBar.horizontal: QQC2.ScrollBar {
-            policy: flick.contentWidth > flick.width ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
-        }
 
         // The floor of the scale.
         Rectangle {
@@ -369,5 +368,16 @@ FocusScope {
             }
             onCanceled: strip.pressIndex = -1
         }
+    }
+
+    KanteScrollBar {
+        id: scrollBar
+        objectName: "kanteSongMapScrollBar"
+        visible: strip.scrollable
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: KanteStyle.unit(10)
+        sideways: flick
     }
 }
