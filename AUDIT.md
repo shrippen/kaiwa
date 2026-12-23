@@ -2,7 +2,7 @@
 
 ## Urteil
 
-Das Projekt ist gut wartbar, und es steht besser da als beim letzten Mal. Der Code ist seitdem um gut zwei Drittel gewachsen (von rund 45.000 auf rund 79.000 Zeilen, vor allem durch die gezeichneten Orte und Figuren), die Liste der zu großen Stellen ist trotzdem von 85 auf 83 Einträge geschrumpft. Von den fünf Funden des letzten Audits sind drei ganz und zwei zum größeren Teil behoben. Was jetzt auffällt, sind vor allem Dinge, die an zwei Stellen stehen und auseinanderlaufen können, und eine Funktion, die nur in der Simulation existiert.
+Das Projekt ist gut wartbar, und es steht besser da als beim letzten Mal. Der Code ist seitdem um rund drei Viertel gewachsen (von rund 45.000 auf rund 79.000 Zeilen, vor allem durch die gezeichneten Orte und Figuren), die Liste der zu großen Stellen ist trotzdem von 85 auf 83 Einträge geschrumpft. Von den fünf Funden des letzten Audits sind drei ganz und zwei zum größeren Teil behoben. Was jetzt auffällt, sind vor allem Dinge, die an zwei Stellen stehen und auseinanderlaufen können, und eine Funktion, die nur in der Simulation existiert.
 
 ## Kennzahlen
 
@@ -15,17 +15,17 @@ Das Projekt ist gut wartbar, und es steht besser da als beim letzten Mal. Der Co
 
 ## Funde
 
-### 1. Ein neues Szenario muss von Hand in zwei Listen im Code eingetragen werden, und kein Test bemerkt ein vergessenes.
+### 1. Ein neues Szenario muss von Hand in zwei Listen im Code eingetragen werden, und nicht jedes vergessene fällt auf.
 
-Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten. Die Tests für die Inhalte lesen den Ordner und nicht diese Listen. Ein vergessenes Szenario besteht deshalb diese Tests und fehlt trotzdem in der App. Heute sind alle 43 eingetragen.
+Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten. Die Tests für die Inhalte lesen den Ordner und nicht diese Listen. Ein vergessenes Szenario besteht deshalb diese Tests. Fehlt das erste einer Lektion, schlägt eine andere Prüfung an, die den Lernpfad ansieht. Fehlt ein zweites Gespräch einer Lektion (heute 9) oder ein freies Gespräch (heute 4), merkt es niemand. Heute sind alle 43 eingetragen.
 
-**Was das teurer macht:** jede neue Lektion. Außerdem hat die Datei mit den Listen 790 Zeilen bei einer Grenze von 800; zwei weitere Szenarien erreichen sie.
+**Was das teurer macht:** jedes neue Gespräch. Außerdem hat die Datei mit den Listen 790 Zeilen bei einer Grenze von 800; zwei weitere Szenarien erreichen sie.
 
 **Vorschlag:** Die Listen beim Bauen aus den Ordnern erzeugen oder sie mindestens in eine eigene Datei legen, mit einem Test, der Ordner und Liste vergleicht.
 
-**Aufwand:** klein. **Risiko:** gering; Tests für die Inhalte gibt es, der Abgleich mit der Liste fehlt.
+**Aufwand:** klein. **Risiko:** gering; Tests für die Inhalte gibt es, der vollständige Abgleich mit der Liste fehlt.
 
-Belege: `crates/kaiwa-backend/src/lib.rs:90-135`, `:142-299`; `ARCHITECTURE.md:81`; Tests am Ordner: `crates/kaiwa-core/src/scenario.rs:167`, `:196`, `crates/kaiwa-core/tests/places_lint.rs:15`, `crates/kaiwa-backend/src/face.rs:82`
+Belege: `crates/kaiwa-backend/src/lib.rs:90-135`, `:142-299`; `ARCHITECTURE.md:81`; Tests am Ordner: `crates/kaiwa-core/src/scenario.rs:167`, `:196`, `crates/kaiwa-core/tests/places_lint.rs:15`, `crates/kaiwa-backend/src/face.rs:82`; Prüfung am Lernpfad: `crates/kaiwa-sim/src/pathway.rs:18-25`
 
 ### 2. Dieselben Lernzahlen werden an mehreren Stellen berechnet und kommen verschieden heraus.
 
@@ -77,7 +77,7 @@ Alle Sprachmodelle stehen in einer gemeinsamen Liste, die prüft, ob jede nötig
 
 Belege: `crates/kaiwa-backend/src/models.rs:75-88`, `:192-205`; `crates/kaiwa-speech/src/download.rs:86-93`, `:98-108`; `crates/kaiwa-speech/src/mora.rs:506-538`; `app/src/app.rs:332`; `app/qml/SettingsSpeech.qml:181-187`; `app/qml/tests/tst_speechrows.qml:33`
 
-### 6. Jeder Teil der App übersetzt einen fehlgeschlagenen Speichervorgang selbst in Worte.
+### 6. Zwei Teile der App übersetzen einen fehlgeschlagenen Speichervorgang je selbst in Worte.
 
 Die Sätze stehen an einem gemeinsamen Ort, aber welcher Satz zu welchem Fehler gehört, entscheiden die Einstellungen und die Seite mit den Erinnerungen der Figuren jeweils selbst. Auch die Sprache der Oberfläche liest fast jeder Teil auf eigene Weise aus.
 
