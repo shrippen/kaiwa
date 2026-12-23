@@ -23,6 +23,8 @@ Item {
 
     property int status: KantePill.State.Off
     property string text: ""
+    // Said elsewhere, such as in the name of a tile around it: a screen reader skips the pill.
+    property bool decorative: false
 
     readonly property color tone: {
         switch (status) {
@@ -99,6 +101,7 @@ Item {
             elide: Text.ElideRight
             text: KanteStyle.caps(pill.text, font)
             Accessible.name: pill.text
+            Accessible.ignored: pill.decorative
             color: pill.tone
             font: KanteStyle.labelFont()
         }

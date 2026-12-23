@@ -61,7 +61,6 @@ T.AbstractButton {
     Accessible.name: reading
     Accessible.selectable: true
     Accessible.selected: selected
-    Accessible.onPressAction: tile.clicked()
 
     // A band `thickness` wide along the item's outline, cut or stepped like every Kante surface.
     component Band: Shape {
@@ -71,6 +70,8 @@ T.AbstractButton {
         property real cut
         readonly property real innerCut: Math.max(0, cut - thickness * (2 - Math.SQRT2))
         antialiasing: !KanteOutline.stepped(cut, 0)
+        // As KanteCard: the software renderer would draw past the clip of a scroll area.
+        layer.enabled: visible && GraphicsInfo.api === GraphicsInfo.Software
         ShapePath {
             fillColor: band.color
             fillRule: ShapePath.OddEvenFill
@@ -96,7 +97,7 @@ T.AbstractButton {
         Band {
             objectName: "innerRing"
             anchors.fill: parent
-            anchors.margins: 2 * tile.ringWidth
+            anchors.margins: tile.ringWidth
             visible: tile.selected && tile.visualFocus
             color: KanteStyle.focusColor
             thickness: tile.ringWidth
@@ -125,7 +126,14 @@ T.AbstractButton {
                 visible: tile.dimmed
                 color: KanteStyle.scrimColor
             }
-            // Over the picture: the frame covers the notches of a stair and the cut.
+            // Over the picture: the frame covers the notches of a stair and the cut. A tone may be
+            // translucent, so it lies on a band of the page's colour.
+            Band {
+                anchors.fill: parent
+                color: KanteStyle.backgroundColor
+                thickness: tile.frameWidth
+                cut: tile.frameCut
+            }
             Band {
                 anchors.fill: parent
                 color: tile.tone
@@ -148,7 +156,7 @@ T.AbstractButton {
                     width: parent.width
                     status: tile.badgeState
                     text: tile.badge
-                    Accessible.ignored: true
+                    decorative: true
                 }
             }
         }

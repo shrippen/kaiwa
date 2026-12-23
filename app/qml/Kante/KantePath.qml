@@ -29,7 +29,7 @@ import "."
  * until `foldedOpen`. One row after the nodes toggles `foldedOpen`: it reads `foldedText`
  * ("+ 6 gesperrt: …") while closed and `foldedOpenText` ("Weniger anzeigen") while open, stays
  * where it is (so focus stays) and tells a screen reader that it expands and whether it is
- * open. Without `foldedText` nothing folds. Defaults draw as before.
+ * open (not on Qt 6.10). Without `foldedText` nothing folds. Defaults draw as before.
  */
 Column {
     id: path
@@ -270,9 +270,17 @@ Column {
 
         Accessible.role: Accessible.Button
         Accessible.name: foldLabel.text
-        Accessible.expandable: true
-        Accessible.expanded: path.foldedOpen
         Accessible.onPressAction: path.foldedOpen = !path.foldedOpen
+        // `expandable` and `expanded` came after Qt 6.10; bound, the whole type would not load there.
+        readonly property bool opened: path.foldedOpen
+        function tellOpened() {
+            if (Accessible.expanded !== undefined) {
+                Accessible.expandable = true
+                Accessible.expanded = opened
+            }
+        }
+        onOpenedChanged: tellOpened()
+        Component.onCompleted: tellOpened()
         Keys.onReturnPressed: path.foldedOpen = !path.foldedOpen
         Keys.onSpacePressed: path.foldedOpen = !path.foldedOpen
 
