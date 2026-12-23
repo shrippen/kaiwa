@@ -36,7 +36,8 @@ const WHOLE: &[(&str, &str, Place)] = &[
     ("箱", "はこ", Place::Alone),
     ("米", "こめ", Place::Alone),
     ("辺", "へん", Place::Alone),
-    ("語", "ご", Place::Alone),
+    ("語", "ご", Place::Anywhere),
+    ("時々", "ときどき", Place::Anywhere),
 ];
 
 /// The kanji, its reading, and the kana one of which follows it.
@@ -154,6 +155,7 @@ mod tests {
         assert_eq!(one("通じる", "つうずる"), "{通|つう}じる");
         assert_eq!(one("開い", "ひらい"), "開い");
         assert_eq!(one("種", "しゅ"), "種");
+        assert_eq!(one("時々", "じじ"), "{時々|ときどき}");
         assert_eq!(one("解ける", "とける"), "解ける");
         // UniDic tells おり from ふり by the sentence.
         assert_eq!(one("降り", "ふり"), "{降|ふ}り");
@@ -168,7 +170,6 @@ mod tests {
             ("米", "べい", "{米|こめ}", "{米|べい}"),
             ("深い", "ぶかい", "{深|ふか}い", "{深|ぶか}い"),
             ("辺", "べ", "{辺|へん}", "{辺|べ}"),
-            ("語", "がたり", "{語|ご}", "{語|がたり}"),
         ] {
             let word = (surface, Some(reading), Tie::Loose);
             assert_eq!(built(&[word]), listed);
@@ -290,6 +291,11 @@ mod tests {
         let tie = |line| crate::tie_before(Some((&words, line)), "箱", 0, || Tie::Loose);
         assert_eq!(tie("弁当"), Tie::Binds);
         assert_eq!(tie("大きい"), Tie::Loose);
+
+        // As a word of its own 語 is ご after a noun, too; 物語 is one word.
+        let line = Some((&words, "日本"));
+        let read = with_ipadic(&words, "語", line, &|s: &str| s.to_string());
+        assert_eq!(read, "{語|ご}");
 
         // IPADIC reads 箱 alone はこ anyway.
         if !unidic::available() {
