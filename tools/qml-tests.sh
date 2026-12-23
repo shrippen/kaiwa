@@ -12,3 +12,17 @@ RUNNER=${QMLTESTRUNNER:-/usr/lib/qt6/bin/qmltestrunner}
 [ -x "$RUNNER" ] || RUNNER=$(command -v qmltestrunner6 || command -v qmltestrunner-qt6 || true)
 [ -n "$RUNNER" ] || { echo "no Qt 6 qmltestrunner found; set QMLTESTRUNNER" >&2; exit 1; }
 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 QML_XHR_ALLOW_FILE_READ=1 "$RUNNER" -input app/qml/tests -import app/qml -import app/qml/tests/stub
+
+# Kante's words in both languages of the app: the files of words.qrc next to a main page, as
+# the engine finds them in the app, on a German and on an English system.
+words=$(mktemp -d)
+trap 'rm -rf "$words"' EXIT
+mkdir "$words/i18n"
+cp app/qml/tests/words/Main.qml "$words/"
+sed -n 's|.*alias="\([^"]*\)">\([^<]*\)<.*|\1 \2|p' app/qml/words.qrc | while read -r alias file; do
+  cp "app/qml/$file" "$words/$alias"
+done
+for lang in de_DE en_US; do
+  LANGUAGE=$lang LC_ALL=$lang.UTF-8 QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1 \
+    "$(dirname "$RUNNER")/qml" -I app/qml "$words/Main.qml"
+done
