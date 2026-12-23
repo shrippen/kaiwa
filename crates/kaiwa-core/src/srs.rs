@@ -88,6 +88,9 @@ pub struct Item {
     /// The unit it belongs to, if any.
     #[serde(default)]
     pub unit: Option<String>,
+    /// The scenario of the talk that brought it, so the review can show who said it (/LF230/).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub talk: Option<String>,
     /// The character's line the learner answered when the mistake happened (plain text; the
     /// opening keeps its furigana markup). The review plays it again as a mini conversation:
     /// the character says it, the learner answers with the better form (/LF230/). `None`: the
@@ -121,6 +124,7 @@ impl Item {
             kind,
             source,
             unit: None,
+            talk: None,
             cue: None,
             original: None,
             added: at,

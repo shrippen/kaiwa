@@ -79,6 +79,8 @@ Item {
     property real loopEnd: -1
     property int barsPerSystem: 0
     property int systems: 1
+    /** The tablature under this notation (1.86), see KanteTabStaff.alignTo. */
+    property var alignTo: null
     property bool cursor: true
     /** Distance of two staff lines. */
     property real staffSpace: KanteStyle.unit(10)
@@ -163,7 +165,10 @@ Item {
     readonly property bool hasChords: chordList.length > 0
     readonly property int currentBar: frame.barAt(barList, position)
     // Wide enough for the widest key a line can start with (with the naturals of a change).
-    readonly property real headerWidth: sp * (4.2 + maxHeaderKey(barList) * 1.1 + 3.0)
+    readonly property real ownHeaderWidth: sp * (4.2 + maxHeaderKey(barList) * 1.1 + 3.0)
+    readonly property real ownPadRight: sp * 1.4
+    readonly property var gridInputs: [sp, barList]
+    readonly property real headerWidth: frame.sharedHeader
     readonly property int perSystem: barsPerSystem > 0 ? barsPerSystem
         : Math.max(1, Math.floor((layoutSize.width - headerWidth) / Math.max(1, layoutMinBarWidth)))
     readonly property int firstBar: Math.max(0, Math.floor(currentBar / perSystem) * perSystem)
@@ -206,10 +211,12 @@ Item {
     readonly property var emptyLayout: ({ rects: [], polys: [], ties: [], glyphs: [], marks: [], techniques: [],
                                           sections: [], boxes: ({}) })
     readonly property var lineInputs: [layoutSize, perSystem, sp, systemHeight, headerWidth, barWidth, staffTop,
-                                       notes, rests, barList, chordList]
+                                       notes, rests, barList, chordList, frame.partnerInputs]
 
     KanteStaffFrame {
         id: frame
+        staff: staff
+        alignTo: staff.alignTo
         width: staff.width
         height: staff.height
         spacing: staff.staffSpace
@@ -382,7 +389,7 @@ Item {
         for (let p = 0; p < out.length; p++) {
             out[p].part = out[p].section !== "" ? out[p].section : (p > 0 ? out[p - 1].part : "")
         }
-        return out
+        return frame.joinedEnd(out, list ? list.length : 0, ns, rs, lastEnd)
     }
     function clampKey(k) {
         return Math.max(-7, Math.min(7, Math.round(Number(k) || 0)))
@@ -450,18 +457,15 @@ Item {
         return frame.cutLoop(first, per, nsys, w, bl, from, to, xOf)
     }
     function padLeft(b) {
-        var bar = barList[b]
+        // The other staff may ask before both have their new bars.
+        var bar = barList[Math.min(b, barList.length - 1)]
         var midLine = (b - firstBar) % perSystem !== 0 && b !== firstBar
         var showTime = bar.changed && midLine
         var keyCount = bar.keyChanged && midLine ? keySigns(bar.fromKey, bar.key).length : 0
         return sp * (2.0 + (keyCount > 0 ? keyCount * 1.1 + 1.6 : 0) + (showTime ? 2.4 : 0))
     }
     function xOf(t, b) {
-        var bar = barList[b]
-        var col = (b - firstBar) % perSystem
-        var pl = padLeft(b), pr = sp * 1.4
-        var f = (t - bar.time) / Math.max(1e-6, bar.end - bar.time)
-        return headerWidth + col * barWidth + pl + Math.max(0, Math.min(1, f)) * (barWidth - pl - pr)
+        return frame.xOf(barList, t, b)
     }
     function yOf(pos, sys) {
         return sys * systemHeight + staffTop + sp * 4 - pos * sp / 2

@@ -4,12 +4,20 @@ use std::path::Path;
 
 use anyhow::Result;
 use kaiwa_backend::{TempBackend, views, wordlist};
+use kaiwa_core::srs::{Item, ItemKind, Source};
 use serde_json::{Value, json};
+
+/// Two words of a unit with two talks: one knows which of them it comes from.
+const KNOWS: &str = "店長";
+const FORGOT: &str = "割引";
 
 /// The checks of review rounds and the words tab, by id.
 pub fn check(id: &str, root: &Path) -> Result<Option<String>> {
     if id == "mara_words" {
         return words(root);
+    }
+    if id == "mara_review_figure" {
+        return figures();
     }
     review_round()
 }
@@ -51,6 +59,56 @@ pub fn review_round() -> Result<Option<String>> {
     let r = round()?;
     let goes_on = r["done"] != 0 || r["finished"] != false;
     found.extend(goes_on.then(|| format!("the round goes on after its result was left: {r}")));
+    Ok((!found.is_empty()).then(|| found.join("; ")))
+}
+
+/// /LF230/: what comes back from a talk names who it was with, so the page can show them in
+/// their place: the item's own talk, without one the only talk of its unit, else nobody.
+/// `tst_review.qml` tries what the page shows.
+fn figures() -> Result<Option<String>> {
+    let now = kaiwa_backend::now();
+    let b = TempBackend::new("sim-ui-review-figure", true)?;
+    // One of a unit with two talks that knows its talk, and one that does not.
+    let units = &b.curriculum().units;
+    let two = units.iter().find(|u| u.scenarios.len() > 1);
+    let Some(two) = two else {
+        return Ok(Some("no unit has two talks".into()));
+    };
+    for (text, talk) in [(KNOWS, Some(two.scenarios[1].clone())), (FORGOT, None)] {
+        let mut item = Item::new(text, ItemKind::Word, Source::NewWord, now);
+        item.unit = Some(two.id.clone());
+        item.talk = talk;
+        item.due = now.day();
+        b.seed().put_item(&item)?;
+    }
+
+    let due = views::review(&b, now, 50)?;
+    let due = due.as_array().cloned().unwrap_or_default();
+    let talks: Vec<&Value> = due.iter().filter(|r| !r["cue"].is_null()).collect();
+    if talks.is_empty() {
+        return Ok(Some("the demo has no mini conversation due".into()));
+    }
+    let mut found: Vec<String> = [KNOWS, FORGOT]
+        .iter()
+        .filter(|t| !due.iter().any(|r| r["text"] == **t))
+        .map(|t| format!("{t} is not due"))
+        .collect();
+    for row in due.iter() {
+        let unit = row["unit"].as_str().unwrap_or_default();
+        let scenarios = units.iter().find(|u| u.id == unit).map(|u| &u.scenarios);
+        let talk = match scenarios.map(Vec::as_slice) {
+            Some([only]) => Some(only),
+            _ if row["text"] == KNOWS => Some(&two.scenarios[1]),
+            _ => None,
+        };
+        let want = talk.and_then(|s| b.scenario(s)).and_then(|s| s.face);
+        if row["figure"]["face"].as_str() != want.as_deref() {
+            found.push(format!(
+                "{} of {unit} shows {}, wanted {want:?}",
+                row["text"], row["figure"]
+            ));
+        }
+    }
     Ok((!found.is_empty()).then(|| found.join("; ")))
 }
 

@@ -19,24 +19,6 @@ KanteCard {
     function minutes(n) { return Lang.minutes(kaiwa ? kaiwa.lang : "", n) }
 
     readonly property var week: today.week || ({ labels: [], minutes: [], met: [], today: -1 })
-    // Cap, edge, body and stripes of the paper.
-    readonly property var shape: [
-        "...ccc...",
-        "..ooooo..",
-        ".obbbbbo.",
-        "oosssssoo",
-        "obbbbbbbo",
-        "oosssssoo",
-        "obbbbbbbo",
-        "oosssssoo",
-        ".obbbbbo.",
-        "..ooooo..",
-        "...ccc..."
-    ]
-    readonly property var litColors: ({ c: KanteStyle.mutedTextColor, o: KanteStyle.warningColor,
-                                        b: KanteStyle.warningColor, s: KanteStyle.accentColor })
-    readonly property var darkColors: ({ c: KanteStyle.disabledTextColor, o: KanteStyle.frameColor,
-                                         b: KanteStyle.frameColor, s: KanteStyle.sunkenColor })
 
     implicitHeight: content.implicitHeight + KanteStyle.unit(32)
 
@@ -79,11 +61,9 @@ KanteCard {
                     QQC2.ToolTip.text: reading
                     HoverHandler { id: hover }
 
-                    KantePixelSprite {
+                    Lantern {
                         Layout.alignment: Qt.AlignHCenter
-                        rows: box.shape
-                        dot: KanteStyle.unit(4)
-                        colors: lantern.lit ? box.litColors : box.darkColors
+                        lit: lantern.lit
                     }
                     QQC2.Label {
                         objectName: "lanternDay"

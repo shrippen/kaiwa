@@ -8,6 +8,7 @@
 mod app;
 mod cheer;
 mod days;
+mod ending;
 mod engine;
 mod faces;
 mod hands_free;

@@ -66,6 +66,15 @@ pub fn praise(register: Register) -> &'static str {
     }
 }
 
+/// The character's goodbye at the end of a talk (/LF608/), as furigana markup.
+pub fn farewell(register: Register) -> &'static str {
+    match register {
+        Register::Casual => "またね！",
+        Register::Polite => "では、また。",
+        Register::Keigo => "またお{待|ま}ちしております。",
+    }
+}
+
 /// The week the Monday review covers, as (first day, day after the last), when `today` is a
 /// Monday: the Monday of last week up to this Monday.
 pub fn last_week(today: Day) -> Option<(Day, Day)> {
@@ -132,6 +141,16 @@ mod tests {
         assert_eq!(favourite(&n(&["b", "a", "b"])), Some("b"));
         assert_eq!(favourite(&n(&["b", "a"])), Some("a"));
         assert_eq!(favourite(&n(&[])), None);
+    }
+
+    #[test]
+    fn the_goodbye_follows_the_register() {
+        assert_eq!(farewell(Register::Casual), "またね！");
+        assert_eq!(farewell(Register::Polite), "では、また。");
+        assert_eq!(
+            crate::plain(farewell(Register::Keigo)),
+            "またお待ちしております。"
+        );
     }
 
     #[test]

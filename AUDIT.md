@@ -1,47 +1,119 @@
-# Code-Audit Kaiwa, 2026-11-17, Stand 26e3d10
+# Code-Audit Kaiwa, 23.12.2026, Stand 9aa6beb
 
 ## Urteil
-Das Repo ist wartbarer als beim letzten Audit. Fünf der sechs Funde sind behoben: die Stufengrenzen, die eigenen Auswahllisten der Einstellungsseite, die Lernregeln im Speicher, die Sprache der Oberfläche und die gewählten Nähte in der Bestandsliste. Der sechste, die Persona-Läufe, ist zur Hälfte behoben. Das zeigen die Zahlen: Die Bestandsliste hat 85 statt 87 Einträge. Der Speicher hat 1154 statt 1390 Zeilen, die Ansichten des Backends haben 966 statt 1303, und das Backend hat 194 statt 185 Tests. Neu aufgefallen sind drei kleinere Dinge. Die Kostenbremse hat als letzte Einstellung noch eine eigene Liste in der Seite. Das Journal sagt beim Hinzufügen eines neuen Ereignisses nicht, wo es angewendet werden muss. Und Kommentare im Code verweisen auf Fundnummern in `AUDIT.md`, die mit jedem Audit wechseln.
+
+Das Projekt ist gut wartbar, und es steht besser da als beim letzten Mal. Der Code ist seitdem um rund drei Viertel gewachsen (von rund 45.000 auf rund 79.000 Zeilen, vor allem durch die gezeichneten Orte und Figuren), die Liste der zu großen Stellen ist trotzdem von 85 auf 83 Einträge geschrumpft. Von den fünf Funden des letzten Audits sind drei ganz und zwei zum größeren Teil behoben. Was jetzt auffällt, sind vor allem Dinge, die an zwei Stellen stehen und auseinanderlaufen können, und eine Funktion, die nur in der Simulation existiert.
 
 ## Kennzahlen
+
 | | letztes Audit | jetzt |
 |---|---|---|
-| Quelldateien | 172 (Zählung der Strukturprüfung) | 190 (Zählung der Strukturprüfung) |
-| Einträge in der Bestandsliste | 87 | 85 |
-| größte Datei (Zeilen) | 1480 (`app/src/conversation.rs`) | 1461 (dieselbe; `crates/kaiwa-core/src/session.rs` 1322, `crates/kaiwa-sim/src/days.rs` 1175, `crates/kaiwa-store/src/lib.rs` 1154) |
+| Quelldateien | 190 (Zählung der Strukturprüfung) | 344 (Zählung der Strukturprüfung) |
+| Einträge in der Bestandsliste | 85 | 83 (8 Werte darin könnten kleiner eingetragen werden) |
+| größte Datei (Zeilen) | 1461 (`app/src/conversation.rs`) | 1424 (dieselbe; danach `crates/kaiwa-core/src/session.rs` 1279, `crates/kaiwa-sim/src/days.rs` 1165) |
 | längste Funktion (Zeilen) | 391 (`simulate` in `crates/kaiwa-sim/src/days.rs`) | 391 (dieselbe) |
 
 ## Funde
 
-### 1. Die Kostenbremse führt ihre Stufen als eigene Liste in der Seite, und das Backend nimmt jeden Wert an
-Mit der Behebung von Fund 2 kommen Tagesziel, Pausen, Entladezeit, Schriftgröße, Korrekturmenge, Aufbewahrung der Aufnahmen und Erinnerung als Stufen aus dem Lernkern. Das Backend lässt dort nur diese Stufen zu. Die Kostenbremse für einen Tutor in der Cloud geht noch anders. Ihre Stufen (ohne, 2 €, 5 €, 10 €, 20 €) stehen als feste Liste in der Seite „Tutor“ der Einstellungen. Das Backend speichert jede Zahl, die es bekommt. Ein Wert, den es nicht lesen kann, schaltet die Bremse sogar stillschweigend ab, weil er wie „ohne“ behandelt wird. Die Abweichung „die Seite führt eigene Listen“ ist mit Fund 2 aus `ARCHITECTURE.md` gestrichen worden, obwohl dieser Fall noch offen ist. Wer eine Stufe ändert oder dazunimmt, etwa 50 €, muss die Seite ändern und weiß nicht, dass das Backend nichts prüft. Das Plasmoid (M4) bräuchte eine zweite Kopie. Vorschlag: Die Liste kommt wie die anderen nach `choices.rs` im Lernkern, die Einstellungsansicht reicht sie weiter, und das Backend lässt nur ihre Werte zu. Aufwand klein. Risiko gering, weil die Kostenbremse im Backend Tests hat. Beleg: `app/qml/SettingsTutor.qml:134`–`137`; `crates/kaiwa-backend/src/settings.rs:186`–`187`, `crates/kaiwa-backend/src/cost.rs:76`–`81`; zum Vergleich `crates/kaiwa-core/src/choices.rs:6`–`21`, `crates/kaiwa-backend/src/settings.rs:107`–`121`; Tests: `crates/kaiwa-backend/src/settings.rs:548`, `crates/kaiwa-backend/src/cost.rs:194`–`218`.
+### 1. Ein neues Szenario muss von Hand in zwei Listen im Code eingetragen werden, und nicht jedes vergessene fällt auf.
 
-### 2. Bei einem neuen Ereignis im Journal meldet nichts, wo es angewendet werden muss
-Seit ADR-010 wird jede Handlung des Lernenden zuerst als Ereignis ins Journal geschrieben und dann angewendet. Beim späteren Neuaufbau eines Profils läuft dieselbe Anwendung noch einmal. Diese Anwendung ist auf drei Teile verteilt. Jeder Teil reicht alles, was er nicht kennt, an den nächsten weiter, und der letzte lässt Unbekanntes einfach fallen. Für ein Ereignis, das in keinem Teil steht, meldet der Compiler deshalb keinen Fehler. Die Handlung wird ins Journal geschrieben und tut dann nichts, live wie beim Neuaufbau. Heute sind alle 16 Ereignisse erfasst. Ein neues Ereignis ist aber laut `ARCHITECTURE.md` die häufigste Änderung, denn jeder neue Befehl, der das Profil ändert, braucht eines. Wer es vergisst, merkt es nur, wenn der Befehl einen eigenen Test hat. Ähnlich steht es mit den Fehlern: Der Fehlertyp der Einstellungen wiederholt die drei Fälle des Journal-Fehlers und braucht eine Umwandlung von Hand. Vorschlag: Eine einzige Fallunterscheidung über alle Ereignisse, die ohne Auffangfall auskommt und nur zu den Teilfunktionen weiterleitet. Dann nennt der Compiler jede Stelle, die fehlt. Aufwand klein. Risiko gering, weil die Neuaufbau-Tests des Journals live und neu aufgebaut vergleichen. Beleg: `crates/kaiwa-backend/src/journal.rs:129`, `:146`, `:183`–`184`; `crates/kaiwa-core/src/event.rs:16`–`79`; Fehlertypen `crates/kaiwa-backend/src/journal.rs:15`–`22`, `crates/kaiwa-backend/src/settings.rs:133`–`152`; Tests: `crates/kaiwa-backend/src/journal.rs:248`, `:350`, `:419`, `:479`.
+Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten (die 4 freien Gespräche haben keine). Ein vergessenes Gespräch, das im Lehrplan steht, fällt in anderen Tests auf. Ein neues freies Gespräch, das nicht eingetragen ist, fällt nicht auf: Es fehlt in der App, und alle Tests bleiben grün. Heute sind alle 43 eingetragen.
 
-### 3. Die Simulation stellt ein Gespräch weiter selbst zusammen (Rest von Fund 4 des letzten Audits)
-Der Hauptweg jeder Persona spielt Hilfe, Zug und Übersetzung jetzt über den Gesprächsablauf des Backends. Das Gespräch selbst baut die Simulation aber weiter in einer eigenen Funktion. Das Backend hat dafür eine Funktion, die Schwierigkeit, Lernstand, Grammatik der Einheit, Korrekturmenge und Sprache aus dem Profil nimmt. Die Kopie der Simulation übernimmt davon nur die Stufe der Einheit. Ein Kommentar im Backend behauptet sogar: „Die App und `kaiwa-sim` starten ein Gespräch beide hier.“ Das stimmt für die Simulation nicht. Außerdem bauen die meisten Prüfungen in `engine.rs`, die Profilprüfungen und die Langzeitsimulation weiter ein nacktes Gespräch des Lernkerns. Über den Testzugang greift die Simulation unverändert an 68 Stellen auf den Speicher zu, zum Beispiel um ein Gespräch zu buchen. Ändert jemand, wie das Backend ein Gespräch aufsetzt, etwa mit einer neuen Einstellung, merkt das keine Persona-Reise. Die Abweichung steht richtig in `ARCHITECTURE.md`. Vorschlag: Die Simulation legt das Profil der Persona über den Testzugang an und startet ihre Gespräche mit der Funktion des Backends. Danach folgen die Prüfungen in `engine.rs`, die ein Gespräch buchen. Aufwand mittel. Risiko gering bis mittel: Manche Prüfungen erwarten vielleicht Werte, die nur ein Gespräch ohne Profil liefert. Beleg: `crates/kaiwa-sim/src/talk.rs:24`–`32` im Gegensatz zu `crates/kaiwa-backend/src/lib.rs:531`–`549` (Kommentar `:535`); `crates/kaiwa-sim/src/run.rs:178`–`183`; nackte Gespräche und Buchungen über den Testzugang: `crates/kaiwa-sim/src/engine.rs:470`–`493`, `:688`–`700`, `crates/kaiwa-sim/src/profile.rs:469`, `crates/kaiwa-sim/src/days.rs:930`.
+**Was das teurer macht:** jedes neue Gespräch. Außerdem hat die Datei mit den Listen 790 Zeilen bei einer Grenze von 800; zwei weitere Szenarien erreichen sie.
 
-### 4. Kommentare im Code verweisen auf Fundnummern in `AUDIT.md`, die mit jedem Audit wechseln
-Drei Kommentare begründen eine Stelle mit „`AUDIT.md`, Fund 6“ oder „`AUDIT.md`, 4“. Jedes Audit ersetzt den Bericht und nummeriert die Funde neu. Schon jetzt passt keiner der drei Verweise zum aktuellen Bericht. Wer die Begründung sucht, findet einen anderen Fund. Das letzte Audit hatte dasselbe in `ARCHITECTURE.md` gefunden, und dort ist es behoben. Vorschlag: Die Verweise nennen die Sache in Worten oder die ADR. Aufwand klein. Risiko keines, weil nur Kommentare betroffen sind. Beleg: `crates/kaiwa-sim/src/talk.rs:1`, `crates/kaiwa-backend/src/seed.rs:1`, `crates/kaiwa-backend/src/flow.rs:592`.
+**Vorschlag:** Die Listen beim Bauen aus den Ordnern erzeugen oder sie mindestens in eine eigene Datei legen, mit einem Test, der Ordner und Liste vergleicht.
 
-### 5. Bestandsliste: was sich an einer Naht trennen lässt und was so bleiben kann
-- **`app/src/conversation.rs` (1461 Zeilen, weiter die größte Datei):** Die Nähte sind dieselben wie beim letzten Audit. Das sind Mikrofon und Erkennung (`:1036`–`1294`), das Sprechen der Figur (`:708`–`834`) und das Laden von Stimme und Moren-Prüfung (`:1410`–`1461`). Diese Teile sollen für M4 ohnehin ins Backend ziehen (bekannte Abweichung). Eine weitere Naht ist die Einstufung (`:336`–`423`).
-- **`crates/kaiwa-store/src/lib.rs` (1154):** Export, Import und Umbenennung der Kennungen sind ausgezogen. Weitere Nähte sind das Buchen und Nachkorrigieren eines Gesprächs (`:667`–`873`), die Wiederholungskarten (`:874`–`1012`) und die Tage mit den Pausen (`:1013`–`1126`).
-- **`crates/kaiwa-store/src/tests.rs` (1173):** Der Eintrag ist um sechs Zeilen gewachsen, mit Begründung im PR (#193, eine Hilfsfunktion für die Pausentests). Nach dem Speicher lassen sich auch die Tests trennen, entlang derselben Nähte.
-- **`crates/kaiwa-backend/src/views.rs` (966, davon rund 360 Tests):** Woche, Fehlerbilder und Lernpfad haben eigene Dateien, und die Tests von Wiederholung und Überspringen liegen bei ihrem Code. Was bleibt, ist eine Sammlung von Ansichten. Eine weitere Naht sind Tutor, Schlüssel und Datenschutz (`:487`–`600`).
-- **`crates/kaiwa-core/src/session.rs` (1322):** unverändert. Hilfe und Übersetzung sind die Naht neben dem eigentlichen Gespräch.
-- **`crates/kaiwa-sim/src/days.rs` `simulate` (391):** unverändert. Die Nähte sind Wiederholung, Gespräch und Tagesbuchung. Die Punkte zählt sie weiter selbst (bekannte Abweichung).
-- **`app/qml/ConversationPage.qml` (956):** Der Eintrag ist um 25 Zeilen geschrumpft. Das Ergebnis der Einstufung, die Bilanz, der Grammatik-Dialog und das Nachschlage-Fenster sind eigenständige Teile.
-- **In Ordnung, wie sie sind:** die `check`-Funktionen in `kaiwa-sim` (`run.rs`, `days.rs`, `engine.rs`), `own_profile` in `crates/kaiwa-sim/src/profile.rs`, die Zuordnung `label` in `crates/kaiwa-lang/src/pos.rs` und `seed` in `crates/kaiwa-backend/src/demo.rs`. Die Prüfungen sind flache Tabellen mit einem Eintrag je Prüfung, `own_profile` ist eine Reise in Schritten, und die beiden anderen sind lange, flache Zuordnungen. Neu in der Liste ist `import` in `crates/kaiwa-store/src/transfer.rs`. Die Funktion ist dort nur hingezogen und dabei einfacher geworden (Komplexität 42 statt 46).
+**Aufwand:** klein. **Risiko:** gering; Tests für die Inhalte gibt es, der vollständige Abgleich mit der Liste fehlt.
+
+Belege: `crates/kaiwa-backend/src/lib.rs:90-135`, `:142-299`; `ARCHITECTURE.md:81`; Tests am Ordner: `crates/kaiwa-core/src/scenario.rs:167`, `:196`, `crates/kaiwa-core/tests/places_lint.rs:15`, `crates/kaiwa-backend/src/face.rs:82`; was ein vergessenes bemerkt: `crates/kaiwa-sim/src/pathway.rs:18-25`, `crates/kaiwa-backend/src/flow/tests.rs:60-74`, `crates/kaiwa-backend/src/views.rs:731-741`
+
+### 2. Dieselben Lernzahlen werden an mehreren Stellen berechnet und kommen verschieden heraus.
+
+- **Minuten der Woche:** Der Wochenrückblick am Montag rundet jeden Tag einzeln ab, das Profil zählt erst die Sekunden zusammen. Sieben Tage mit je anderthalb Minuten ergeben im Rückblick 7 und im Profil 10 Minuten.
+- **Fehler je Gespräch:** Rückblick und Fehlerauswertung enthalten fast dieselbe Schleife. Die eine lässt Gespräche ohne auswertbaren Satz weg, die andere zählt sie mit.
+- **„Sicher“:** Das Profil nennt ein Wort nach einer anderen Regel sicher als die Wörterliste. Die Regel des Profils steht in der Anzeige, obwohl Lernregeln laut Architektur nur im Kern stehen sollen.
+
+**Was das teurer macht:** jede Änderung an Statistik, Rückblick oder Wiederholung. Wer eine Stelle anpasst, muss die anderen kennen.
+
+**Vorschlag:** Eine gemeinsame Auswertung von Tagen und Gesprächen im Kern, die alle Ansichten abfragen; einzelne angezeigte Zahlen ändern sich dadurch leicht.
+
+**Aufwand:** mittel. **Risiko:** gering bis mittel; für Statistik, Rückblick und Fehlerauswertung gibt es Tests.
+
+Belege: `crates/kaiwa-backend/src/lastweek.rs:34-59`, `:118-120`; `crates/kaiwa-backend/src/views.rs:234-236`, `:265`, `:358`; `crates/kaiwa-backend/src/mistakes.rs:38-64`; `crates/kaiwa-core/src/recap.rs:20-28`; `crates/kaiwa-core/src/srs.rs:243-257`; `app/qml/ProfilePage.qml:299`
+
+### 3. Die Hilfe nach längerem Schweigen gibt es nur in der Simulation, die App bietet sie nie an.
+
+Der Kern kann entscheiden, dass nach einigen Sekunden Stille Hilfe angeboten wird. Diese Entscheidung fragen nur die Simulation und Tests ab; die App hat dafür nur den Hilfe-Knopf. Die Prüfung der Testperson Mara ist trotzdem grün. Im Profil steht „Hilfe-Angebot“ als Stellgröße, und Lernende können lesen „Hilfe kommt nächstes Mal früher“, obwohl sich in der App dadurch nichts ändert. Nach einem Gespräch wird höchstens eine Stellgröße verändert; trifft es diese, bleibt die Anpassung wirkungslos. Die gesonderte Hilfe nach mehreren missglückten Sätzen ist davon nicht betroffen.
+
+**Was das teurer macht:** jede Änderung an der Schwierigkeit. Sie muss eine Stellgröße mitführen, die nichts bewirkt, und die grüne Prüfung täuscht darüber hinweg.
+
+**Vorschlag:** Du entscheidest: Entweder bietet die App die Hilfe nach Stille wirklich an, oder Stellgröße, Texte und dieser Teil der Prüfung entfallen.
+
+**Aufwand:** mittel fürs Anschließen, klein fürs Entfernen. **Risiko:** gering; der Kern ist getestet, in der App fehlt ein Test dafür.
+
+Belege: `crates/kaiwa-core/src/session.rs:465`; `crates/kaiwa-core/src/difficulty.rs:111`, `:167`, `:313-320`, `:357-393`; einziger Aufruf außerhalb von Tests: `crates/kaiwa-sim/src/steps.rs:71`; `crates/kaiwa-sim/src/run.rs:478`; `qa/personas/mara.json:222-226`; `app/qml/ConversationBar.qml:86-91`; `app/qml/ProfilePage.qml:196`
+
+### 4. Welche Einstellungen nur für ein Gerät gelten, steht in zwei Listen, die niemand vergleicht.
+
+Einstellungen wie das Mikrofon oder der Freihand-Modus sollen beim Abgleich zwischen Geräten nicht überschrieben werden. Eine Liste sagt, was nicht in den Abgleich geht, eine zweite, was danach zurückgeholt wird. Heute passen sie zusammen.
+
+**Was das teurer macht:** jede neue Geräteeinstellung. Wer sie nur in die erste Liste einträgt, verliert ihren Wert beim nächsten Abgleich, ohne dass ein Test es meldet.
+
+**Vorschlag:** Beide Aufgaben aus einer Liste ableiten oder einen Test ergänzen, der alle Geräteeinstellungen durch einen Abgleich schickt.
+
+**Aufwand:** klein. **Risiko:** gering; für den Abgleich gibt es Tests, gefunden habe ich dort aber nur den Freihand-Modus.
+
+Belege: `crates/kaiwa-backend/src/keys.rs:66-79`, `:84-92`; `crates/kaiwa-backend/src/settings.rs:196`; `crates/kaiwa-backend/src/merge.rs:185`, `:260-298`
+
+### 5. Ob das Modell für Aussprache-Hinweise vorhanden ist, entscheidet die App nach zwei verschiedenen Regeln.
+
+Alle Sprachmodelle stehen in einer gemeinsamen Liste, die prüft, ob jede nötige Datei da ist. Für die Aussprache-Hinweise gibt es daneben eine zweite Beschreibung, der die Hauptdatei allein genügt. Nach einem unvollständigen Herunterladen meldet die Einstellung das Modell deshalb als vorhanden, obwohl es sich nicht laden lässt und die gemeinsame Liste es als fehlend führt.
+
+**Was das teurer macht:** jeden Wechsel und jede neue Fassung dieses Modells, weil Dateien und Lizenz doppelt zu pflegen sind.
+
+**Vorschlag:** Die Einstellung nimmt ihre Angaben aus der gemeinsamen Modellliste.
+
+**Aufwand:** klein. **Risiko:** gering; Tests für die Beschreibung und die Einstellungszeile gibt es.
+
+Belege: `crates/kaiwa-backend/src/models.rs:75-88`, `:192-205`; `crates/kaiwa-speech/src/download.rs:86-93`, `:98-108`; `crates/kaiwa-speech/src/mora.rs:506-538`; `app/src/app.rs:332`; `app/qml/SettingsSpeech.qml:181-187`; `app/qml/tests/tst_speechrows.qml:33`
+
+### 6. Zwei Teile der App übersetzen einen fehlgeschlagenen Speichervorgang je selbst in Worte.
+
+Die Sätze stehen an einem gemeinsamen Ort, aber welcher Satz zu welchem Fehler gehört, entscheiden die Einstellungen und die Seite mit den Erinnerungen der Figuren jeweils selbst. Auch die Sprache der Oberfläche liest fast jeder Teil auf eigene Weise aus.
+
+**Was das teurer macht:** jede neue Fehlerart und jede neue Seite, die etwas speichert; ebenso die Handy-App, die diese Zuordnung noch einmal bräuchte.
+
+**Vorschlag:** Eine gemeinsame Funktion im Backend, die aus dem Fehler den Satz macht, und eine gemeinsame Stelle in der App für die Sprache.
+
+**Aufwand:** klein. **Risiko:** gering; die Sätze sind getestet, die Zuordnung in der App nach meiner Durchsicht nicht eigens.
+
+Belege: `app/src/app.rs:224`, `:426-442`; `app/src/memory.rs:53`, `:84-91`; `app/src/mic.rs:92`; `app/src/wordbook.rs:152`; `app/src/hearing.rs:134`, `:154`; `crates/kaiwa-backend/src/words.rs:17`, `:44`, `:52`, `:64`; `ARCHITECTURE.md:66`
+
+### 7. Der Gesprächsteil der App und der simulierte Monat sind weiter die größten Brocken.
+
+In der größten Datei der App liegen Einstufung, Stimme der Figur, Mikrofon mit Spracherkennung und Hilfe nebeneinander. Einige Teile sind schon ausgelagert, die Datei ist aber nur um 37 Zeilen kleiner geworden. Die längste Funktion, die einen ganzen Monat Lernen nachspielt, ist unverändert 391 Zeilen lang und vergibt Punkte zum Teil selbst, statt das Backend zu fragen.
+
+**Was das teurer macht:** die Handy-App, die denselben Gesprächsablauf braucht, sowie jede Änderung an Mikrofon, Stimme oder Punkten.
+
+**Vorschlag:** Zuerst Mikrofon mit Erkennung und danach die Stimme der Figur herauslösen, und zwar gleich ins Backend, soweit die Handy-App sie braucht; den simulierten Monat in Tagesschritte teilen.
+
+**Aufwand:** groß. **Risiko:** mittel; Kern und Backend sind gut getestet, das Zusammenspiel in der App deutlich dünner.
+
+Belege: `app/src/conversation.rs:366-452` (Einstufung), `:732-811` (Stimme), `:1081-1277` (Mikrofon und Erkennung), `:1409` (Hilfe); ausgelagert: `app/src/conversation/`; `crates/kaiwa-sim/src/days.rs:167-557`, Punkte `:365`, `:389`
 
 ## Seit dem letzten Audit
-Der Eigentümer hat keinen Fund abgelehnt. Er hat alle sechs Funde zum Beheben ausgewählt (E-6, 17.11.2026).
 
-- **Fund 1 (Grenzen der Stufen N5, N4, N3 an vier Stellen): behoben (#192).** Die Grenzen stehen einmal im Lernkern. Die Anweisung an den Tutor, die Korrekturmenge und die Beschreibung des Lernstands fragen dort nach, und die Einstellungsseite bekommt die Worte vom Backend. Beleg: `crates/kaiwa-core/src/jlpt.rs:5`–`40`, `crates/kaiwa-core/src/prompts.rs:34`, `crates/kaiwa-core/src/feedback.rs:29`, `crates/kaiwa-core/src/learner.rs:341`–`343`, `crates/kaiwa-backend/src/views.rs:417`.
-- **Fund 2 (eigene Auswahllisten der Einstellungsseite): behoben (#194)**, mit einer Ausnahme. Korrekturmenge, Aufbewahrung der Aufnahmen und Erinnerung kommen aus dem Lernkern, und das Backend lässt nur ihre Stufen zu. Die Kostenbremse ist übersehen worden, siehe Fund 1. Beleg: `crates/kaiwa-core/src/choices.rs:16`–`21`, `crates/kaiwa-backend/src/settings.rs:107`–`121`, `crates/kaiwa-backend/src/views.rs:416`–`430`, `app/qml/SettingsPage.qml:121`, `:174`, `:269`.
-- **Fund 3 (Speicher entscheidet bei Einstufung, Pause und Tagesziel): behoben (#190, #193).** Was eine Einstufung zurücksetzt, entscheidet die Buchungsregel des Lernkerns. Die Pause wird als Ereignis im Journal gebucht, nachdem der Lernkern sie erkannt hat. Den Tag eines Gesprächs über Mitternacht bekommt der Speicher vom Aufrufer. Beleg: `crates/kaiwa-core/src/booking.rs:61`–`74`, `crates/kaiwa-store/src/lib.rs:529`–`547`, `crates/kaiwa-backend/src/review.rs:28`–`34`, `crates/kaiwa-store/src/lib.rs:678`–`688`.
-- **Fund 4 (Persona-Läufe am Gesprächsablauf vorbei): zur Hälfte behoben (#191).** Der Hauptweg jeder Persona spielt über den Ablauf des Backends, und `ARCHITECTURE.md` beschreibt den Rest genau. Offen ist, dass die Simulation ihre Gespräche selbst zusammenstellt, und viele Prüfungen laufen weiter am Backend vorbei. Das steht jetzt als Fund 3. Beleg: `crates/kaiwa-sim/src/run.rs:178`–`195`.
-- **Fund 5 (Sprache der Oberfläche als freier Text): behoben (#195).** Die Sprache ist eine Aufzählung im Lernkern mit einem festen Rückfall auf Deutsch. Die Seiten teilen sich eine Übersetzungsfunktion, und die App bekommt den Typ über das Backend. Zwei Reste bleiben, beide heute ohne Wirkung. Tutor-Anbindung und Sprachdaten liegen unter dem Lernkern, kennen die Aufzählung nicht und fragen weiter nach dem Text. Dabei fällt ein Teil auf Englisch zurück, der andere auf Deutsch. Alle Aufrufer geben aber den Code der Aufzählung weiter. Außerdem fragen rund 47 Stellen „ist es Deutsch?“ statt die vorhandene Auswahlfunktion zu benutzen, und für eine dritte Sprache müssten sie alle angefasst werden. Beleg: `crates/kaiwa-core/src/lang.rs:8`–`47`, `app/qml/lang.js:1`–`20`; Reste `crates/kaiwa-lang/src/pos.rs:36`, `crates/kaiwa-ai/src/privacy.rs:23` im Gegensatz zu `crates/kaiwa-ai/src/lib.rs:55`; `crates/kaiwa-backend/src/words.rs:18`, `:62`.
-- **Fund 6 (Bestandsliste): behoben im gewählten Umfang (#196).** Wie gewollt sind nur der Speicher und die Tests der Ansichten geteilt worden. Der Speicher ist von 1390 auf 1154 Zeilen geschrumpft (Export und Import in `transfer.rs`, die Umbenennung der Kennungen in `text_ids.rs`). Die Ansichten sind von 1303 auf 966 geschrumpft, auch durch `week.rs` und `mistakes.rs`. Die Bestandsliste ist von 87 auf 85 Einträge geschrumpft, und `stats` und `play_with` sind aus ihr verschwunden. Gewachsen ist nur `crates/kaiwa-store/src/tests.rs`, mit Begründung im PR (#193).
-- **Bekannte Abweichungen in `ARCHITECTURE.md`:** Alle sieben treffen am Code noch zu. Die veralteten Verweise auf Fundnummern sind entfernt. Es fehlt die eigene Liste der Kostenbremse (Fund 1).
+**Behoben**
+
+- Die Stufen der Kostengrenze stehen nur noch im Kern, die Einstellungsseite fragt sie ab (#204). Belege: `crates/kaiwa-core/src/choices.rs:25`, `app/qml/SettingsTutor.qml`
+- Jedes Ereignis des Lernprotokolls wird an einer einzigen Stelle angewendet (#202). Beleg: `crates/kaiwa-backend/src/journal.rs:92`
+- Im Code stehen keine Verweise auf Fundnummern alter Audits mehr (#201).
+
+**Teilweise behoben, Rest offen**
+
+- Die Simulation startet die Gespräche der Testpersonen jetzt über das Backend (#206). Einige andere Prüfungen bauen sich ihr Gespräch noch selbst; das ist in der Architekturbeschreibung als bekannte Abweichung vermerkt. Belege: `crates/kaiwa-sim/src/talk.rs:34`, `crates/kaiwa-sim/src/engine.rs:474`
+- Von den großen Dateien ist die Datenablage aufgeteilt (#203); ihre Hauptdatei schrumpfte von 1154 auf 761 Zeilen. Offen sind der Gesprächsteil der App und der simulierte Monat, siehe Fund 7. Beleg: `crates/kaiwa-store/src/lib.rs`
+
+**Abgelehnt**
+
+- Keine. Im letzten Audit ist kein abgelehnter Fund vermerkt.

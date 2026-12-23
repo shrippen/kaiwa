@@ -229,8 +229,8 @@ Item {
         const startOf = st => exactLevelStart ? low : Math.floor(low / st) * st
         let start = startOf(step)
         // Whole numbers: the highest value is itself in the top level, so its bound lies above.
-        const short = () => whole ? start + count * step <= high : start + count * step < high
-        while (short()) {
+        const tooFew = () => whole ? start + count * step <= high : start + count * step < high
+        while (tooFew()) {
             step = wholeStep(KanteStyle.niceStep(step * 1.01))
             start = startOf(step)
         }

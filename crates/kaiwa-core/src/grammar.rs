@@ -315,6 +315,7 @@ mod tests {
             understood: true,
             aided: false,
             from_help: false,
+            helped: false,
             xp: 0,
             reply: String::new(),
             misrecognized: false,

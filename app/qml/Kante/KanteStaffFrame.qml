@@ -15,6 +15,9 @@ import QtQuick
  *               changed. `layoutLine(first, per)` is the staff's own layout of one line;
  *               `lineModel` holds the line indexes on show.
  *   loop        cutLoop() cuts the loop range into lines; `headerWidth`, `barWidth` locate a bar.
+ *   grid        xOf(): x of a time in a bar. `alignTo` (1.86) names a second staff with the same
+ *               bars: header and bar padding are then the wider of both, so a time has the
+ *               same x in both.
  *   time        lastAtOrBefore(), barAt(), barLabel(), loopX(): what the staffs ask of a time.
  */
 QtObject {
@@ -42,6 +45,15 @@ QtObject {
     /** The staff's header and bar widths on a line, for loopX(). */
     property real headerWidth: 0
     property real barWidth: 0
+    /** The staff and the one it lines up with (1.86). Each has `ownHeaderWidth`, `padLeft(b)`,
+     *  `ownPadRight` (what its notation needs by itself), `barList`, and
+     *  `gridInputs`, all that these depend on. */
+    property var staff: null
+    property var alignTo: null
+    readonly property real sharedHeader: !staff ? 0
+        : Math.max(staff.ownHeaderWidth, alignTo ? alignTo.ownHeaderWidth : 0)
+    /** What the partner's part of xOf() depends on, for the staff's `inputs`. */
+    readonly property var partnerInputs: alignTo ? alignTo.gridInputs : null
     /** Everything the layout of a line depends on; a new value lays all lines out again. */
     property var inputs: []
     /** function (first, per): the layout of the one line that starts at bar `first`. */
@@ -143,6 +155,40 @@ QtObject {
         const n = typeof o === "object" && o !== null ? o.number : undefined
         return n === undefined || n === null || String(n) === "" ? String(i + 1) : String(n)
     }
+    /** True when an entry of `list` (sorted by `time`) starts at t or later. */
+    function startsPast(list, t) {
+        return !!list && list.length > 0 && Number(list[list.length - 1].time) >= t - 1e-3
+    }
+    /** `bars` cut to the `count` given ones: a staff may add bars for notes past them, beside
+     *  another staff both must show the same bars. A note that starts past the last given bar
+     *  (a slow ending) stretches it to `soundEnd`; one that only rings on does not. */
+    function joinedEnd(bars, count, notes, rests, soundEnd) {
+        if (!alignTo || count < 1 || bars.length <= count) {
+            return bars
+        }
+        const out = bars.slice(0, count)
+        const last = out[count - 1]
+        if (startsPast(notes, last.end) || startsPast(rests, last.end)) {
+            last.end = soundEnd
+        }
+        return out
+    }
+    /** Bar b of the other staff; none alone or without the same bars, then each keeps its grid. */
+    function twinBar(bars, b) {
+        return alignTo && alignTo.barList.length === bars.length ? alignTo.barList[b] : null
+    }
+    /** x of time t in bar b of `bars` on its line, inside the bar's padding. */
+    function xOf(bars, t, b) {
+        const bar = bars[b]
+        const left = Math.max(staff.padLeft(b), alignTo ? alignTo.padLeft(b) : 0)
+        const right = Math.max(staff.ownPadRight, alignTo ? alignTo.ownPadRight : 0)
+        // The last bar ends with the later of both staffs.
+        const twin = twinBar(bars, b)
+        const end = twin ? Math.max(bar.end, twin.end) : bar.end
+        const share = (t - bar.time) / Math.max(1e-6, end - bar.time)
+        return headerWidth + ((b - firstBar) % perSystem) * barWidth + left
+            + Math.max(0, Math.min(1, share)) * (barWidth - left - right)
+    }
     /**
      * x of a loop edge at time t in bar b: on the bar line at a bar start or end, else
      * `xOf(t, b)`, the staff's own x of a time in a bar.
@@ -153,7 +199,9 @@ QtObject {
         if (Math.abs(t - bar.time) < 1e-3) {
             return left
         }
-        if (Math.abs(t - bar.end) < 1e-3) {
+        // The staffs may end the last bar apart, by a note that rings on.
+        const twin = twinBar(bars, b)
+        if (Math.abs(t - bar.end) < 1e-3 || (twin && Math.abs(t - twin.end) < 1e-3)) {
             return left + barWidth
         }
         return xOf(t, b)

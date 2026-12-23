@@ -36,6 +36,13 @@ pub struct Help {
     pub example: String,
 }
 
+impl Help {
+    /// Whether `text` is the full example, read out.
+    pub(crate) fn is_example(&self, text: &str) -> bool {
+        crate::norm(&self.example) == crate::norm(text)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Goal {
     pub id: String,

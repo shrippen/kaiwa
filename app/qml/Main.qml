@@ -133,6 +133,7 @@ Kirigami.ApplicationWindow {
                 }
             }
             onShowSettings: tabs.currentIndex = root.views.indexOf("settings")
+            onShowToday: tabs.currentIndex = root.views.indexOf("start")
         }
     }
 
@@ -191,8 +192,8 @@ Kirigami.ApplicationWindow {
             NoticeLine { width: parent.width; kaiwa: kaiwa; wanted: tabs.currentIndex < root.views.indexOf("profile") }
         }
 
-        // The page of the tab shown is built first, the others after the first frame: the start
-        // does not wait for five pages (/LL020/). A page stays built once it was shown.
+        // The page of the tab shown is built first, the others but the settings after the first
+        // frame: the start does not wait for them (/LL020/). A page stays built once it was shown.
         StackLayout {
             id: stack
             anchors.fill: parent
@@ -252,9 +253,10 @@ Kirigami.ApplicationWindow {
                 asynchronous: tabs.currentIndex !== 4
                 sourceComponent: ProfilePage { kaiwa: root.app; onPlace: root.place() }
             }
+            // Built when opened, not ahead: 23 MB of controls on a page seldom visited (/LL012/).
             Loader {
-                active: stack.idle || tabs.currentIndex === 5
-                asynchronous: tabs.currentIndex !== 5
+                active: tabs.currentIndex === 5
+                onLoaded: active = true
                 sourceComponent: SettingsPage { kaiwa: root.app }
             }
         }
