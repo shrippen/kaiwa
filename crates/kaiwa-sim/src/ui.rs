@@ -566,7 +566,7 @@ fn keyboard(root: &Path) -> Result<Option<String>> {
     const INTERACTIVE: &[&str] = &[
         "KanteButton",
         "KanteSegmented",
-        "KanteTalkButton",
+        "KanteTalkRound",
         "KanteTextField",
         "KanteComboBox",
         "KanteTabBar",
