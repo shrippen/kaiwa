@@ -25,6 +25,7 @@ pub mod romaji;
 pub mod scenario;
 pub mod session;
 pub mod srs;
+pub mod stamps;
 mod stats;
 pub mod trend;
 pub mod turn_end;

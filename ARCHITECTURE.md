@@ -27,7 +27,7 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | `app/qml` | The pages. `Kante/` is the vendored Kante copy (`tools/sync-kante.sh`), never edited here. |
 | `crates/kaiwad`, `plasmoid/` | From M4 (branch `later/plasmoid`): the D-Bus service that hosts the backend under Plasma, and the widget as its thin client. |
 | `crates/kaiwa-sim` | The QA driver: plays the personas in `qa/personas` against the same code the app uses. |
-| `data/` | Content without code: curriculum, scenarios, grammar, dictionary excerpt. |
+| `data/` | Content without code: curriculum, scenarios, grammar, places, dictionary excerpt. |
 | `qa/` | Personas, recorded tutor answers, the speech corpus; `qa/ui/` the personas and tasks of QA rounds at the running app. |
 | `spec/` | Requirements (`LASTENHEFT.md`), ADRs, traceability. |
 | `tools/` | Helpers that never ship: structure check, Kante sync, QML tests, QA sessions at the running app (`qa-session.sh`, `qactl.py`). |
@@ -90,7 +90,7 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | A place to sync with | `kaiwa-sync`: a `Remote` with its test; its setting (`kaiwa-store` `SyncPlace`, `settings.rs`); `sync_now`; the tile's view (`sync_view.rs`). |
 | A change to stored data | A migration in `kaiwa-store` and `spec/export.schema.json`. |
 | A requirement | Its id in `spec/LASTENHEFT.md`; the feature links it. |
-| A place or a person drawn in pixels | `app/src/pixel`; a place also gets its name in `PlaceId::from_name`. |
+| A place or a person drawn in pixels | `app/src/pixel`; a place also gets its name in `PlaceId::from_name` and its stamp in `data/places.json`. |
 | A picture the app ships | `app/assets/<kind>/` and its `.qrc` (registered in `app/build.rs`); which picture belongs to what is data (a scenario's `place`), delivered by a view. |
 | A GUI component | In the Kante repository first, then `tools/sync-kante.sh`. |
 

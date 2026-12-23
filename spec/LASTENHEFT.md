@@ -207,6 +207,7 @@ Oberflächen:
 | /LF610/ | S | Statistik: Heatmap der Übungstage, Wortschatz pro Niveau, Sprechzeit, häufigste Fehlerarten im Verlauf. | Selbstreflexion. |
 | /LF611/ | S | **Deine Wörter**: ein eigener Reiter mit allen gelernten Wörtern, Suche und Filter (alle, unsicher, sicher), je Wort Lesung, Bedeutung, zuletzt sicher und Anhören; „Diese wiederholen“ startet eine Wiederholung mit der gefilterten Auswahl. Wendungen übersetzt der eingerichtete Tutor beim ersten Anzeigen, Kaiwa merkt sie sich (Eigentümer, 22.12.2026). *Skizzen 21.12.2026, F-7 (a).* | Nachschlagen und gezielt üben. |
 | /LF612/ | K | **Wochenrückblick**: Montags zeigt die Startseite eine Karte „Letzte Woche“ mit Sprechminuten, neuen Wörtern und der Fehlerart, die seltener wurde, dazu eine Zeile der Figur, mit der man in der Woche am meisten gesprochen hat; „Ausblenden“ blendet sie bis zum nächsten Montag aus. Bei abgeschalteter Gamification ohne Lob. *Skizzen 21.12.2026, F-4.* | Man sieht, was eine Woche gebracht hat. |
+| /LF613/ | K | **Stempel**: Jeder Ort eines Gesprächs hat einen Stempel wie an japanischen Bahnhöfen. Man bekommt ihn, wenn alle Gespräche der Einheiten an diesem Ort erledigt sind; freie Gespräche zählen nicht, eine übersprungene Einheit gilt nicht als erledigt. Die Zusammenfassung zeigt ihn nur nach dem Gespräch, das ihn bringt. Bei abgeschalteter Gamification (/LF605/) gibt es keine Stempel. *Eigentümer, 22. und 23.12.2026.* | Man sieht, wo man sich schon verständigen kann. |
 | /LF620/ | M | Benachrichtigungen sind abschaltbar, höchstens eine pro Tag und ohne Schuldformulierungen („Dein Japanisch vermisst dich“ ist verboten). | Respekt vor der Aufmerksamkeit (/LL300/). |
 
 ### 4.6 Daten, Profile, Datenschutz
@@ -383,3 +384,4 @@ Die Personas in [`qa/personas/`](../qa/personas/) sind **ausführbare Spezifikat
 | 0.4 | 2026-12-21 | Polish-Runde, Skizzen 21.12.2026: /LF118/, /LF119/, /LF123/, /LF124/, /LF607/ bis /LF609/, /LF611/ |
 | 0.5 | 2026-12-22 | /LF612/ Wochenrückblick (Skizzen 21.12.2026, F-4) |
 | 0.6 | 2026-12-22 | /LF118/ lebende Pixelporträts mit bewegtem Mund; /LF119/ Ortsbild im Kopf der Gesprächsseite |
+| 0.7 | 2026-12-23 | /LF613/ Stempel je Ort |

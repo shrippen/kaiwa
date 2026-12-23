@@ -370,11 +370,10 @@ pub fn week(st: &Backend, now: Moment) -> anyhow::Result<Value> {
 pub fn profile(st: &Backend) -> anyhow::Result<Value> {
     let p = st.store.profile()?;
     let DailyGoal::Minutes(m) = p.daily_goal;
-    let goal = json!({ "kind": "minutes", "value": m });
     let mut v = json!({
         "name": p.name,
         "uiLang": p.ui_lang,
-        "goal": goal,
+        "goal": { "kind": "minutes", "value": m },
         "gamification": p.gamification,
         "feedback": p.feedback, "feedbackSteps": kaiwa_core::Amount::ALL,
         // Set by a placement (V-02): the levels its amount covers ("up to N5"), kept in practice.
@@ -422,6 +421,7 @@ pub fn profile(st: &Backend) -> anyhow::Result<Value> {
     });
     // Beside the rest: one key more is past what `json!` expands.
     v["sync"] = crate::sync_view::sync_view(st, p.ui_lang);
+    v["stamps"] = crate::stamps::album(st, &p)?;
     Ok(v)
 }
 

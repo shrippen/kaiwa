@@ -69,6 +69,14 @@ impl Backend {
         let profile = self.profile();
         let unread = profile.as_ref().err().map(|e| e.to_string());
         let gamification = profile.map(|p| p.gamification).unwrap_or(true);
+
+        // A stamp only for the talk that just became done (/LF613/).
+        let stamp = (gamification && r.scenario_done)
+            .then(|| crate::stamps::earned(self, &s.scenario.id, lang));
+        let (stamp, no_stamp) = match stamp.transpose() {
+            Ok(stamp) => (stamp, None),
+            Err(e) => (None, Some(e.to_string())),
+        };
         let change = r.change.as_ref().map(|c| c.words(lang));
         let view = json!({
             "xp": if gamification { Some(r.xp) } else { None },
@@ -76,9 +84,10 @@ impl Backend {
             "change": change,
             "newItems": r.new_items,
             "scenarioDone": r.scenario_done,
+            "stamp": stamp,
             "minutes": r.day.speaking_secs / 60,
         });
-        (view, unread)
+        (view, unread.or(no_stamp))
     }
 }
 
