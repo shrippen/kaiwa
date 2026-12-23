@@ -31,7 +31,7 @@ Item {
     property real pageHeight: 0
     property real scrolled: 0
     property bool windowActive: Window.active
-    // "Listen" was pressed here, so its note belongs here.
+    // "Listen" was pressed here last, so its note belongs here.
     property bool asked: false
 
     signal go()
@@ -140,50 +140,21 @@ Item {
         QQC2.Label {
             visible: !!hero.waiting
             Layout.fillWidth: true
-            Layout.leftMargin: hero.compact ? 0 : bubble.tail
+            Layout.leftMargin: hero.compact ? 0 : 2 * KanteStyle.cornerStep
             text: hero.waiting ? hero.waiting.name : ""
             wrapMode: Text.Wrap
             font: KanteStyle.smallFont
             color: KanteStyle.mutedTextColor
         }
-        Item {
-            id: bubble
-            readonly property int tail: KanteStyle.unit(8)
-            readonly property int inner: KanteStyle.unit(12)
-
+        KanteSpeechBubble {
             visible: !!hero.waiting
             Layout.fillWidth: true
-            Layout.topMargin: hero.compact ? tail : 0
-            implicitHeight: line.height + 2 * inner
+            side: hero.compact ? KanteSpeechBubble.Side.Top : KanteSpeechBubble.Side.Left
 
-            Rectangle {
-                id: paper
-                x: hero.compact ? 0 : bubble.tail
-                width: line.childrenRect.width + 2 * bubble.inner
-                height: bubble.height
-                color: KanteStyle.cardColor
-            }
-            // Two steps, pixel by pixel.
-            Repeater {
-                model: 2
-                delegate: Rectangle {
-                    required property int index
-                    readonly property int step: bubble.tail / 2
-                    readonly property int across: step * (index + 1) * 2
-
-                    x: hero.compact ? bubble.inner + step * (1 - index) : step * index
-                    y: hero.compact ? -step * (2 - index) : bubble.inner + step * (1 - index)
-                    width: hero.compact ? across : step
-                    height: hero.compact ? step : across
-                    color: paper.color
-                }
-            }
             KanteRubyText {
-                id: line
                 objectName: "heroLine"
-                x: paper.x + bubble.inner
-                y: bubble.inner
-                width: bubble.width - paper.x - 2 * bubble.inner
+                Layout.fillWidth: true
+                Layout.preferredWidth: lineWidth()
                 markup: hero.waiting ? hero.waiting.markup : ""
                 density: KanteRubyText.Density.All
                 font: KanteStyle.studyFont()

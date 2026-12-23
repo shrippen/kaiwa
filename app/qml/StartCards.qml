@@ -18,6 +18,8 @@ ColumnLayout {
     function t(de, en) { return Lang.pick(kaiwa ? kaiwa.lang : "", de, en) }
 
     readonly property var sentence: info ? info.sentence : undefined
+    // "Listen" was pressed here last, so its note belongs here.
+    property bool asked: false
     // Another sentence comes with a hidden meaning.
     onSentenceChanged: meaning.visible = false
 
@@ -46,7 +48,10 @@ ColumnLayout {
                     objectName: "sentenceListen"
                     size: KanteButton.Size.Small
                     text: cards.t("Anhören", "Listen")
-                    onClicked: hearing.say(cards.sentence.markup, cards.sentence.voice)
+                    onClicked: {
+                        cards.asked = true
+                        hearing.say(cards.sentence.markup, cards.sentence.voice)
+                    }
                 }
                 KanteButton {
                     objectName: "sentenceMeaningButton"
@@ -78,7 +83,8 @@ ColumnLayout {
                     : cards.t("aus einem früheren Gespräch: ", "from an earlier talk: ") + cards.sentence.title
             }
             QQC2.Label {
-                visible: hearing.note.length > 0
+                objectName: "sentenceNote"
+                visible: cards.asked && hearing.note.length > 0
                 Layout.fillWidth: true
                 text: hearing.note
                 wrapMode: Text.Wrap

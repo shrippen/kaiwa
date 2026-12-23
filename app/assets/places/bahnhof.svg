@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80" width="160" height="80">
-<!-- Kaiwa place "bahnhof" (/LF119/). Kante palette only: bg-void #141312, bg-hard #1d2021, bg2 #504945, cyan-bright #5ccfc4, fg3 #a89984, yellow-bright #fabd2f. -->
-<rect x="0" y="0" width="160" height="80" fill="#141312"/><rect x="0" y="66" width="160" height="14" fill="#504945"/><rect x="0" y="62" width="160" height="4" fill="#a89984"/><rect x="18" y="26" width="124" height="34" fill="#5ccfc4" rx="6"/><rect x="18" y="46" width="124" height="5" fill="#1d2021"/><g fill="#1d2021"><rect x="28" y="32" width="16" height="11"/><rect x="52" y="32" width="16" height="11"/><rect x="76" y="32" width="16" height="11"/><rect x="100" y="32" width="16" height="11"/></g><rect x="122" y="32" width="14" height="11" fill="#fabd2f"/><circle cx="40" cy="62" r="4" fill="#1d2021"/><circle cx="120" cy="62" r="4" fill="#1d2021"/>
-</svg>

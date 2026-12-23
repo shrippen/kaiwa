@@ -23,7 +23,6 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | `crates/kaiwa-backend` | The one interface a front end uses (ADR-008): the commands (start a talk, take a turn, finish, change a setting, listen, speak) and the content of every view as JSON. |
 | `app/src` | The Qt objects of the app: they pass what the learner does to the backend and show what it answers. |
 | `app/src/pixel` | The pictures of places and people (/LF118/, /LF119/, ADR-011): dots as RGBA, without Qt, files or a clock. `pixelview.rs` shows them as QML items. |
-| `app/assets` | The images the app ships, each folder with its qrc (`places/`: one flat SVG per place of a scenario, /LF119/). Drawn here in Kante's colours. |
 | `app/qml` | The pages. `Kante/` is the vendored Kante copy (`tools/sync-kante.sh`), never edited here. |
 | `crates/kaiwad`, `plasmoid/` | From M4 (branch `later/plasmoid`): the D-Bus service that hosts the backend under Plasma, and the widget as its thin client. |
 | `crates/kaiwa-sim` | The QA driver: plays the personas in `qa/personas` against the same code the app uses. |
@@ -90,8 +89,7 @@ Qt app today and, from M4, the service `kaiwad` with the Plasma widget.
 | A place to sync with | `kaiwa-sync`: a `Remote` with its test; its setting (`kaiwa-store` `SyncPlace`, `settings.rs`); `sync_now`; the tile's view (`sync_view.rs`). |
 | A change to stored data | A migration in `kaiwa-store` and `spec/export.schema.json`. |
 | A requirement | Its id in `spec/LASTENHEFT.md`; the feature links it. |
-| A place or a person drawn in pixels | `app/src/pixel`; a place also gets its name in `PlaceId::from_name`. |
-| A picture the app ships | `app/assets/<kind>/` and its `.qrc` (registered in `app/build.rs`); which picture belongs to what is data (a scenario's `place`), delivered by a view. |
+| A place or a person drawn in pixels | `app/src/pixel`; a place also gets its name in `PlaceId::from_name`. Which picture belongs to what is data (a scenario's `place`), delivered by a view. |
 | A GUI component | In the Kante repository first, then `tools/sync-kante.sh`. |
 
 A new command that writes the profile journals its event first (`kaiwa-core` `Event`,

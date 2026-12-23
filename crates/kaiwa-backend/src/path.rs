@@ -419,21 +419,4 @@ mod tests {
         }
         assert_eq!(path_units(&b)[0]["badge"], "2 fällig");
     }
-
-    /// /LF119/: every scenario names a place whose image is in the app's assets.
-    #[test]
-    fn every_scenario_has_an_existing_place_image() {
-        let b = crate::TempBackend::new("path-images", false).unwrap();
-        let assets =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../app/assets/places");
-        assert!(!b.scenarios.is_empty());
-        for (id, sc) in &b.scenarios {
-            let place = sc
-                .place
-                .as_deref()
-                .unwrap_or_else(|| panic!("{id}: no place"));
-            let file = assets.join(format!("{place}.svg"));
-            assert!(file.exists(), "{id}: no image {}", file.display());
-        }
-    }
 }

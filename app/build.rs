@@ -10,7 +10,6 @@ fn main() {
         "qml/StartSurprise.qml",
         "qml/StartHero.qml",
         "qml/StartLanterns.qml",
-        "qml/PixelSprite.qml",
         "qml/WeekChart.qml",
         "qml/PathPage.qml",
         "qml/PathLevel.qml",
@@ -52,8 +51,6 @@ fn main() {
     .qt_module("Quick")
     // Kante, copied unchanged by tools/sync-kante.sh, compiled in under qrc:/qt/qml/Kante.
     .qrc("qml/kante.qrc")
-    // The images of the places (/LF119/), drawn here in Kante's colours.
-    .qrc("assets/places.qrc")
     .file("src/app.rs")
     .file("src/conversation.rs")
     .file("src/hearing.rs")

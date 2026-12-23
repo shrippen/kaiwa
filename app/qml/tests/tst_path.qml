@@ -268,15 +268,6 @@ Item {
             compare(here.moving, false)
         }
 
-        function test_a_place_without_a_pixel_picture_keeps_its_image() {
-            const r = page()
-            tryVerify(() => picture(r, "n5-02") !== null)
-            const image = find(house(r, "n5-02"), "houseImage")
-            verify(image.visible)
-            compare(String(image.source), "qrc:/kaiwa/places/cafe.svg")
-            verify(!find(house(r, "n5-01"), "houseImage").visible)
-        }
-
         // /LL020/: houses far below are drawn when they come near.
         function test_the_current_house_is_scrolled_into_view_and_far_ones_wait() {
             const many = []

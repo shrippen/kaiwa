@@ -307,23 +307,40 @@ mod tests {
         assert_eq!(poked[all.len()], all[0]);
     }
 
+    // Every scenario of the content, with its file's path.
+    fn scenarios() -> Vec<(std::path::PathBuf, serde_json::Value)> {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/scenarios");
+        let all: Vec<_> = std::fs::read_dir(dir)
+            .expect("the scenarios")
+            .map(|entry| entry.expect("an entry").path())
+            .filter(|path| path.extension().is_some_and(|e| e == "json"))
+            .map(|path| {
+                let text = std::fs::read_to_string(&path).expect("a scenario");
+                let scenario = serde_json::from_str(&text).expect("JSON");
+                (path, scenario)
+            })
+            .collect();
+        assert!(!all.is_empty());
+        all
+    }
+
     // /LF118/: every scenario's face has a picture.
     #[test]
     fn every_scenario_face_is_drawn() {
-        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/scenarios");
-        let mut seen = 0;
-        for entry in std::fs::read_dir(dir).expect("the scenarios") {
-            let path = entry.expect("an entry").path();
-            if path.extension().is_none_or(|e| e != "json") {
-                continue;
-            }
-            let text = std::fs::read_to_string(&path).expect("a scenario");
-            let scenario: serde_json::Value = serde_json::from_str(&text).expect("JSON");
+        for (path, scenario) in scenarios() {
             let face = scenario["face"].as_str().unwrap_or_default();
             let drawn = portrait(face, HEAD_TIME, Cue::default());
             assert!(drawn.is_some(), "{}: no character {face}", path.display());
-            seen += 1;
         }
-        assert!(seen > 0);
+    }
+
+    // /LF119/: every scenario names a place that is drawn.
+    #[test]
+    fn every_scenario_place_is_drawn() {
+        for (path, scenario) in scenarios() {
+            let place = scenario["place"].as_str().unwrap_or_default();
+            let drawn = PlaceId::from_name(place);
+            assert!(drawn.is_some(), "{}: no place {place}", path.display());
+        }
     }
 }

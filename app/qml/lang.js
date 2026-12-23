@@ -18,3 +18,8 @@ function indexOf(lang) {
 function code(index) {
     return codes[index] || codes[0]
 }
+
+// "1 Minute", "5 Minuten".
+function minutes(lang, n) {
+    return n + (n === 1 ? pick(lang, " Minute", " minute") : pick(lang, " Minuten", " minutes"))
+}
