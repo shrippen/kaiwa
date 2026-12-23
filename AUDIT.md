@@ -17,7 +17,7 @@ Das Projekt ist gut wartbar, und es steht besser da als beim letzten Mal. Der Co
 
 ### 1. Ein neues Szenario muss von Hand in zwei Listen im Code eingetragen werden, und nicht jedes vergessene fällt auf.
 
-Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten. Ein vergessenes Gespräch, das im Lehrplan steht, fällt in anderen Tests auf. Ein neues freies Gespräch, das nicht eingetragen ist, fällt nicht auf: Es fehlt in der App, und alle Tests bleiben grün. Heute sind alle 43 eingetragen.
+Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten (die 4 freien Gespräche haben keine). Ein vergessenes Gespräch, das im Lehrplan steht, fällt in anderen Tests auf. Ein neues freies Gespräch, das nicht eingetragen ist, fällt nicht auf: Es fehlt in der App, und alle Tests bleiben grün. Heute sind alle 43 eingetragen.
 
 **Was das teurer macht:** jedes neue Gespräch. Außerdem hat die Datei mit den Listen 790 Zeilen bei einer Grenze von 800; zwei weitere Szenarien erreichen sie.
 
