@@ -574,11 +574,11 @@ QtObject {
     // "animations" setting; without platform animations (durations 0) nothing moves.
     property bool motion: true
     readonly property bool animate: active && motion && Kirigami.Units.longDuration > 0
-    readonly property int durationFast: animate ? 120 : 0
-    readonly property int duration: animate ? 200 : 0
-    readonly property int durationSlow: animate ? 450 : 0
+    readonly property int durationFast: animate ? KantePalette.motionFast : 0
+    readonly property int duration: animate ? KantePalette.motionBase : 0
+    readonly property int durationSlow: animate ? KantePalette.motionSlow : 0
     /** Overshoot of the snap easing (Easing.OutBack), a small mechanical settle. */
-    readonly property real snapOvershoot: 1.5
+    readonly property real snapOvershoot: KantePalette.motionOvershoot
 
     /** Axis step of the charts (`KanteAxisMath.niceStep`), kept here for the apps. */
     function niceStep(raw) {
@@ -685,6 +685,40 @@ QtObject {
             return text
         }
         return text.replace(/[ßẞ]/g, "SS")
+    }
+
+    /**
+     * `text` for a tool tip. The app's style draws it and guesses the format, so markup in a name
+     * would be carried out. An invisible space after "<" and "&" keeps them from starting a tag
+     * or a character name (&lt;).
+     */
+    function tipText(text) {
+        return String(text ?? "").replace(/[<&]/g, "$&\u200b")
+    }
+
+    /**
+     * `text` for a label the app's style draws, harmless like tipText(). "&" stays where it can:
+     * the desktop style underlines the letter after it.
+     */
+    function platformText(text) {
+        return String(text ?? "").replace(/<|&(?=lt;)/g, "$&\u200b")
+    }
+
+    /**
+     * The label below `item` that shows `text` takes it as it is; the app's style leaves the
+     * format to a guess. It does not read textFormat: a binding that calls this would then
+     * depend on what it sets.
+     */
+    function setPlain(item, text) {
+        if (!item) {
+            return
+        }
+        if (item instanceof Text && item.text === text) {
+            item.textFormat = Text.PlainText
+        }
+        for (const child of item.children) {
+            setPlain(child, text)
+        }
     }
 
     /** Small uppercase label with letter spacing (section titles, field labels). */

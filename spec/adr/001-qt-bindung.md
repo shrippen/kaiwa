@@ -40,6 +40,6 @@ Siehe [`spikes/s02-qt/`](../../spikes/s02-qt/):
 ## Hinweise aus M1 (App)
 
 - **Versionsgleichheit:** `cxx-gen` (über cxx-qt-build) und `cxx` müssen dieselbe Patch-Version haben. Sonst passen die Symbolnamen (`cxxbridge1$198$…` gegen `$203$`) nicht zusammen, und der Linker meldet fehlende Symbole. `Cargo.lock` hält beide gleich, und die CI baut mit `--locked`.
-- **Kante wird einkompiliert:** `tools/sync-kante.sh` kopiert Kante unverändert nach `app/qml/Kante` und schreibt `app/qml/kante.qrc` unter dem Präfix `/qt/qml`. Damit wirkt `import Kante` ohne Importpfad. Der CI-Job `qt` prüft, dass die Kopie Kantes `main` entspricht.
+- **Kante wird einkompiliert:** `tools/sync-kante.sh` kopiert Kante unverändert nach `app/qml/Kante` und schreibt `app/qml/kante.qrc` unter dem Präfix `/qt/qml`. Damit wirkt `import Kante` ohne Importpfad. Der CI-Job `qt` prüft, dass die Kopie dem Kante-Commit in `app/qml/kante.ref` entspricht.
 - **Die App gehört zum Workspace, aber nicht zu `default-members`:** Ein normales `cargo test` baut sie nicht, das macht nur der Arch-Job.
 
