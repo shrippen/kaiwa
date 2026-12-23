@@ -1,5 +1,6 @@
 //! The readings Kaiwa finds itself agree with those the scenarios and the recorded answers
-//! carry (/LF110/): their texts are read again without markup.
+//! carry (/LF110/): their texts are read again without markup. With
+//! UniDic where it is installed; CI has IPADIC only.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

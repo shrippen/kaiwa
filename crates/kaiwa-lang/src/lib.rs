@@ -17,7 +17,7 @@ pub use accent::Accent;
 pub use dict::{Dictionary, Entry};
 pub use words::{Word, Words};
 
-use said::Said;
+use said::{Reader, Said, said};
 
 /// The directory of the data package release this Kaiwa reads (kaiwa-data, L-06): the
 /// archive's top directory, kept as it is under [`models_dir`].
@@ -176,7 +176,7 @@ pub fn annotate(words: &Words, markup: &str) -> (Vec<Segment>, Vec<LineWord>) {
 /// Furigana markup for plain text (the learner's own line, recognised or typed; kanji the
 /// tutor left without a reading): the readings IPADIC gives, kana around the kanji kept apart
 /// (`{歩|ある}いて`). Cautious (owner, 9.11.2026): IPADIC reads without the sentence, so a
-/// word it often reads wrong stays without ([`unsure`]); a number with its counter has no
+/// word it often reads wrong stays without ([`unsure`], [`said`]: 開く, 降ります); a number with its counter has no
 /// reading anyway. A word whose reading does not fit its kana gets the reading over the
 /// whole word. Braces and bars in the text become full-width, so they stay text.
 pub fn furigana(words: &Words, text: &str) -> String {
@@ -197,8 +197,8 @@ pub fn furigana(words: &Words, text: &str) -> String {
     out
 }
 
-/// Words both dictionaries read wrong, with the reading people say (お父さん: UniDic ちち,
-/// 富士山: やま).
+/// Words a dictionary cuts in two and reads wrong, with the reading people say (お父さん:
+/// UniDic ちち, 富士山: やま). For whole words see [`said`].
 const FIXED: &[(&str, &str)] = &[
     ("お父さん", "お{父|とう}さん"),
     ("お母さん", "お{母|かあ}さん"),
@@ -207,6 +207,7 @@ const FIXED: &[(&str, &str)] = &[
     ("お祖父さん", "お{祖父|じい}さん"),
     ("お祖母さん", "お{祖母|ばあ}さん"),
     ("富士山", "{富士山|ふじさん}"),
+    ("一昨年", "{一昨年|おととし}"),
 ];
 
 fn read(words: &Words, text: &str, safe: &impl Fn(&str) -> String) -> String {
@@ -229,7 +230,8 @@ fn with_ipadic(words: &Words, text: &str, safe: &impl Fn(&str) -> String) -> Str
         }
         out.push_str(&safe(&text[pos..w.start]));
         let reading = if unsure(&w) { "" } else { w.reading.as_str() };
-        out.push_str(&aloud(&safe(&w.surface), reading));
+        let said = said(text, w.start, &w.surface, Reader::Ipadic);
+        out.push_str(&aloud(said, &safe(&w.surface), reading));
         pos = w.end;
     }
     out.push_str(&safe(&text[pos..]));
@@ -291,7 +293,8 @@ fn with_unidic(text: &str, tokens: &[unidic::Token], safe: &impl Fn(&str) -> Str
             Some(r) if !group && !after_digits && !orphan => r.as_str(),
             _ => "",
         };
-        out.push_str(&aloud(&safe(&t.surface), reading));
+        let said = said(text, t.start, &t.surface, Reader::Unidic);
+        out.push_str(&aloud(said, &safe(&t.surface), reading));
         pos = t.end;
     }
     out.push_str(&safe(&text[pos..]));
@@ -320,8 +323,8 @@ fn kanji(c: char) -> bool {
 }
 
 /// One word as markup, read as people say it ([`said`]) or as the dictionary does.
-fn aloud(surface: &str, reading: &str) -> String {
-    match said::said(surface) {
+fn aloud(said: Option<Said>, surface: &str, reading: &str) -> String {
+    match said {
         Some(Said::As(markup)) if !reading.is_empty() => markup,
         Some(Said::Unsure) => surface.to_string(),
         _ => ruby(surface, reading),
@@ -599,6 +602,7 @@ mod tests {
             furigana(&words, "お父さんとお兄さんは？"),
             "お{父|とう}さんとお{兄|にい}さんは？"
         );
+        assert_eq!(furigana(&words, "一昨年です。"), "{一昨年|おととし}です。");
         assert!(furigana(&words, "富士山に登りました。").starts_with("{富士山|ふじさん}に"));
     }
 
@@ -615,6 +619,11 @@ mod tests {
             ),
             ("時間が過ぎる。", "{時間|じかん}が{過|す}ぎる。"),
             ("荷物を預ける。", "{荷物|にもつ}を{預|あず}ける。"),
+            // Only 降ります and the like are two words (ふり, おり).
+            ("バスを降りてください。", "バスを{降|お}りてください。"),
+            ("降りる", "{降|お}りる"),
+            // The rest of a word keeps its readings.
+            ("過ぎ去る", "{過|す}ぎ{去|さ}る"),
             // Which reading it is only the sentence says.
             ("窓が開いています。", "{窓|まど}が開いています。"),
             ("雨が降りそうです。", "{雨|あめ}が降りそうです。"),
@@ -647,6 +656,31 @@ mod tests {
             "{通|つう}じる"
         );
         assert_eq!(read(&[("開い", Some("ひらい"), false, false)]), "開い");
+        assert_eq!(
+            read(&[
+                ("この", None, false, false),
+                ("種", Some("しゅ"), false, false)
+            ]),
+            "この種"
+        );
+        // The second part of a compound is voiced, and UniDic knows.
+        assert_eq!(
+            read(&[
+                ("弁当", Some("べんとう"), false, false),
+                ("箱", Some("ばこ"), false, false)
+            ]),
+            "{弁当|べんとう}{箱|ばこ}"
+        );
+        assert_eq!(read(&[("箱", Some("ばこ"), false, false)]), "{箱|はこ}");
+        assert_eq!(
+            read(&[
+                ("興味", Some("きょうみ"), false, false),
+                ("深かっ", Some("ぶかかっ"), false, false)
+            ]),
+            "{興味|きょうみ}{深|ぶか}かっ"
+        );
+        // UniDic tells おり from ふり by the sentence.
+        assert_eq!(read(&[("降り", Some("ふり"), false, false)]), "{降|ふ}り");
         // Only the word itself.
         assert_eq!(
             read(&[("私立", Some("しりつ"), false, false)]),
