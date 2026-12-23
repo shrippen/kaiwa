@@ -85,6 +85,8 @@ Kirigami.ApplicationWindow {
     readonly property int styleKind: arg("--kind", "") !== "" ? Number(arg("--kind", "0")) : (profile.style || 0)
     Binding { target: KanteStyle; property: "kind"; value: root.styleKind }
     Binding { target: KanteStyle; property: "preferDark"; value: root.arg("--light", "0") !== "1" }
+    // Pixel stairs instead of the cut, as the pictures are drawn.
+    Binding { target: KanteStyle; property: "corners"; value: KanteStyle.Corners.Stepped }
 
     readonly property string shot: arg("--shot", "")
     readonly property var views: ["start", "path", "review", "words", "profile", "settings"]

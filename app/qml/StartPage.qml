@@ -110,6 +110,7 @@ QQC2.ScrollView {
 
         // The next talk, in its place (/LF607/).
         StartHero {
+            id: hero
             Layout.fillWidth: true
             kaiwa: page.kaiwa
             hearing: page.hearing
@@ -119,6 +120,8 @@ QQC2.ScrollView {
             pageHeight: page.height
             scrolled: page.contentItem.contentY
             onGo: page.talk(page.today.next.id, false)
+            // The note why nothing is heard shows at the last "Listen" only.
+            onAskedChanged: if (asked) { dayCards.asked = false }
         }
 
         GridLayout {
@@ -163,7 +166,8 @@ QQC2.ScrollView {
                             Layout.fillWidth: true
                             spacing: KanteStyle.unit(16)
                             // A letter: paper, fold and stamp.
-                            PixelSprite {
+                            KantePixelSprite {
+                                objectName: "letter"
                                 rows: ["ffpppppppppppppf",
                                        "pffpppppppppppff",
                                        "pppffpppppppffpp",
@@ -173,7 +177,8 @@ QQC2.ScrollView {
                                        "ppppppppppppsspp",
                                        "ppppppppppppsspp",
                                        "pppppppppppppppp"]
-                                colors: ({ p: KanteStyle.textColor, f: KanteStyle.mutedTextColor, s: KanteStyle.negativeTextColor })
+                                // Paper in both styles: the light one's text is dark.
+                                colors: ({ p: KanteStyle.light ? KanteStyle.backgroundColor : KanteStyle.textColor, f: KanteStyle.mutedTextColor, s: KanteStyle.negativeTextColor })
                             }
                             QQC2.Label {
                                 Layout.fillWidth: true
@@ -201,6 +206,7 @@ QQC2.ScrollView {
                     kaiwa: page.kaiwa
                     hearing: page.hearing
                     info: page.today.cards || undefined
+                    onAskedChanged: if (asked) { hero.asked = false }
                 }
 
                 // Free talk on a topic (/LF116/), outside the path, at the learner's difficulty.

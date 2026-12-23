@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80" width="160" height="80">
-<!-- Kaiwa place "cafe" (/LF119/). Kante palette only: bg-void #141312, bg-hard #1d2021, bg1 #3c3836, fg1 #ebdbb2, yellow-bright #fabd2f, red-bright #fb4934. -->
-<rect x="0" y="0" width="160" height="80" fill="#141312"/><rect x="16" y="28" width="128" height="52" fill="#3c3836"/><path d="M10 28 H150 L142 12 H18Z" fill="#fb4934"/><g fill="#ebdbb2"><rect x="30" y="12" width="14" height="16"/><rect x="58" y="12" width="14" height="16"/><rect x="86" y="12" width="14" height="16"/><rect x="114" y="12" width="14" height="16"/></g><rect x="26" y="40" width="50" height="26" fill="#fabd2f" opacity=".35"/><rect x="100" y="40" width="26" height="40" fill="#1d2021"/><path d="M44 62 h14 v-6 h-14z M58 58 h4 v3 h-4z" fill="#ebdbb2"/>
-</svg>

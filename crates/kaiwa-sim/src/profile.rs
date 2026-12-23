@@ -123,7 +123,7 @@ pub fn check(id: &str, root: &Path) -> Option<Outcome> {
 fn checks_in_files(id: &str, root: &Path) -> Option<Result<Option<String>>> {
     Some(match id {
         "mara_remembers" => crate::memory::remembers(root),
-        "mara_path_way" => crate::pathway::check(root),
+        "mara_path_way" => crate::pathway::check(),
         "selin_style_default" => crate::look::style_default(),
         _ => return None,
     })
