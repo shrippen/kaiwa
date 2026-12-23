@@ -45,6 +45,8 @@ QQC2.TextField {
         }
     }
 
+    KantePlatformText { owner: control }
+
     Binding {
         target: control.background
         property: "opacity"
@@ -63,7 +65,7 @@ QQC2.TextField {
     // System look keeps the style's, Material's floating one too. Material floats its own above a
     // focused or filled field, across the frame and cut off at the edge of a bar: that one is
     // transparent, this one is the one seen.
-    QQC2.Label {
+    KanteLabel {
         objectName: "kantePlaceholder"
         visible: KanteStyle.themed && control.placeholderText !== "" && control.text === "" && control.preeditText === ""
         x: control.leftPadding
