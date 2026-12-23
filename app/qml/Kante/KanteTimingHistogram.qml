@@ -25,16 +25,16 @@ Item {
     property real meanMs: NaN
     property real bandMinMs: NaN
     property real bandMaxMs: NaN
-    property string bandText: "Ziel"
+    property string bandText: qsTr("Target")
     property string unit: "ms"
-    property string earlyText: "früh"
-    property string lateText: "spät"
-    property string meanText: "Mittel"
-    property string countText: "%1 Noten"
-    property string binText: "%1 bis %2 %3: %4"
+    property string earlyText: qsTr("early")
+    property string lateText: qsTr("late")
+    property string meanText: qsTr("Mean")
+    property string countText: qsTr("%1 notes")
+    property string binText: qsTr("%1 to %2 %3: %4")
     /** Title of the count axis (1.49). */
-    property string axisTitle: "Noten"
-    property string accessibleName: "Timing"
+    property string axisTitle: qsTr("Notes")
+    property string accessibleName: qsTr("Timing")
 
     readonly property alias chart: bars
     readonly property int total: {

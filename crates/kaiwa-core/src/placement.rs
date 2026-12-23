@@ -55,8 +55,6 @@ pub fn difficulty_at(level: f64) -> Difficulty {
         }
         i += 1;
     }
-    // Help only on request: the placement measures what the learner can do alone.
-    d.set(Knob::Help, Knob::Help.steps() - 1);
     d
 }
 

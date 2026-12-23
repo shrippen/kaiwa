@@ -405,8 +405,8 @@ Kirigami.ScrollablePage {
                     ? page.t("Der Tutor hat zu viele deiner Züge nicht ganz ausgewertet. Dein Niveau bleibt, wie es war. Mit einem anderen Modell oder Anbieter (Einstellungen › Tutor) kannst du die Einstufung wiederholen.",
                              "The tutor did not fully assess too many of your turns. Your level stays as it was. With another model or provider (Settings › Tutor) you can repeat the placement.")
                     : page.recorded && page.recorded.stages
-                    ? page.t(page.recorded.stages + " von 4 Stufen gespielt. Kaiwa stellt Tempo, Länge und Hilfen danach ein und passt sie nach jedem Gespräch weiter an.",
-                             page.recorded.stages + " of 4 stages played. Kaiwa sets speed, length and help from this and keeps adjusting them after every talk.")
+                    ? page.t(page.recorded.stages + " von 4 Stufen gespielt. Kaiwa stellt Tempo, Länge und Lesehilfe danach ein und passt sie nach jedem Gespräch weiter an.",
+                             page.recorded.stages + " of 4 stages played. Kaiwa sets speed, length and reading aid from this and keeps adjusting them after every talk.")
                     : ""
                 color: KanteStyle.mutedTextColor
                 font: KanteStyle.defaultFont

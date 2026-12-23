@@ -37,11 +37,10 @@ pub mod qobject {
 use core::pin::Pin;
 
 use cxx_qt_lib::QString;
-use kaiwa_backend::Lang;
 use kaiwa_backend::journal::JournalError;
 use kaiwa_backend::{memory, words};
 
-use crate::state::{now, state};
+use crate::state::{now, state, ui_lang};
 
 #[derive(Default)]
 pub struct CharacterMemoryRust {
@@ -49,13 +48,9 @@ pub struct CharacterMemoryRust {
     error: QString,
 }
 
-fn lang() -> Lang {
-    state().profile().map(|p| p.ui_lang).unwrap_or_default()
-}
-
 impl qobject::CharacterMemory {
     fn reload(mut self: Pin<&mut Self>) {
-        let lang = lang();
+        let lang = ui_lang();
         let view = memory::view(&state(), lang);
         match view {
             Ok(v) => {
@@ -82,12 +77,9 @@ impl qobject::CharacterMemory {
 
     /// What a deletion came to: said when it failed; the tile shows what is left.
     fn forgotten(mut self: Pin<&mut Self>, done: Result<(), JournalError>) {
-        let lang = lang();
         let msg = match done {
             Ok(()) => String::new(),
-            Err(JournalError::NotSaved(e)) => words::unreadable(&e, lang),
-            Err(JournalError::NotApplied(e)) => words::unapplied(&e, lang),
-            Err(JournalError::Spare) => words::spare(lang).to_string(),
+            Err(e) => words::journal_failed(&e, ui_lang()),
         };
         self.as_mut().reload();
         if !msg.is_empty() {

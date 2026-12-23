@@ -17,6 +17,8 @@ Das Projekt ist gut wartbar, und es steht besser da als beim letzten Mal. Der Co
 
 ### 1. Ein neues Szenario muss von Hand in zwei Listen im Code eingetragen werden, und nicht jedes vergessene fällt auf.
 
+Behoben: #253
+
 Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten (die 4 freien Gespräche haben keine). Ein vergessenes Gespräch, das im Lehrplan steht, fällt in anderen Tests auf. Ein neues freies Gespräch, das nicht eingetragen ist, fällt nicht auf: Es fehlt in der App, und alle Tests bleiben grün. Heute sind alle 43 eingetragen.
 
 **Was das teurer macht:** jedes neue Gespräch. Außerdem hat die Datei mit den Listen 790 Zeilen bei einer Grenze von 800; zwei weitere Szenarien erreichen sie.
@@ -44,6 +46,8 @@ Behoben: #257
 Belege: `crates/kaiwa-backend/src/lastweek.rs:34-59`, `:118-120`; `crates/kaiwa-backend/src/views.rs:234-236`, `:265`, `:358`; `crates/kaiwa-backend/src/mistakes.rs:38-64`; `crates/kaiwa-core/src/recap.rs:20-28`; `crates/kaiwa-core/src/srs.rs:243-257`; `app/qml/ProfilePage.qml:299`
 
 ### 3. Die Hilfe nach längerem Schweigen gibt es nur in der Simulation, die App bietet sie nie an.
+
+Behoben: #252 (Entscheidung vom 23.12.2026: Stellgröße, Texte und dieser Teil der Prüfung entfallen)
 
 Der Kern kann entscheiden, dass nach einigen Sekunden Stille Hilfe angeboten wird. Diese Entscheidung fragen nur die Simulation und Tests ab; die App hat dafür nur den Hilfe-Knopf. Die Prüfung der Testperson Mara ist trotzdem grün. Im Profil steht „Hilfe-Angebot“ als Stellgröße, und Lernende können lesen „Hilfe kommt nächstes Mal früher“, obwohl sich in der App dadurch nichts ändert. Nach einem Gespräch wird höchstens eine Stellgröße verändert; trifft es diese, bleibt die Anpassung wirkungslos. Die gesonderte Hilfe nach mehreren missglückten Sätzen ist davon nicht betroffen.
 
@@ -84,6 +88,8 @@ Alle Sprachmodelle stehen in einer gemeinsamen Liste, die prüft, ob jede nötig
 Belege: `crates/kaiwa-backend/src/models.rs:75-88`, `:192-205`; `crates/kaiwa-speech/src/download.rs:86-93`, `:98-108`; `crates/kaiwa-speech/src/mora.rs:506-538`; `app/src/app.rs:332`; `app/qml/SettingsSpeech.qml:181-187`; `app/qml/tests/tst_speechrows.qml:33`
 
 ### 6. Zwei Teile der App übersetzen einen fehlgeschlagenen Speichervorgang je selbst in Worte.
+
+Behoben: #255
 
 Die Sätze stehen an einem gemeinsamen Ort, aber welcher Satz zu welchem Fehler gehört, entscheiden die Einstellungen und die Seite mit den Erinnerungen der Figuren jeweils selbst. Auch die Sprache der Oberfläche liest fast jeder Teil auf eigene Weise aus.
 

@@ -78,7 +78,7 @@ fn an_export_carries_the_journal_and_imports_it_back() {
     };
     a.append_event(&event, at(0, 9)).unwrap();
     let json = a.export(at(1, 9)).unwrap();
-    assert_eq!(json["schema"], "kaiwa-export/6");
+    assert_eq!(json["schema"], "kaiwa-export/7");
     assert_eq!(json["events"][0]["body"]["kind"], "setting");
 
     let b = Store::in_memory().unwrap();
