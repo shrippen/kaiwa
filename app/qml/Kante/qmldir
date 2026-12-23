@@ -146,6 +146,7 @@ KanteTabLane 1.0 KanteTabLane.qml
 KanteTabStaff 1.0 KanteTabStaff.qml
 KanteTableHeader 1.0 KanteTableHeader.qml
 KanteTagPicker 1.0 KanteTagPicker.qml
+KanteTalkBase 1.0 KanteTalkBase.qml
 KanteTalkButton 1.0 KanteTalkButton.qml
 KanteTalkRound 1.0 KanteTalkRound.qml
 KanteTechniqueMark 1.0 KanteTechniqueMark.qml
@@ -167,5 +168,6 @@ KanteVectorscope 1.0 KanteVectorscope.qml
 KanteWaveform 1.0 KanteWaveform.qml
 KanteWeekTimeline 1.0 KanteWeekTimeline.qml
 KanteWeekView 1.0 KanteWeekView.qml
+KanteWheelGround 1.0 KanteWheelGround.qml
 KanteWindowScope 1.0 KanteWindowScope.qml
 KanteZoomWheel 1.0 KanteZoomWheel.qml

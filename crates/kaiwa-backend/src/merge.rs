@@ -194,6 +194,7 @@ mod tests {
     use super::*;
     use crate::TempBackend;
     use crate::flow::{Length, Talk};
+    use crate::keys::Key;
 
     const T0: Moment = Moment {
         unix: 1_791_100_000,
@@ -288,6 +289,82 @@ mod tests {
         assert!(b.store.profile().unwrap().hands_free);
         assert!(!a.store.profile().unwrap().hands_free);
         assert_eq!(a.merge(&b.journal().unwrap(), T0).unwrap(), 0);
+    }
+
+    /// Which of the two devices makes a setting of its own.
+    #[derive(Clone, Copy, Debug)]
+    enum On {
+        First,
+        Joining,
+    }
+
+    /// A value for a device's setting that is not the default.
+    fn sample(key: Key) -> &'static str {
+        match key {
+            Key::TutorProvider => "custom",
+            Key::TutorModel => "qwen3:14b",
+            Key::TutorBase => "http://localhost:11434/v1",
+            Key::Microphone => "mic-1",
+            Key::UnloadAfter => "5",
+            Key::HandsFree => "true",
+            Key::SyncFolder => "/home/mika/Kaiwa",
+            Key::SyncUrl => "https://cloud.example.org/dav/",
+            Key::SyncUser => "mika",
+            _ => panic!("{key:?} is per device: give it a sample here"),
+        }
+    }
+
+    fn fields(b: &Backend) -> serde_json::Map<String, Value> {
+        let profile = serde_json::to_value(b.store.profile().unwrap()).unwrap();
+        profile.as_object().unwrap().clone()
+    }
+
+    /// Sends what `set` changes on one device through a join and a sync both ways: it stays
+    /// there, and the other device never gets it.
+    fn stays_on_its_device(name: &str, on: On, set: impl Fn(&Backend)) {
+        let a = empty(&format!("{name}-{on:?}-a"));
+        let b = empty(&format!("{name}-{on:?}-b"));
+        let (own, other) = match on {
+            On::First => (&a, &b),
+            On::Joining => (&b, &a),
+        };
+        let (fresh, untouched) = (fields(own), fields(other));
+        set(own);
+        let mine = fields(own);
+        let changed: Vec<&String> = mine.keys().filter(|f| mine[*f] != fresh[*f]).collect();
+        assert!(!changed.is_empty(), "{name}: the sample is the default");
+
+        a.share_base(T0).unwrap();
+        b.merge(&a.journal().unwrap(), T0).unwrap();
+
+        // New events on both, so that both fold again.
+        a.set_setting("goal", "20", T0).unwrap();
+        b.set_setting("name", "Mika", T0).unwrap();
+        assert!(a.merge(&b.journal().unwrap(), T0).unwrap() > 0);
+        assert!(b.merge(&a.journal().unwrap(), T0).unwrap() > 0);
+
+        for f in changed {
+            assert_eq!(fields(own)[f], mine[f], "{name}, {on:?}: {f} is lost");
+            assert_eq!(
+                fields(other)[f],
+                untouched[f],
+                "{name}, {on:?}: {f} travels"
+            );
+        }
+    }
+
+    #[test]
+    fn every_setting_of_a_device_stays_on_it() {
+        for on in [On::First, On::Joining] {
+            for &key in Key::ALL.iter().filter(|k| k.per_device()) {
+                stays_on_its_device(key.name(), on, |b| {
+                    b.set_setting(key.name(), sample(key), T0).unwrap();
+                });
+            }
+
+            // Louder and clear are the device's too, but no setting with a key.
+            stays_on_its_device("sound", on, |b| b.set_sound(true, true).unwrap());
+        }
     }
 
     /// The export without the device's own settings.
