@@ -4,6 +4,7 @@
 pub mod accent;
 pub mod dict;
 pub mod pos;
+mod said;
 pub mod unidic;
 pub mod words;
 
@@ -15,6 +16,8 @@ use thiserror::Error;
 pub use accent::Accent;
 pub use dict::{Dictionary, Entry};
 pub use words::{Word, Words};
+
+use said::Said;
 
 /// The directory of the data package release this Kaiwa reads (kaiwa-data, L-06): the
 /// archive's top directory, kept as it is under [`models_dir`].
@@ -226,7 +229,7 @@ fn with_ipadic(words: &Words, text: &str, safe: &impl Fn(&str) -> String) -> Str
         }
         out.push_str(&safe(&text[pos..w.start]));
         let reading = if unsure(&w) { "" } else { w.reading.as_str() };
-        out.push_str(&ruby(&safe(&w.surface), reading));
+        out.push_str(&aloud(&safe(&w.surface), reading));
         pos = w.end;
     }
     out.push_str(&safe(&text[pos..]));
@@ -288,7 +291,7 @@ fn with_unidic(text: &str, tokens: &[unidic::Token], safe: &impl Fn(&str) -> Str
             Some(r) if !group && !after_digits && !orphan => r.as_str(),
             _ => "",
         };
-        out.push_str(&ruby(&safe(&t.surface), reading));
+        out.push_str(&aloud(&safe(&t.surface), reading));
         pos = t.end;
     }
     out.push_str(&safe(&text[pos..]));
@@ -316,9 +319,19 @@ fn kanji(c: char) -> bool {
     matches!(c, '\u{3400}'..='\u{9fff}' | '々' | '〆')
 }
 
-/// One word with its reading as markup.
+/// One word as markup, read as people say it ([`said`]) or as the dictionary does.
+fn aloud(surface: &str, reading: &str) -> String {
+    match said::said(surface) {
+        Some(Said::As(markup)) if !reading.is_empty() => markup,
+        Some(Said::Unsure) => surface.to_string(),
+        _ => ruby(surface, reading),
+    }
+}
+
+/// One word with its reading as markup. IPADIC gives a form it does not read as it is
+/// written (来); that is no reading.
 fn ruby(surface: &str, reading: &str) -> String {
-    if reading.is_empty() || !surface.chars().any(kanji) {
+    if reading.is_empty() || reading.chars().any(kanji) || !surface.chars().any(kanji) {
         return surface.to_string();
     }
     // Runs of kanji and of everything else.
@@ -587,6 +600,58 @@ mod tests {
             "お{父|とう}さんとお{兄|にい}さんは？"
         );
         assert!(furigana(&words, "富士山に登りました。").starts_with("{富士山|ふじさん}に"));
+    }
+
+    /// The word list showed 温める as ぬくめる.
+    #[test]
+    fn everyday_words_read_as_people_say_them() {
+        let words = Words::new().unwrap();
+        for (text, want) in [
+            ("温める", "{温|あたた}める"),
+            ("服が汚れました。", "{服|ふく}が{汚|よご}れました。"),
+            (
+                "学生が大勢います。",
+                "{学生|がくせい}が{大勢|おおぜい}います。",
+            ),
+            ("時間が過ぎる。", "{時間|じかん}が{過|す}ぎる。"),
+            ("荷物を預ける。", "{荷物|にもつ}を{預|あず}ける。"),
+            // Which reading it is only the sentence says.
+            ("窓が開いています。", "{窓|まど}が開いています。"),
+            ("雨が降りそうです。", "{雨|あめ}が降りそうです。"),
+            // No reading is no reason to write the kanji over itself.
+            ("来ないって。", "来ないって。"),
+        ] {
+            assert_eq!(ipadic(&words, text), want);
+        }
+    }
+
+    #[test]
+    fn unidic_s_rare_readings_are_replaced() {
+        let read = |parts: &[(&str, Option<&str>, bool, bool)]| {
+            let (text, tokens) = unidic_tokens(parts);
+            with_unidic(&text, &tokens, &|s: &str| s.to_string())
+        };
+        assert_eq!(
+            read(&[
+                ("私", Some("わたくし"), false, false),
+                ("は", None, false, false)
+            ]),
+            "{私|わたし}は"
+        );
+        assert_eq!(
+            read(&[("深い", Some("ぶかい"), false, false)]),
+            "{深|ふか}い"
+        );
+        assert_eq!(
+            read(&[("通じる", Some("つうずる"), false, false)]),
+            "{通|つう}じる"
+        );
+        assert_eq!(read(&[("開い", Some("ひらい"), false, false)]), "開い");
+        // Only the word itself.
+        assert_eq!(
+            read(&[("私立", Some("しりつ"), false, false)]),
+            "{私立|しりつ}"
+        );
     }
 
     #[test]
