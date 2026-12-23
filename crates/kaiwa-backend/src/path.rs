@@ -7,18 +7,17 @@ use serde_json::{Value, json};
 use crate::Backend;
 use crate::views::scenario_title;
 
-/// The learning path (/LF600/): one group per unit with its scenarios, state, due reviews and
-/// the unit titles that lock it, in one section per level („N5 · A1“, Q-03).
+/// The learning path (/LF600/): one group per unit with its scenarios, state and due reviews,
+/// in one section per level („N5 · A1“, Q-03).
 /// `[{ "level", "header", "progress", "units": [{ "id", "number", "title", "canDo", "state",
-/// "scenarios", "due", "badge", "place", "note", "open", "review", "showCanDo",
-/// "showScenarios", "folded" }], "foldedCount", "foldedNames" }]`. `header` is „N5 · A1 ·
-/// 2 von 16 Einheiten“ and `progress` the done share 0..1 for its bar; every locked unit is
-/// `folded` (one line „+ 6 gesperrt“ that opens, /LF600/); `badge` is „2 fällig“ or empty and
-/// `place` the image name of the scenario to do next (/LF119/); scenarios carry their `place`. `open` is what a click does: `{"scenario": id}`, `{"review": unit}` or
-/// null; scenarios carry their `label` and button `emphasis`; `review` is a button of its own
-/// with its label. `note` is the line after the title:
-/// the due reviews of a done unit, „Als nächstes“, or what unlocks a locked one; `canDo` is a
-/// sentence of its own that wraps (/LL303/: narrow windows).
+/// "scenarios", "due", "badge", "place", "face", "note", "open", "review", "showCanDo",
+/// "showScenarios" }] }]`. `header` is „N5 · A1 · 2 von 16 Einheiten“ and `progress` the done
+/// share 0..1 for its bar; `badge` is „2 fällig“ or empty; `place` and `face` are the picture
+/// and the character of the scenario to do next (/LF119/). `open` is what a double click does:
+/// `{"scenario": id}`, `{"review": unit}` or null; scenarios carry their `label` and button
+/// `emphasis`; `review` is a button of its own with its label. `note` is what unlocks a locked
+/// unit, or that reviews are recommended first; `canDo` is a sentence of its own that wraps
+/// (/LL303/: narrow windows).
 pub fn path(st: &Backend) -> anyhow::Result<Value> {
     let p = st.store.profile()?;
     let lang = p.ui_lang;
@@ -27,33 +26,27 @@ pub fn path(st: &Backend) -> anyhow::Result<Value> {
     let today = crate::now().day();
     let units = st.curriculum.path(&learning.course, lang);
     let mut levels: Vec<Value> = Vec::new();
-    let mut folded: Vec<String> = Vec::new();
     for unit in &units {
         let level = unit.level.clone().unwrap_or_default();
         if levels.last().is_none_or(|l| l["level"] != level.as_str()) {
-            close_level(levels.last_mut(), &mut folded, lang);
-            levels
-                .push(json!({ "level": level, "units": [], "foldedCount": 0, "foldedNames": "" }));
+            close_level(levels.last_mut(), lang);
+            levels.push(json!({ "level": level, "units": [] }));
         }
         let due = items
             .iter()
             .filter(|i| i.unit.as_deref() == Some(unit.id.as_str()) && i.is_due(today))
             .count();
-        let mut node = unit_group(st, &units, unit, due, lang);
-        if unit.state == NodeState::Locked {
-            node["folded"] = json!(true);
-            folded.push(unit.title.clone());
-        }
+        let node = unit_group(st, &units, unit, due, lang);
         if let Some(list) = levels.last_mut().and_then(|l| l["units"].as_array_mut()) {
             list.push(node);
         }
     }
-    close_level(levels.last_mut(), &mut folded, lang);
+    close_level(levels.last_mut(), lang);
     Ok(Value::Array(levels))
 }
 
-/// Writes what folded into the level just ended and its progress, and starts the next count.
-fn close_level(level: Option<&mut Value>, folded: &mut Vec<String>, lang: Lang) {
+/// Writes the header and progress of the level just ended.
+fn close_level(level: Option<&mut Value>, lang: Lang) {
     let Some(level) = level else {
         return;
     };
@@ -67,9 +60,6 @@ fn close_level(level: Option<&mut Value>, folded: &mut Vec<String>, lang: Lang) 
         Some(name) => json!(format!("{name} · {progress}")),
     };
     level["progress"] = json!(done as f64 / total.max(1) as f64);
-    level["foldedCount"] = json!(folded.len());
-    level["foldedNames"] = json!(folded.join(", "));
-    folded.clear();
 }
 
 fn state_word(state: NodeState) -> &'static str {
@@ -81,49 +71,45 @@ fn state_word(state: NodeState) -> &'static str {
     }
 }
 
-/// One unit of the path: what it shows and what a click on it does.
+/// One unit of the path: what it shows and what a double click on it does.
 fn unit_group(st: &Backend, units: &[UnitNode], unit: &UnitNode, due: usize, lang: Lang) -> Value {
     let de = lang == Lang::De;
     let locked = unit.state == NodeState::Locked;
     let done = unit.state == NodeState::Done;
     let due = if locked { 0 } else { due };
     let scenarios = scenario_buttons(st, unit, lang);
-    // Reviews that go badly are recommended, they lock nothing (T-06).
-    let due_text = match (de, unit.shaky) {
-        (true, false) => format!("◆ {due} fällig"),
-        (true, true) => format!("◆ {due} fällig · empfohlen, bevor es weitergeht"),
-        (false, false) => format!("◆ {due} due"),
-        (false, true) => format!("◆ {due} due · recommended before you go on"),
-    };
     let review = (due > 0).then(|| {
-        let word = if de { "Wiederholung" } else { "Review" };
-        json!({ "unit": unit.id, "label": format!("{word}: {} · {due_text}", unit.title) })
+        let label = lang.pick(
+            format!("Wiederholung · ◆ {due} fällig"),
+            format!("Review · ◆ {due} due"),
+        );
+        json!({ "unit": unit.id, "label": label })
     });
+    // Reviews that go badly are recommended, they lock nothing (T-06).
     let note = match unit.state {
         NodeState::Locked => lock_text(units, unit, lang),
-        NodeState::Current if de => "Als nächstes".to_string(),
-        NodeState::Current => "Up next".to_string(),
-        NodeState::Done if due > 0 => due_text,
+        _ if due > 0 && unit.shaky && de => "Empfohlen, bevor es weitergeht".to_string(),
+        _ if due > 0 && unit.shaky => "Recommended before you go on".to_string(),
         _ => String::new(),
     };
     let open = click(unit, done && due > 0);
-    let place = next_scenario(unit).and_then(|s| place_of(st, &s.id));
+    let next = next_scenario(unit).and_then(|s| st.scenarios.get(&s.id));
     json!({
         "id": unit.id,
         "number": unit.id.to_uppercase(),
         "title": unit.title,
         "canDo": unit.can_do,
-        "showCanDo": !locked && !done,
+        "showCanDo": !locked,
         "state": state_word(unit.state),
         "scenarios": scenarios,
         "showScenarios": !locked,
         "review": review,
         "due": due,
         "badge": due_badge(due, lang),
-        "place": place,
+        "place": next.and_then(|s| s.place.clone()),
+        "face": next.and_then(|s| s.face.clone()),
         "open": open,
         "note": note,
-        "folded": false,
     })
 }
 
@@ -140,12 +126,12 @@ fn scenario_buttons(st: &Backend, unit: &UnitNode, lang: Lang) -> Vec<Value> {
                 NodeState::Current => (title, "primary"),
                 _ => (title, "normal"),
             };
-            json!({ "id": sc.id, "label": label, "emphasis": emphasis, "place": place_of(st, &sc.id) })
+            json!({ "id": sc.id, "label": label, "emphasis": emphasis })
         })
         .collect()
 }
 
-/// What a click on the unit does: a done unit with words due reviews them, otherwise the
+/// What a double click on the unit does: a done unit with words due reviews them, otherwise the
 /// first scenario still to do (all done: the first, to play it again); a locked one nothing.
 fn click(unit: &UnitNode, review: bool) -> Value {
     if unit.state == NodeState::Locked {
@@ -171,11 +157,6 @@ fn next_scenario(unit: &UnitNode) -> Option<&ScenarioNode> {
         .iter()
         .find(|s| s.state != NodeState::Done)
         .or(unit.scenarios.first())
-}
-
-/// The image name of the scenario's place (/LF119/), from the scenario's data.
-fn place_of(st: &Backend, id: &str) -> Option<String> {
-    st.scenarios.get(id).and_then(|s| s.place.clone())
 }
 
 /// What unlocks a locked unit, by the names the path shows: „nach An der Konbini (N5-04)“;
@@ -223,16 +204,8 @@ mod tests {
             .find(|u| u["id"] == first.id.as_str())
             .unwrap();
         assert_eq!(review["due"], 1);
-        assert_eq!(
-            review["note"],
-            "◆ 1 fällig · empfohlen, bevor es weitergeht"
-        );
-        assert!(
-            review["review"]["label"]
-                .as_str()
-                .unwrap()
-                .ends_with("· ◆ 1 fällig · empfohlen, bevor es weitergeht")
-        );
+        assert_eq!(review["note"], "Empfohlen, bevor es weitergeht");
+        assert_eq!(review["review"]["label"], "Wiederholung · ◆ 1 fällig");
         // T-06: the next unit is open all the same.
         let next = groups
             .iter()
@@ -268,7 +241,7 @@ mod tests {
         // The unit's number once, the can-do sentence apart, so it can wrap.
         assert_eq!(open["number"].as_str().unwrap().len(), "N5-01".len());
         assert!(open["canDo"].as_str().unwrap().starts_with("Ich kann"));
-        assert_eq!(open["note"], "Als nächstes");
+        assert_eq!(open["note"], "");
         assert_eq!(open["showCanDo"], true);
         assert_eq!(open["scenarios"][0]["emphasis"], "primary");
         assert_eq!(
@@ -279,6 +252,16 @@ mod tests {
         assert!(locked["open"].is_null());
         assert_eq!(locked["showScenarios"], false);
         assert_eq!(locked["showCanDo"], false);
+    }
+
+    // /LF119/: the house of the current unit shows who waits in the next talk.
+    #[test]
+    fn a_unit_names_the_face_of_its_next_talk() {
+        let b = crate::TempBackend::new("path-face", false).unwrap();
+        let units = path_units(&b);
+        let current = units.iter().find(|u| u["state"] == "current").unwrap();
+        let id = current["open"]["scenario"].as_str().unwrap();
+        assert_eq!(current["face"], b.scenarios[id].face.clone().unwrap());
     }
 
     #[test]
@@ -355,7 +338,7 @@ mod tests {
     }
 
     #[test]
-    fn a_unit_counts_its_due_reviews_and_a_level_folds_its_locked_rest() {
+    fn a_unit_counts_its_due_reviews() {
         let b = crate::TempBackend::new("path-due", false).unwrap();
         let first = b.curriculum.units[0].clone();
         let mut l = b.store.learning().unwrap();
@@ -375,14 +358,14 @@ mod tests {
         let units = path_units(&b);
         assert_eq!(units[0]["state"], "done");
         assert_eq!(units[0]["due"], 2);
-        assert_eq!(units[0]["note"], "◆ 2 fällig");
+        assert_eq!(units[0]["note"], "");
         assert_eq!(units[1]["due"], 0);
         assert!(units[1]["review"].is_null());
 
         // A done unit: the click reviews, every scenario stays a quiet replay button.
         assert_eq!(units[0]["open"], json!({ "review": first.id }));
         assert_eq!(units[0]["showScenarios"], true);
-        assert_eq!(units[0]["showCanDo"], false);
+        assert_eq!(units[0]["showCanDo"], true);
         assert!(
             units[0]["scenarios"]
                 .as_array()
@@ -390,37 +373,7 @@ mod tests {
                 .iter()
                 .all(|s| s["emphasis"] == "quiet")
         );
-        let label = units[0]["review"]["label"].as_str().unwrap();
-        assert_eq!(
-            label,
-            format!(
-                "Wiederholung: {} · ◆ 2 fällig",
-                units[0]["title"].as_str().unwrap()
-            )
-        );
-
-        // Every locked unit of a level folds into one line, named.
-        let levels = path(&b).unwrap();
-        for level in levels.as_array().unwrap() {
-            let units = level["units"].as_array().unwrap();
-            let locked: Vec<&Value> = units.iter().filter(|u| u["state"] == "locked").collect();
-            let folded = locked.iter().filter(|u| u["folded"] == true).count();
-            assert_eq!(folded, locked.len(), "{level}");
-            assert_eq!(level["foldedCount"], folded);
-            let names: Vec<&str> = locked
-                .iter()
-                .filter(|u| u["folded"] == true)
-                .map(|u| u["title"].as_str().unwrap())
-                .collect();
-            assert_eq!(level["foldedNames"], names.join(", "));
-        }
-        assert!(
-            levels
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|l| l["foldedCount"].as_u64() > Some(0))
-        );
+        assert_eq!(units[0]["review"]["label"], "Wiederholung · ◆ 2 fällig");
     }
 
     #[test]
@@ -449,14 +402,6 @@ mod tests {
         assert_eq!(current["badge"], "");
         let id = current["open"]["scenario"].as_str().unwrap();
         assert_eq!(current["place"], b.scenarios[id].place.clone().unwrap());
-        assert!(
-            current["scenarios"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .all(|s| s["place"].is_string())
-        );
-
         let first = b.curriculum.units[0].clone();
         let mut l = b.store.learning().unwrap();
         l.course.scenarios_done.extend(first.scenarios.clone());

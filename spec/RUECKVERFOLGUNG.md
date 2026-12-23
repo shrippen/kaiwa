@@ -34,7 +34,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF116/ | S | Freies Gespräch zu einem gewählten Thema auf dem eigenen Niveau. | app, backend, core | geprüft | 1 von 1 automatisch grün: `theo_free_talk` |
 | /LF117/ | S | KI-Figuren mit festem Charakter, Sprechstil und Stimme (z. B. … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `selin_register_flag` |
 | /LF118/ | S | Jede Figur hat ein Gesicht in den Kante-Farben (kein Foto, kein … | app, backend, core, speech | geprüft | 1 von 1 automatisch grün: `mara_faces` |
-| /LF119/ | K | Jeder Ort eines Szenarios hat ein kleines flaches Bild in den … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_path_way` |
+| /LF119/ | K | Jeder Ort eines Szenarios ist ein Pixelbild; auf dem Lernpfad ist es … | app, backend, core | geprüft | 1 von 1 automatisch grün: `mara_path_way` |
 | /LF120/ | M | Tippen statt Sprechen (Kana-IME oder Rōmaji mit Umwandlung). | app, backend, core | geprüft | 2 von 2 automatisch grün: `jonas_typed_marked`, `mara_ptt` |
 | /LF121/ | M | Ein Gespräch lässt sich unterbrechen und später an derselben Stelle … | app, backend, core, store | geprüft | 1 von 1 automatisch grün: `mara_resume` |
 | /LF122/ | S | Lernende dürfen in die UI-Sprache wechseln („Wie sagt man …?“). | core | Code | 0 von 2 automatisch grün: `hinnerk_german_word_help`, `mara_codeswitch` |
@@ -77,7 +77,7 @@ Erzeugt mit `cargo run -p kaiwa-sim -- trace --write`; ein Test in der CI prüft
 | /LF520/ | S | Erinnerungen über das Benachrichtigungssystem (KNotification), zur … | backend, store | Code | – |
 | /LF521/ | S | Globales Tastenkürzel für Push-to-Talk und „Kurzsitzung starten“ … | – | offen | 0 von 1 automatisch grün: `mara_ptt_shortcut` |
 | /LF522/ | K | KRunner-Plugin: Wort nachschlagen, vorsprechen lassen, in die … | – | offen | – |
-| /LF600/ | M | Lernpfad mit Einheiten, Szenarien und Wiederholungsknoten. | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_path`, `mara_path_way` |
+| /LF600/ | M | Lernpfad mit Einheiten, Szenarien und Wiederholungsknoten als „Dein … | app, backend, core | geprüft | 2 von 2 automatisch grün: `mara_path`, `mara_path_way` |
 | /LF601/ | M | Tagesziel in Minuten Sprechzeit, selbst wählbar (Standard 5 min). | app, core, store | geprüft | 2 von 2 automatisch grün: `mara_daily_goal`, `mara_week_chart` |
 | /LF602/ | M | Serie (Tage mit erreichtem Tagesziel), mit Freeze (zwei pro Monat … | app, backend, core, store | geprüft | 5 von 5 automatisch grün: `jonas_freeze`, `jonas_midnight`, `jonas_sick_pause`, `jonas_timezone`, `mara_comeback` |
 | /LF603/ | S | XP für Sprechzeit, erreichte Ziele und Wiederholungen. | app, backend, core | geprüft | 1 von 1 automatisch grün: `jonas_xp_fair` |
