@@ -55,6 +55,8 @@ Belege: `crates/kaiwa-core/src/session.rs:465`; `crates/kaiwa-core/src/difficult
 
 ### 4. Welche Einstellungen nur für ein Gerät gelten, steht in zwei Listen, die niemand vergleicht.
 
+Behoben: #254
+
 Einstellungen wie das Mikrofon oder der Freihand-Modus sollen beim Abgleich zwischen Geräten nicht überschrieben werden. Eine Liste sagt, was nicht in den Abgleich geht, eine zweite, was danach zurückgeholt wird. Heute passen sie zusammen.
 
 **Was das teurer macht:** jede neue Geräteeinstellung. Wer sie nur in die erste Liste einträgt, verliert ihren Wert beim nächsten Abgleich, ohne dass ein Test es meldet.
