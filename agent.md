@@ -12,7 +12,8 @@ Kaiwa (会話), a Japanese conversation trainer: Rust core, Qt 6 / Kirigami app,
 
 | Path | What |
 |---|---|
-| `ROADMAP.md` | Milestones M0–M7, Definition of Done, risks |
+| Issues on Gitea | Plans and open work |
+| `spec/ENTSCHEIDUNGEN.md` | Owner decisions by id, milestones M0–M7, Definition of Done, lessons |
 | `spec/LASTENHEFT.md` | Requirements (`/LFxxx/`, `/LDxxx/`, `/LLxxx/`); every feature links its IDs |
 | `spec/adr/` | Architecture decisions (ADR-001 … from M0) |
 | `qa/personas/` | Executable QA personas for `kaiwa-sim` (schema in `schema.json`, see `qa/README.md`) |

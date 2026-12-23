@@ -1,6 +1,6 @@
 # Inhaltsstruktur Kaiwa: Entwurf N5 bis N1
 
-Stand 2026-10-13 · entschieden mit Fragenpaket 8 (Abschnitt 6) · Bezug: /LF220/, /LF221/, /LD040/, /LD050/, ADR-007 (L-06, L-09), ROADMAP M2, M7, „Nach 1.0“
+Stand 2026-10-13 · entschieden mit Fragenpaket 8 (Abschnitt 6) · Bezug: /LF220/, /LF221/, /LD040/, /LD050/, ADR-007 (L-06, L-09), Meilensteine M2, M7 (#274), „Nach 1.0“ (#275)
 
 Dieses Papier schlägt vor, wie die Inhalte von Kaiwa über alle Stufen aufgebaut werden. Es baut auf
 `data/curriculum/n5.json` (12 Einheiten) und `data/scenarios/*.json` auf und erweitert deren Format,

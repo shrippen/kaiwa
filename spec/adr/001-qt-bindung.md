@@ -1,6 +1,6 @@
 # ADR-001: Rust ↔ Qt/QML
 
-**Status:** Angenommen (Spike 0.2) · **Bezug:** /LL503/, Roadmap 0.2
+**Status:** Angenommen (Spike 0.2) · **Bezug:** /LL503/, Spike 0.2
 
 ## Kontext
 
