@@ -17,7 +17,7 @@ Das Projekt ist gut wartbar, und es steht besser da als beim letzten Mal. Der Co
 
 ### 1. Ein neues Szenario muss von Hand in zwei Listen im Code eingetragen werden, und nicht jedes vergessene fällt auf.
 
-Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten. Die Tests für die Inhalte lesen den Ordner und nicht diese Listen. Ein vergessenes Szenario besteht deshalb diese Tests. Fehlt das erste einer Lektion, schlägt eine andere Prüfung an, die den Lernpfad ansieht. Fehlt ein zweites Gespräch einer Lektion (heute 9) oder ein freies Gespräch (heute 4), merkt es niemand. Heute sind alle 43 eingetragen.
+Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. Tatsächlich steht jedes Szenario einzeln in einer Liste im Programm, und seine aufgezeichneten Antworten stehen in einer zweiten. Ein vergessenes Gespräch, das im Lehrplan steht, fällt in anderen Tests auf. Ein neues freies Gespräch, das nicht eingetragen ist, fällt nicht auf: Es fehlt in der App, und alle Tests bleiben grün. Heute sind alle 43 eingetragen.
 
 **Was das teurer macht:** jedes neue Gespräch. Außerdem hat die Datei mit den Listen 790 Zeilen bei einer Grenze von 800; zwei weitere Szenarien erreichen sie.
 
@@ -25,7 +25,7 @@ Die Architekturbeschreibung verspricht, dass neue Inhalte ohne Code auskommen. T
 
 **Aufwand:** klein. **Risiko:** gering; Tests für die Inhalte gibt es, der vollständige Abgleich mit der Liste fehlt.
 
-Belege: `crates/kaiwa-backend/src/lib.rs:90-135`, `:142-299`; `ARCHITECTURE.md:81`; Tests am Ordner: `crates/kaiwa-core/src/scenario.rs:167`, `:196`, `crates/kaiwa-core/tests/places_lint.rs:15`, `crates/kaiwa-backend/src/face.rs:82`; Prüfung am Lernpfad: `crates/kaiwa-sim/src/pathway.rs:18-25`
+Belege: `crates/kaiwa-backend/src/lib.rs:90-135`, `:142-299`; `ARCHITECTURE.md:81`; Tests am Ordner: `crates/kaiwa-core/src/scenario.rs:167`, `:196`, `crates/kaiwa-core/tests/places_lint.rs:15`, `crates/kaiwa-backend/src/face.rs:82`; was ein vergessenes bemerkt: `crates/kaiwa-sim/src/pathway.rs:18-25`, `crates/kaiwa-backend/src/flow/tests.rs:60-74`, `crates/kaiwa-backend/src/views.rs:731-741`
 
 ### 2. Dieselben Lernzahlen werden an mehreren Stellen berechnet und kommen verschieden heraus.
 
