@@ -60,7 +60,9 @@
   <file>Kante/KanteHazard.qml</file>
   <file>Kante/KanteHeading.qml</file>
   <file>Kante/KanteHeardLine.qml</file>
+  <file>Kante/KanteHeatCells.qml</file>
   <file>Kante/KanteHeatGrid.qml</file>
+  <file>Kante/KanteHeatPlaces.qml</file>
   <file>Kante/KanteHeatPlan.qml</file>
   <file>Kante/KanteHeatmap.qml</file>
   <file>Kante/KanteHintCard.qml</file>
@@ -73,7 +75,9 @@
   <file>Kante/KanteKeyboard.qml</file>
   <file>Kante/KanteKeycap.qml</file>
   <file>Kante/KanteKpi.qml</file>
+  <file>Kante/KanteLabel.qml</file>
   <file>Kante/KanteLamp.qml</file>
+  <file>Kante/KanteLaneNote.qml</file>
   <file>Kante/KanteLegend.qml</file>
   <file>Kante/KanteLevelDots.qml</file>
   <file>Kante/KanteLevelMeter.qml</file>
@@ -84,6 +88,7 @@
   <file>Kante/KanteLiveLine.qml</file>
   <file>Kante/KanteLiveText.qml</file>
   <file>Kante/KanteLoader.qml</file>
+  <file>Kante/KanteLoopBracket.qml</file>
   <file>Kante/KanteLutLayer.frag</file>
   <file>Kante/KanteLutLayer.frag.qsb</file>
   <file>Kante/KanteLutLayer.qml</file>
@@ -111,11 +116,13 @@
   <file>Kante/KantePill.qml</file>
   <file>Kante/KantePitchCurve.qml</file>
   <file>Kante/KantePixelSprite.qml</file>
+  <file>Kante/KantePlatformText.qml</file>
   <file>Kante/KantePolygon.qml</file>
   <file>Kante/KantePopover.qml</file>
   <file>Kante/KantePopupSkin.qml</file>
   <file>Kante/KanteProgressBar.qml</file>
   <file>Kante/KantePullToRefresh.qml</file>
+  <file>Kante/KanteReadout.qml</file>
   <file>Kante/KanteRehearsalMark.qml</file>
   <file>Kante/KanteReveal.qml</file>
   <file>Kante/KanteRubyText.qml</file>
@@ -144,6 +151,7 @@
   <file>Kante/KanteSpinBox.qml</file>
   <file>Kante/KanteSplitHandle.qml</file>
   <file>Kante/KanteStaffFrame.qml</file>
+  <file>Kante/KanteStaffLines.qml</file>
   <file>Kante/KanteStatusLight.qml</file>
   <file>Kante/KanteSteps.qml</file>
   <file>Kante/KanteSticker.qml</file>
@@ -161,12 +169,15 @@
   <file>Kante/KanteTalkButton.qml</file>
   <file>Kante/KanteTalkRound.qml</file>
   <file>Kante/KanteTechniqueMark.qml</file>
+  <file>Kante/KanteText.qml</file>
   <file>Kante/KanteTextArea.qml</file>
   <file>Kante/KanteTextField.qml</file>
+  <file>Kante/KanteTextFieldWithPopup.qml</file>
   <file>Kante/KanteThumbBar.qml</file>
   <file>Kante/KanteTick.qml</file>
   <file>Kante/KanteTile.qml</file>
   <file>Kante/KanteTimeField.qml</file>
+  <file>Kante/KanteTimeMath.qml</file>
   <file>Kante/KanteTimingHistogram.qml</file>
   <file>Kante/KanteToast.qml</file>
   <file>Kante/KanteToolButton.qml</file>

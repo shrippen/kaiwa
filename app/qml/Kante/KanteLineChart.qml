@@ -126,7 +126,7 @@ Item {
         return t.series !== undefined ? KanteStyle.dataColor(t.series) : KanteStyle.accentColor
     }
 
-    Text {
+    KanteText {
         id: captionProbe
         visible: false
         text: "0"
@@ -157,7 +157,7 @@ Item {
     }
     Repeater {
         model: chart.axis && !chart.compact ? 5 : 0
-        delegate: Text {
+        delegate: KanteText {
             required property int index
             x: chart.padLeft - width - KanteStyle.unit(6)
             y: Math.max(chart.padTop, Math.min(chart.padTop + chart.plotHeight - height, chart.padTop + chart.plotHeight - 1 - index * (chart.plotHeight - 1) / 4 - height / 2))
@@ -168,7 +168,7 @@ Item {
     }
 
     // Axis captions: the y title above the labels, x start and end under the plot, the x title below them.
-    Text {
+    KanteText {
         visible: chart.padTop > 0
         x: 0
         y: 0
@@ -176,7 +176,7 @@ Item {
         color: KanteStyle.mutedTextColor
         font: captionProbe.font
     }
-    Text {
+    KanteText {
         visible: chart.xStart !== "" && !chart.compact
         x: chart.padLeft
         y: chart.padTop + chart.plotHeight + KanteStyle.unit(4)
@@ -184,7 +184,7 @@ Item {
         color: KanteStyle.mutedTextColor
         font: captionProbe.font
     }
-    Text {
+    KanteText {
         visible: chart.xEnd !== "" && !chart.compact
         x: chart.width - width
         y: chart.padTop + chart.plotHeight + KanteStyle.unit(4)
@@ -192,7 +192,7 @@ Item {
         color: KanteStyle.mutedTextColor
         font: captionProbe.font
     }
-    Text {
+    KanteText {
         visible: chart.xTitle !== "" && !chart.compact
         x: chart.padLeft + (chart.width - chart.padLeft - width) / 2
         y: chart.height - height
@@ -227,7 +227,7 @@ Item {
                     PathLine { x: chart.width; y: limit.lineY }
                 }
             }
-            Text {
+            KanteText {
                 visible: text !== ""
                 x: chart.width - width
                 // Above the line; below it when the line is at the top and there is no room.
@@ -322,46 +322,24 @@ Item {
                 y: visible ? chart.pointsOf(values)[chart.hoverIndex].y - height / 2 : 0
             }
         }
-        Rectangle {
+        KanteReadout {
             id: box
             readonly property bool flip: probe.px > chart.width / 2
             x: flip ? probe.px - width - KanteStyle.unit(8) : probe.px + KanteStyle.unit(8)
             y: chart.padTop + KanteStyle.unit(4)
-            width: col.implicitWidth + KanteStyle.unit(16)
-            height: col.implicitHeight + KanteStyle.unit(10)
-            color: Qt.alpha(KanteStyle.dialogColor, 0.92)
-            border.width: 1
-            border.color: KanteStyle.frameColor
-            Column {
-                id: col
-                x: KanteStyle.unit(8)
-                y: KanteStyle.unit(5)
-                Text {
-                    visible: chart.hoverIndex >= 0 && chart.hoverIndex < chart.labels.length
-                    text: visible ? chart.labels[chart.hoverIndex] : ""
-                    color: KanteStyle.mutedTextColor
-                    font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize * 0.85, false)
-                }
-                Repeater {
-                    model: chart.series.length
-                    // Text colour for the value, a square in the series colour beside it.
-                    delegate: Row {
-                        required property int index
-                        readonly property var values: chart.series[index]
-                        visible: chart.hoverIndex >= 0 && chart.hoverIndex < values.length
-                        spacing: KanteStyle.unit(5)
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: KanteStyle.unit(8)
-                            height: width
-                            color: KanteStyle.dataColor(chart.series.length === 1 ? chart.colorIndex : parent.index)
-                        }
-                        Text {
-                            text: parent.visible ? chart.valueText(parent.values[chart.hoverIndex]) : ""
-                            color: KanteStyle.strongTextColor
-                            font: KanteStyle.monoFont(KanteStyle.labelFont().pointSize, true)
-                        }
-                    }
+
+            KanteReadout.Caption {
+                visible: chart.hoverIndex >= 0 && chart.hoverIndex < chart.labels.length
+                text: visible ? chart.labels[chart.hoverIndex] : ""
+            }
+            Repeater {
+                model: chart.series.length
+                delegate: KanteReadout.Line {
+                    required property int index
+                    readonly property var values: chart.series[index]
+                    visible: chart.hoverIndex >= 0 && chart.hoverIndex < values.length
+                    swatch: KanteStyle.dataColor(chart.series.length === 1 ? chart.colorIndex : index)
+                    value: visible ? chart.valueText(values[chart.hoverIndex]) : ""
                 }
             }
         }
