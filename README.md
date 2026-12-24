@@ -1,8 +1,19 @@
 # Kaiwa
 
-*Arbeitstitel.* Japanisch sprechen und verstehen üben, im Gespräch mit einer KI, mit Verbesserungsvorschlägen und einer Schwierigkeit, die mitwächst. Vorbilder sind Jumpspeak (Gespräch zuerst) und Duolingo (kleine Schritte, Lernpfad). Hauptplattform ist KDE Plasma 6 mit Plasmoid für Kurzsitzungen. Die App läuft auch auf Linux, Windows, macOS und Android. Rust, Qt 6 / Kirigami, GUI aus [Kante](https://github.com/shrippen/Kante).
+*Arbeitstitel.* Japanisch sprechen und verstehen üben, im Gespräch mit einer KI, mit Verbesserungsvorschlägen und einer Schwierigkeit, die mitwächst. Vorbilder sind Jumpspeak (Gespräch zuerst) und Duolingo (kleine Schritte, Lernpfad). Desktop-App in Rust und Qt 6 / Kirigami, GUI aus [Kante](https://github.com/shrippen/Kante). Unter Linux gebaut und geprüft; Windows, macOS, Android und das Plasmoid für Kurzsitzungen gibt es noch nicht.
 
-**Status:** Kern, Profil und App bis auf die endgültige Stimme und die Aussprache-Prüfung (M3); Plasmoid geparkt bis nahe 1.0. Pläne und offene Arbeit: Issues auf Gitea.
+Pläne und offene Arbeit: Issues auf Gitea.
+
+## Funktionen
+
+- Einstufung per Gespräch, Lernpfad mit N5- und N4-Einheiten, freies Gespräch.
+- Gespräch gesprochen (Push-to-Talk oder Freisprechen) oder getippt, mit Hilfe in Stufen und Korrekturen.
+- Stimme der Figur (Übergangsstimme Kokoro) und Hinweise zu Moren-Längen.
+- Wörter nachschlagen (Lesung, Bedeutung, Tonhöhenakzent) und wiederholen (FSRS).
+- Tagesziel, Serie und Statistik.
+- Tutor wählbar: Ollama, LM Studio, Anthropic, OpenRouter, OpenAI, Gemini, Mistral oder ein eigener OpenAI-kompatibler Server.
+- Spracherkennung und Stimme laufen lokal; die Modelle lädt man in den Einstellungen.
+- Abgleich zwischen Geräten über einen Ordner oder WebDAV, verschlüsselt, ohne Kaiwa-Server.
 
 ## Starten
 
@@ -15,6 +26,7 @@
 
 Voraussetzungen und Sprachmodell: [app/README.md](app/README.md).
 
+- [Aufbau](ARCHITECTURE.md)
 - [Entscheidungen und Erfahrungen](spec/ENTSCHEIDUNGEN.md)
 - [Lastenheft](spec/LASTENHEFT.md)
 - [Gestaltung der Figuren und Orte](spec/GESTALTUNG.md)
